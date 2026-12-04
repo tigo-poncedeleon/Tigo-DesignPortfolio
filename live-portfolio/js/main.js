@@ -178,12 +178,6 @@ function setSection(name, { initial = false } = {}) {
   nav.close();
   prompt.setTypeAnywhere(name === 'home');
   chat.setVisible(name === 'home');
-  // The first time Home is in view, the caret types its greeting out and
-  // takes it back (js/prompt.js): on a first load once the entrance has set
-  // it blinking (at 700ms) and it has blinked once; arriving later, a beat
-  // after the scroll lands. Not over a conversation, which has said hello
-  // already.
-  if (name === 'home' && !frame.hasAttribute('data-chat')) prompt.greet({ delay: initial ? 1250 : 500 });
   if (prev) hooks[prev]?.leave?.();
   hooks[name]?.enter?.(router.current?.view === name ? router.current : { view: name, game: null });
   if (prev && !initial) swapHeadline(name, prev, Math.sign(VIEWS.indexOf(name) - VIEWS.indexOf(prev)));
