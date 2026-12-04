@@ -203,6 +203,13 @@
 </head>
 <body>
   <div class="vc" id="vc" role="application" aria-label="Canvas — a working replica of Vicino AI's node editor"></div>
+  <script>
+    // Which board opens. In vicino.html's frame, the small Hazard board,
+    // which reads at the size the frame holds it; here, full-window, the
+    // campaign board, which needs the room. Said before the replica runs,
+    // since it lays its board down as it loads.
+    if (!new URLSearchParams(location.search).has('parked')) document.getElementById('vc').dataset.board = 'campaign';
+  </script>
   <script src="assets/case/vicino/canvas/vicino-canvas.js"></script>
   <script>
     (() => {

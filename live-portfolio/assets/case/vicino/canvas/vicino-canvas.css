@@ -1287,6 +1287,107 @@ button.vc-brand {
   color: var(--p-teal);
   font-variant-numeric: tabular-nums;
 }
+/* ---- a node already generated: its panel is a record, not controls.
+   The title says Generated in the teal of the cost; the settings it was
+   made with are rows of label and value; what fed it follows, the prompts
+   in full and the pictures as small thumbnails with their names ---- */
+.vc-p-made {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 9999px;
+  background: rgba(23, 131, 138, 0.1);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--p-teal);
+}
+.vc-p-made svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2; fill: none; color: inherit; }
+.vc-p-spec {
+  margin: 0;
+  border: 1px solid var(--p-node-border);
+  border-radius: var(--p-r-control);
+  background: var(--p-inset);
+  overflow: hidden;
+}
+.vc-p-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.vc-p-spec-row + .vc-p-spec-row { border-top: 1px solid var(--p-node-border); }
+.vc-p-spec dt { color: var(--p-text-3); }
+.vc-p-spec dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--p-text-1);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.vc-p-quote + .vc-p-quote { margin-top: 6px; }
+.vc-p-srcs { display: grid; gap: 6px; }
+.vc-p-src {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid var(--p-node-border);
+  border-radius: var(--p-r-control);
+  background: var(--p-inset);
+}
+.vc-p-src img, .vc-p-src i {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--p-node-border);
+}
+.vc-p-src span { min-width: 0; }
+.vc-p-src strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-p-src em {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--p-text-3);
+}
+/* the Connections switch, at the head of every node's panel: the one
+   toggle in the panel that does something on this board */
+.vc-p-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--p-node-border);
+  border-radius: var(--p-r-control);
+  background: var(--p-inset);
+}
+.vc-p-links strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-text-1);
+}
+.vc-p-links em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--p-text-3);
+}
+.vc-p-links .vc-p-toggle { flex: none; }
 /* the black Generate pill — --pulse-ink, the shipped CTA */
 .vc-p-run {
   display: flex;
@@ -2112,6 +2213,15 @@ button.vc-brand {
   border-color: var(--nc);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--nc) 22%, transparent), var(--p-shadow-card-hover);
 }
+/* a node one wire from the selection: its own colour, a ring quieter than
+   the selection's own; everything else steps back (paintLinks in the JS) */
+.vc-node.is-linked {
+  border-color: var(--nc);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nc) 20%, transparent), var(--p-shadow-card);
+}
+.vc-node, .vc-edge { transition: opacity 0.18s ease; }
+.vc.has-focus .vc-node:not(.is-sel):not(.is-linked) { opacity: 0.38; }
+.vc.has-focus .vc-edge:not(.is-hot) { opacity: 0.22; }
 .vc-node.is-peek {
   border-color: var(--nc);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--nc) 20%, transparent), var(--p-shadow-card-hover);
