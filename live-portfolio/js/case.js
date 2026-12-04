@@ -11,7 +11,9 @@
 //                 the row. data-auto on a stepper walks it on its own every
 //                 few seconds while it is in view, until a hand takes over
 //   live boards   .cs-live: a board that runs (canvas.html?parked), drawn at
-//                 its own size in a frame and scaled down to its window
+//                 its own size in a frame and scaled down to its window; one
+//                 that only names its board (data-live-board) is its still
+//                 until the run wakes it
 //   reading       the back button's ring fills as the page is read (--read)
 //   the rail      every chapter, listed in the lane's left margin in its
 //                 case's own dress, built from the chapters' own openers:
@@ -30,7 +32,7 @@
 //                 still once it is near and scaled down whole; a long one
 //                 reads itself (data-live-scroll), one to use takes the
 //                 pointer (data-live-use)
-//   the run       [data-run]: presses the board's own Run in the hero
+//   the run       [data-run]: wakes the hero's board and presses its Run
 //   the way in    .cs-hero-go: the hero's work is a link to it, and a chip
 //                 trails the pointer over it saying where it goes
 //   the fan       [data-fan]: PantryPal's phones; one at the back, pressed,
@@ -363,8 +365,11 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
 // the window is at that scale: the hero's window is taller than the
 // board's own shape wherever the window is, and the board frames itself
 // in whatever it is given.
-for (const box of document.querySelectorAll('.cs-live')) {
-  const frame = box.querySelector('iframe');
+// A window that names its board (data-live-board) shows only its still
+// until the board is asked for, by the run: wakeBoard puts the board in
+// then, and answers with its frame once the board is showing.
+const boards = new Map();
+const liveBoard = (box, frame) => {
   const w = parseFloat(getComputedStyle(box).getPropertyValue('--live-w')) || 1100;
   const fit = () => {
     const k = box.clientWidth / w;
@@ -374,7 +379,25 @@ for (const box of document.querySelectorAll('.cs-live')) {
   new ResizeObserver(fit).observe(box);
   fit();
   // the board frames itself a beat after it loads; it is shown once it has
-  frame.addEventListener('load', () => setTimeout(() => frame.classList.add('is-ready'), 500));
+  const shown = new Promise((done) => {
+    frame.addEventListener('load', () => setTimeout(() => { frame.classList.add('is-ready'); done(frame); }, 500), { once: true });
+  });
+  boards.set(box, shown);
+  return shown;
+};
+const wakeBoard = (box) => {
+  if (boards.has(box)) return boards.get(box);
+  const frame = document.createElement('iframe');
+  frame.src = box.dataset.liveBoard;
+  frame.tabIndex = -1;
+  frame.title = 'Canvas';
+  const shown = liveBoard(box, frame);
+  box.append(frame);
+  return shown;
+};
+for (const box of document.querySelectorAll('.cs-live')) {
+  const frame = box.querySelector('iframe');
+  if (frame) liveBoard(box, frame);
 }
 
 // ---- live documents ----
@@ -470,14 +493,24 @@ function drift(box, frame) {
 // pill can press its own Run: every node goes back to queued and the ladder
 // walks the graph, stage by stage, until the frames, the clip and the mesh
 // land again. The pill says what the board is doing while it does it.
+// A board still asleep in its window is woken first, the pill busy while
+// it comes up.
 for (const pill of document.querySelectorAll('[data-run]')) {
-  const frame = document.querySelector(pill.dataset.run);
+  const box = document.querySelector(pill.dataset.run);
   const word = pill.querySelector('span');
-  pill.addEventListener('click', () => {
-    const board = frame?.contentWindow?.VicinoCanvas;
-    if (!board || pill.classList.contains('is-running')) return;
+  if (!box) continue;
+  pill.addEventListener('click', async () => {
+    if (pill.classList.contains('is-running')) return;
+    const said = word.textContent;
     pill.classList.add('is-running');
     word.textContent = 'Running';
+    const frame = await wakeBoard(box);
+    const board = frame.contentWindow?.VicinoCanvas;
+    if (!board) {
+      pill.classList.remove('is-running');
+      word.textContent = said;
+      return;
+    }
     board.run();
     // the board has no event for done; the board itself wears is-running
     // for exactly as long as a run lasts
@@ -503,25 +536,35 @@ if (matchMedia('(hover: hover)').matches) {
     const cue = art.querySelector('.cs-hero-cue');
     if (!cue) continue;
     const tile = art.closest('.cs-hero-tile');
+    // The pointer is only noted as it moves; where the chip should be is
+    // worked out once a frame, at the frame's start, every measurement read
+    // before the one write. (Reading the chip's size and the tile's edges in
+    // the event itself, just after the last frame's write, made the browser
+    // lay the page out again on every move.) The chip's own size is read
+    // once, as it comes up: it does not change while it follows.
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+    let cx = 0, cy = 0, jump = false, cw = 0, ch = 0;
     const step = () => {
+      const r = art.getBoundingClientRect();
+      const room = tile.getBoundingClientRect();
+      const px = cx - r.left;
+      const py = cy - r.top;
+      // below and to the right of the arrow, clear of it, unless that runs
+      // past the tile's edge or its foot
+      tx = cx + 16 + cw > room.right - 12 ? px - 12 - cw : px + 16;
+      ty = cy + 22 + ch > room.bottom - 12 ? py - 14 - ch : py + 22;
+      if (jump) { x = tx; y = ty; jump = false; }
       const k = reduced() ? 1 : 0.2;
       x += (tx - x) * k;
       y += (ty - y) * k;
       if (Math.abs(tx - x) + Math.abs(ty - y) < 0.4) { x = tx; y = ty; }
-      cue.style.translate = `${x}px ${y}px`;
+      cue.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
       raf = x === tx && y === ty ? 0 : requestAnimationFrame(step);
     };
-    const follow = (e, jump) => {
-      const r = art.getBoundingClientRect();
-      const room = tile.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      const py = e.clientY - r.top;
-      // below and to the right of the arrow, clear of it, unless that runs
-      // past the tile's edge or its foot
-      tx = e.clientX + 16 + cue.offsetWidth > room.right - 12 ? px - 12 - cue.offsetWidth : px + 16;
-      ty = e.clientY + 22 + cue.offsetHeight > room.bottom - 12 ? py - 14 - cue.offsetHeight : py + 22;
-      if (jump) { x = tx; y = ty; }
+    const follow = (e, first) => {
+      cx = e.clientX;
+      cy = e.clientY;
+      if (first) { jump = true; cw = cue.offsetWidth; ch = cue.offsetHeight; }
       if (!raf) raf = requestAnimationFrame(step);
     };
     art.addEventListener('pointerenter', (e) => { follow(e, true); art.classList.add('is-pointed'); });
@@ -788,7 +831,19 @@ for (const film of document.querySelectorAll('[data-theater]')) {
 // Which lit tile the pointer is over, and where on it, written once a frame
 // as --mx and --my (css/case.css .cs-lit::before). Only a pointer that hovers
 // lights anything: a finger lifts off the glass.
+// Where the browser can animate a pseudo-element, the bloom is a disc that
+// is moved, not a gradient that is painted again (css/case.css,
+// html.lit-glides): each tile's ::before holds one animation of a single
+// keyframe, and a move only swaps that keyframe. That reaches the bloom
+// alone. Writing --mx and --my on the tile, as before, restyled everything
+// in the tile (custom properties are inherited) and painted the whole tile
+// again, every frame the pointer moved; a stat still does, as its bloom is
+// still painted (it does not clip its corners, so a disc would show past
+// them).
 if (matchMedia('(hover: hover)').matches) {
+  const glides = typeof KeyframeEffect === 'function' && 'pseudoElement' in KeyframeEffect.prototype;
+  if (glides) document.documentElement.classList.add('lit-glides');
+  const blooms = new WeakMap();
   let lit = null;
   let px = 0;
   let py = 0;
@@ -804,8 +859,17 @@ if (matchMedia('(hover: hover)').matches) {
       queued = 0;
       if (!lit) return;
       const r = lit.getBoundingClientRect();
-      lit.style.setProperty('--mx', `${(px - r.left).toFixed(1)}px`);
-      lit.style.setProperty('--my', `${(py - r.top).toFixed(1)}px`);
+      const x = (px - r.left).toFixed(1);
+      const y = (py - r.top).toFixed(1);
+      if (glides && !lit.classList.contains('cs-stat')) {
+        const at = [{ translate: `${x}px ${y}px` }];
+        const bloom = blooms.get(lit);
+        if (bloom) bloom.effect.setKeyframes(at);
+        else blooms.set(lit, lit.animate(at, { pseudoElement: '::before', duration: 0, fill: 'forwards' }));
+      } else {
+        lit.style.setProperty('--mx', `${x}px`);
+        lit.style.setProperty('--my', `${y}px`);
+      }
     });
   }, { passive: true });
 }

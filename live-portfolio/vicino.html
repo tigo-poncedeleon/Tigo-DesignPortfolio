@@ -93,11 +93,14 @@
 
     <main class="cs-main">
 
-      <!-- THE HERO: Vicino's Work tile, grown to the window, with Canvas
-           itself running in it (canvas.html?parked), on its plain ground, and
-           its still, shot the same way, until it has painted
-           (assets/case/vicino/vi-canvas-still.webp; the Work tile's still
-           keeps the board's dot grid). The board is a way in
+      <!-- THE HERO: Vicino's Work tile, grown to the window, with Canvas's
+           board in it, on its plain ground: a still of the board, shot at
+           the size it is drawn here (assets/case/vicino/vi-canvas-still.webp;
+           the Work tile's still keeps the board's dot grid), and the board
+           itself (canvas.html?parked) only once Run the board is pressed,
+           when it comes up over its still and runs. A live board under the
+           hover's lift and light flickered as the pointer came and went,
+           so until it is asked for, the hover moves a picture. The board is a way in
            too: pressed, it opens Canvas, as Try Canvas does (the pill is
            the way in for a keyboard or a reader, so the board is not a
            second stop for them). -->
@@ -120,15 +123,13 @@
               <span class="cs-hero-wire" aria-hidden="true"><i></i></span>
             </div>
             <div class="cs-hero-links">
-              <button type="button" class="cs-pill is-primary" data-run=".cs-hero .cs-live iframe"><svg class="cs-run-go" viewBox="-2 -2 28 28" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.99-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" /></svg><svg class="cs-run-busy" viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56" /></svg><span>Run the board</span></button>
+              <button type="button" class="cs-pill is-primary" data-run=".cs-hero .cs-live"><svg class="cs-run-go" viewBox="-2 -2 28 28" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.99-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" /></svg><svg class="cs-run-busy" viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56" /></svg><span>Run the board</span></button>
               <a class="cs-pill" href="canvas.html" target="_blank" rel="noopener">Try Canvas<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (the working replica, opens in a new tab)</span></a>
               <a class="cs-pill is-quiet" href="https://vicino.ai/" target="_blank" rel="noopener">vicino.ai<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (opens in a new tab)</span></a>
             </div>
           </div>
           <a class="cs-hero-art cs-hero-go" href="canvas.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-            <span class="cs-window cs-live" style="--live-w: 1100; --live-h: 875; background-image: url(assets/case/vicino/vi-canvas-still.webp)">
-              <iframe src="canvas.html?parked" tabindex="-1" title="Canvas"></iframe>
-            </span>
+            <span class="cs-window cs-live" data-live-board="canvas.html?parked" style="--live-w: 1100; --live-h: 875; background-image: url(assets/case/vicino/vi-canvas-still.webp)"></span>
             <span class="cs-hero-cue">Open Canvas<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
           </a>
         </div>

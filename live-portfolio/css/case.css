@@ -765,18 +765,42 @@ html.rises .cs-chapter:not(.is-risen) .cs-chapter-rule { scale: 0 1; }
   border-radius: 99px;
   background: color-mix(in oklab, var(--port) 70%, #fff);
 }
+/* The wire's port sits on the window's edge, and the window lifts when the
+   tile is pointed at: given no layer of its own, the port was lifted onto
+   one as the lift began and put back as it ended, rastered again both
+   times. */
+.cs-hero-wire::after { will-change: translate; }
+/* The spark runs the wire's length. The wire's span (the i) is the whole
+   wire wide and the spark is drawn at its left end, so the run is a
+   translate by the span's own width, which the compositor does alone: run
+   by its left edge, it laid the page out again every frame it ran. */
 .cs-hero-wire i {
   position: absolute;
   left: 0;
   top: 50%;
-  width: calc(9 * var(--u));
+  width: 100%;
   height: calc(9 * var(--u));
   translate: 0 -50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: cs-wire-run 3.6s var(--ease-draw) 1.4s infinite;
+}
+.cs-hero-wire i::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(9 * var(--u));
+  height: 100%;
   border-radius: 50%;
   background: var(--port);
   box-shadow: 0 0 0 calc(4 * var(--u)) color-mix(in oklab, var(--port) 25%, transparent);
-  opacity: 0;
-  animation: cs-wire-spark 3.6s var(--ease-draw) 1.4s infinite;
+}
+@keyframes cs-wire-run {
+  0% { translate: 0 -50%; opacity: 0; }
+  6% { opacity: 1; }
+  52% { translate: calc(100% - 9 * var(--u)) -50%; opacity: 1; }
+  60%, 100% { translate: calc(100% - 9 * var(--u)) -50%; opacity: 0; }
 }
 .cs-hero-tile:has([data-run].is-running) .cs-hero-wire i { animation-duration: 0.9s; animation-delay: 0s; }
 
@@ -1131,6 +1155,9 @@ html.rises .cs-chapter:not(.is-risen) .cs-chapter-rule { scale: 0 1; }
   scale: 0.86;
   transform-origin: 0 0;
   transition: opacity 0.18s ease, scale var(--t-out) var(--spring-out);
+  /* it is moved every frame it follows: a layer of its own, so a move is
+     the compositor's alone and paints nothing under it */
+  will-change: translate, opacity;
 }
 .cs-hero-cue svg { width: 1.1em; height: 1.1em; }
 .cs-hero-go.is-pointed .cs-hero-cue {
@@ -1398,6 +1425,23 @@ a.cs-doc:is(:hover, :focus-visible) .cs-doc-open {
   transition: opacity 0.5s ease;
 }
 .cs-live iframe.is-ready { opacity: 1; }
+/* The hero's window is a still of the board until the run wakes the board
+   (js/case.js), and then a page of its own, still painting (its turntable
+   turns, its clip loops), so the compositor is given nothing that makes it
+   draw either again. The window keeps a layer of its own for good: without
+   one, the hero's lift on hover promoted it as the lift began and dropped
+   it as the lift ended, and each time it was rastered again, which showed
+   as the board blinking out and back. And the chip that trails the
+   pointer over it is not frosted there: a backdrop blur has to read the
+   frame's pixels again every frame the chip moves or the board paints,
+   which in Chrome shows as flicker and grain round the chip. Over a live
+   board it is solid instead, a shade deeper, to read as the same chip. */
+.cs-hero-art .cs-live { will-change: translate; }
+.cs-hero-go:has(.cs-live) .cs-hero-cue {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: color-mix(in oklab, var(--deep) 94%, #000);
+}
 
 .cs-phone {
   display: block;
@@ -4760,6 +4804,27 @@ html.rises .cs-hub:not(.is-risen) .cs-hub-flag { opacity: 0; }
     pointer-events: none;
   }
   .cs-lit:hover::before { opacity: 1; }
+  /* Where the browser can move the bloom itself (html.lit-glides, set by
+     js/case.js), the bloom is not a gradient as big as the tile, painted
+     again at the pointer every frame, but a disc the size of the light,
+     moved over the tile by the compositor alone. Painting the tile again
+     at every move cost the hero a full window of pixels a frame, and on a
+     Retina screen, with the live board painting under it too, Chrome fell
+     behind and showed tiles it had not drawn yet: the hero flickering
+     grey, and the board's poster ghosting through. A tile has to clip its
+     own corners for the disc to stay inside them, so a stat, which does
+     not, keeps the painted bloom. */
+  html.lit-glides .cs-lit:not(.cs-stat)::before {
+    inset: auto;
+    left: 0;
+    top: 0;
+    width: calc(760 * var(--u));
+    height: calc(760 * var(--u));
+    margin: calc(-380 * var(--u)) 0 0 calc(-380 * var(--u));
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.55), transparent 70%);
+  }
+  html.lit-glides .cs-lit:not(.cs-stat):hover::before { will-change: translate, opacity; }
 }
 
 /* ======================================================================

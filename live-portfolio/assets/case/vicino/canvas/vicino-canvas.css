@@ -73,6 +73,13 @@
 }
 /* parked in its tile, the board is a live picture: nothing to press */
 .vc.is-parked { pointer-events: none; }
+/* and its chrome keeps a layer of its own for good. The page it is parked
+   in lifts the board's window when the reader points at the tile, and
+   while that lift runs the compositor cannot tell what the chrome overlaps
+   on the moving board, so it lifted each piece out onto a layer of its own
+   as the lift began and put it back as the lift ended, rastering each
+   again both times: the blink when the pointer came on and went off. */
+.vc.is-parked :is(.vc-brand, .vc-pills, .vc-rail, .vc-toolbar, .vc-map, .vc-map-collapsed) { will-change: translate; }
 .vc:focus, .vc:focus-visible { outline: none; }
 
 /* every stroked glyph in the chrome */
