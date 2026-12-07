@@ -778,8 +778,13 @@ html[data-keyboard='held'] .masthead {
 
 @media (max-width: 760px) {
   /* a phone's 20px gutter has room for the pill (and the bubbles) to reach
-     14px past the axis, not 24 */
-  .composer { padding: 6px 6px 6px var(--hang); margin: 0 0 -6px calc(-1 * var(--hang)); }
+     14px past the axis, not 24. The pill reaches the same 14px past the
+     right gutter too, so it stands in the middle of the screen, 6px off
+     either edge, rather than hanging out on the left alone. */
+  .composer {
+    padding: 6px 6px 6px var(--hang);
+    margin: 0 calc(-1 * var(--hang)) -6px calc(-1 * var(--hang));
+  }
   .thread { margin-right: 0; }
   .view-home::before, .view-home::after { right: 0; }
   .bubble { padding: 10px var(--hang); border-radius: calc((var(--lh) * 1em + 20px) / 2); }
