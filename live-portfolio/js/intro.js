@@ -810,21 +810,30 @@ const IDEAS = [
 /* ---- which, and whether ---- */
 const NAMES = IDEAS.map((idea) => idea.title.toLowerCase());
 
+// What became of this visit's intro, kept for the tab, so that when one does
+// not play, sessionStorage['intro.why'] in the console says why.
+function note(why) {
+  try { sessionStorage.setItem('intro.why', why); } catch { /* private mode */ }
+}
+
 function choose() {
+  const no = (why) => { note(why); return null; };
   const asked = new URLSearchParams(location.search).get('intro');
-  if (asked === 'off') return null;
+  if (asked === 'off') return no('asked for none');
   if (NAMES.includes(asked)) return asked;
-  if (reduced()) return null;
+  if (reduced()) return no('reduced motion');
   // a laptop or desktop with a mouse, wide enough for the desktop composer
-  if (!matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches) return null;
+  if (!matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches) {
+    return no(`not a wide window with a mouse (${innerWidth}px wide)`);
+  }
   // in the paper the intros are drawn on
   const theme = document.documentElement.dataset.theme;
-  if (theme && theme !== 'paper') return null;
-  if (scrollY > 4) return null;
+  if (theme && theme !== 'paper') return no(`the ${theme} theme`);
+  if (scrollY > 4) return no('the page was scrolled');
   // a visit, not a way back: not the back button, nor a link home from a case study
   const nav = performance.getEntriesByType('navigation')[0];
-  if (nav && nav.type === 'back_forward') return null;
-  try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return null; } catch { /* no referrer */ }
+  if (nav && nav.type === 'back_forward') return no('back or forward');
+  try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return no('came from another page of the site'); } catch { /* no referrer */ }
   // any of the four, but not the one this browser saw last time
   let last = null;
   try { last = localStorage.getItem('intro.last'); } catch { /* private mode */ }
@@ -839,6 +848,7 @@ function choose() {
 export function startIntro({ caret, field }) {
   const name = choose();
   if (!name) return null;
+  note(`${name}, playing`);
 
   stage = document.createElement('div');
   stage.className = 'intro';
@@ -873,11 +883,23 @@ export function startIntro({ caret, field }) {
     // asked for by name (?intro=), it is being looked at: a resized window
     // does not cut it short, and __intro.seek(ms) holds it at a moment
     const asked = new URLSearchParams(location.search).has('intro');
-    const cuts = asked ? ['pointerdown', 'keydown', 'wheel', 'touchstart'] : ['pointerdown', 'keydown', 'wheel', 'touchstart', 'resize'];
+    const cuts = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    // A window made narrower or wider cuts the intro short, as its layout is
+    // the window's width. One that only changes height does not: a browser
+    // shows and hides bars of its own at the top as a page opens (the
+    // bookmarks bar that only shows on a new tab, an extension's), and the
+    // intro would never be seen. The composer it lands on sits at the foot
+    // of the window, so the whole intro moves with the foot instead.
+    const W0 = innerWidth, H0 = innerHeight;
+    const resized = () => {
+      if (Math.abs(innerWidth - W0) > 1 && !asked) cut({ type: 'resize' });
+      else if (!over) stage.style.translate = `0 ${innerHeight - H0}px`;
+    };
     const stop = () => {
       over = true;
       cancelAnimationFrame(raf);
       for (const ev of cuts) removeEventListener(ev, cut, true);
+      removeEventListener('resize', resized);
       for (const a of live) a.cancel();
       live = []; draws = []; cues = [];
       stage.remove();
@@ -886,11 +908,13 @@ export function startIntro({ caret, field }) {
       if (over) return;
       for (const c of cues) c.fn();
       stop();
+      note(`played ${name}`);
       Promise.resolve(H.entrance).then(resolve);
     };
     // cut short: the intro goes, and the page comes in as it always does
-    const cut = () => {
+    const cut = (e) => {
       if (over) return;
+      note(`${name}, cut short by ${e?.type || 'something'}`);
       stop();
       H.entrance?.animations?.forEach((a) => a.cancel());
       caret.style.visibility = '';
@@ -898,6 +922,7 @@ export function startIntro({ caret, field }) {
       playEntrance({ caret, section: 'home' }).then(resolve);
     };
     for (const ev of cuts) addEventListener(ev, cut, { capture: true, passive: true });
+    addEventListener('resize', resized);
     if (asked) {
       window.__intro = {
         name, end,
