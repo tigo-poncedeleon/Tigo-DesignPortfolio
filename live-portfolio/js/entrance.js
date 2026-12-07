@@ -13,10 +13,16 @@
 // which lifts the CSS that kept the pieces hidden. The page is never visible
 // in its final state before the animation has it. If script never runs, a CSS
 // failsafe shows the page after 1.4s (css/base.css).
+//
+// The landing intros (js/intro.js) hand over to this. They start it at once
+// with a delay, so the masthead holds hidden through the intro and then
+// comes in exactly as it always does; and with intro set, the bottom line
+// stays where it is, since the intro has already brought the caret down to
+// it and set it there.
 
 import { SPRING, EASE, animate, reduced, u } from './motion.js';
 
-export function playEntrance({ caret, section = 'home' } = {}) {
+export function playEntrance({ caret, section = 'home', delay = 0, intro = false } = {}) {
   const root = document.documentElement;
   const done = () => root.classList.add('entered');
 
@@ -44,7 +50,7 @@ export function playEntrance({ caret, section = 'home' } = {}) {
     running.push(animate(el, [
       { opacity: 0, translate: `0 ${14 * k}px`, filter: 'blur(6px)' },
       { opacity: 1, translate: '0 0', filter: 'blur(0px)' },
-    ], { duration: 760, easing: EASE.rise, delay: i * 70 + (section !== 'home' ? 60 : 0), fill: 'backwards' }));
+    ], { duration: 760, easing: EASE.rise, delay: delay + i * 70 + (section !== 'home' ? 60 : 0), fill: 'backwards' }));
   });
   // on another screen, the title's pill swells in first, and the word
   // rises into it
@@ -53,7 +59,7 @@ export function playEntrance({ caret, section = 'home' } = {}) {
     running.push(animate(pill, [
       { opacity: 0, scale: 0.92 },
       { opacity: 1, scale: 1 },
-    ], { ...SPRING.pop, fill: 'backwards' }));
+    ], { ...SPRING.pop, delay, fill: 'backwards' }));
   }
 
   // the dot after the name pops in once the name has nearly risen, as the
@@ -63,18 +69,18 @@ export function playEntrance({ caret, section = 'home' } = {}) {
     running.push(animate(hues, [
       { opacity: 0, scale: 0.4 },
       { opacity: 1, scale: 1 },
-    ], { ...SPRING.pop, delay: 320, fill: 'backwards' }));
+    ], { ...SPRING.pop, delay: delay + 320, fill: 'backwards' }));
   }
 
   tiles.forEach((tile, i) => {
     running.push(animate(tile, [
       { opacity: 0, scale: 0.6 },
       { opacity: 1, scale: 1 },
-    ], { ...SPRING.pop, delay: 120 + i * 60, fill: 'backwards' }));
+    ], { ...SPRING.pop, delay: delay + 120 + i * 60, fill: 'backwards' }));
     for (const stroke of tile.querySelectorAll('svg line')) {
       running.push(stroke.animate(
         [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-        { duration: 520, easing: EASE.draw, delay: 220 + i * 60, fill: 'backwards' },
+        { duration: 520, easing: EASE.draw, delay: delay + 220 + i * 60, fill: 'backwards' },
       ));
     }
   });
@@ -84,11 +90,11 @@ export function playEntrance({ caret, section = 'home' } = {}) {
     running.push(animate(thread, [
       { opacity: 0, translate: `0 ${14 * k}px` },
       { opacity: 1, translate: '0 0' },
-    ], { duration: 760, easing: EASE.rise, delay: 180, fill: 'backwards' }));
+    ], { duration: 760, easing: EASE.rise, delay: delay + 180, fill: 'backwards' }));
   }
 
   // (Work and About have no bottom line; their pieces rise by themselves)
-  if (status) {
+  if (status && !intro) {
     running.push(animate(status, [
       { opacity: 0, translate: `0 ${14 * k}px` },
       { opacity: 1, translate: '0 0' },
@@ -107,5 +113,8 @@ export function playEntrance({ caret, section = 'home' } = {}) {
   }
 
   done();
-  return Promise.allSettled(running.map((a) => a.finished));
+  const all = Promise.allSettled(running.map((a) => a.finished));
+  // kept, so an intro that is cut short can call its delayed entrance off
+  all.animations = running;
+  return all;
 }

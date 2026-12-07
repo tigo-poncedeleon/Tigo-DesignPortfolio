@@ -1,0 +1,923 @@
+// intro.js — a way into Home, before the entrance: one of four, picked at
+// random for each visit, so coming back is not the same film twice.
+//
+//   Typed    a line typed in the middle of the page, a slip on "design"
+//            caught and fixed, then a pointer in from the right edge that
+//            selects it all and deletes it; the caret curves down home
+//   Chorus   carets peel off the composer's, say hello across the page in
+//            twelve languages, and stream back into it
+//   Blocks   the same, in blocks of the theme washes, some with a drawing
+//            instead of a word; each block folds back into its caret
+//   Pills    pills of every colour say hello, then draw in to the caret
+//
+// Every one ends exactly on the page as it is, and hands over to the site's
+// own entrance (js/entrance.js): the name rising a line at a time, the menu
+// square popping in, the dot after the name; the caret it has brought down
+// is the composer's own, blinking from lit. They were worked out in
+// explorations/landing-intros.html, and the numbers here are those.
+//
+// Only where they were made for: Home, opened fresh at the top (not a
+// reload's restored conversation, nor a way back from a case study), on a
+// laptop or desktop with a mouse, in the paper theme, and not under reduced
+// motion. Anywhere else the entrance plays as it always has. A click, a key,
+// a scroll or a resized window cuts an intro short, and the entrance
+// plays then. ?intro=typed (or chorus, blocks, pills) asks for one, and
+// ?intro=off for none.
+
+import { playEntrance } from './entrance.js';
+import { reduced } from './motion.js';
+
+/* ---- the intro's own clock: everything it starts is pinned to one start
+   time on the document's timeline, and anything drawn by hand reads the
+   same time, so the two never drift apart ---- */
+let stage = null, T0 = 0, live = [], draws = [], cues = [];
+function A(el, frames, o = {}) {
+  const a = el.animate(frames, { fill: 'both', duration: 600, ...o });
+  // kept, always: a browser otherwise drops a finished animation that a
+  // later one overrides, which breaks anything built on its end state
+  a.persist();
+  a.startTime = T0;
+  live.push(a);
+  return a;
+}
+const showAt = (el, t) => A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: t });
+const hideAt = (el, t) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: t, fill: 'forwards' });
+const draw = (fn) => draws.push(fn);
+const cue = (t, fn) => cues.push({ t, fn });
+
+// the site's entrance, from t0, with the caret left to the intro
+function entrance(H, t0) {
+  H.entrance = playEntrance({ caret: null, section: 'home', delay: Math.max(0, t0), intro: true });
+}
+
+const C = {
+  paper: '#fafafa', ink: '#444343', ink2: '#8a8989', night: '#1c1c1e',
+  // the theme ring's dots: each wash taken a step deeper
+  apricot: '#fca263', rose: '#f7a6c0', lilac: '#aea9f7', sky: '#8dcff2', sage: '#8fd1a6',
+  // the menu's pastels
+  yellow: '#fffec9', blue: '#c9f0ff', pink: '#ffc9c9', lavender: '#cdcbfd', green: '#c9fecb',
+};
+// the washes each theme pours over the page
+const WASH = { apricot: '#fde2c8', rose: '#fbe1ea', lilac: '#e9e6fb', sky: '#dfeef8', sage: '#dcece2' };
+
+/* ---- the site's motion (css/tokens.css, js/motion.js), verbatim ---- */
+const SITE = {
+  settle: { duration: 560, easing: 'linear(0, 0.0166, 0.0602, 0.1228, 0.1977, 0.2795, 0.3638, 0.4474, 0.5278, 0.6032, 0.6725, 0.735, 0.7905, 0.8388, 0.8802, 0.9152, 0.9442, 0.9678, 0.9866, 1.0011, 1.012, 1.0198, 1.0251, 1.0282, 1.0297, 1.0299, 1.0291, 1.0275, 1.0255, 1.0232, 1.0207, 1.0181, 1.0157, 1.0133, 1.0111, 1.0091, 1.0073, 1.0057, 1.0044, 1.0032, 1)' },
+  out: { duration: 440, easing: 'linear(0, 0.033, 0.1101, 0.2077, 0.311, 0.4114, 0.504, 0.5867, 0.6586, 0.7202, 0.7721, 0.8154, 0.8512, 0.8805, 0.9044, 0.9238, 0.9394, 0.9519, 0.962, 0.97, 0.9764, 0.9814, 0.9854, 0.9886, 0.991, 0.993, 0.9945, 0.9957, 0.9967, 0.9974, 0.998, 0.9984, 1)' },
+  pop: { duration: 560, easing: 'linear(0, 0.0262, 0.0951, 0.1935, 0.3095, 0.4333, 0.5569, 0.674, 0.7804, 0.8732, 0.9508, 1.013, 1.0601, 1.0933, 1.1141, 1.1244, 1.126, 1.121, 1.111, 1.0978, 1.0828, 1.0671, 1.0516, 1.0372, 1.0242, 1.013, 1.0038, 0.9965, 0.991, 0.9873, 0.9851, 0.9841, 0.9842, 0.985, 0.9864, 0.9882, 0.9901, 0.9921, 0.994, 0.9958, 1)' },
+  snap: { duration: 380, easing: 'linear(0, 0.0404, 0.1363, 0.2585, 0.3873, 0.5105, 0.6211, 0.716, 0.7943, 0.8567, 0.905, 0.9411, 0.9672, 0.9854, 0.9974, 1.0049, 1.009, 1.0108, 1.0111, 1.0104, 1.0092, 1.0078, 1.0064, 1.0051, 1.0039, 1.0029, 1.0021, 1)' },
+};
+const EASE = { exit: 'cubic-bezier(0.4, 0, 1, 1)', rise: 'cubic-bezier(0.22, 1, 0.36, 1)', draw: 'cubic-bezier(0.4, 0, 0.2, 1)' };
+
+// One more spring from the same equation, for the long moves across the
+// window the site never has to make: critically damped, so a flight
+// arrives and stops, and does not bounce off its landing.
+function spring(k, c, m = 1) {
+  let x = 0, v = 0, t = 0;
+  const dt = 1 / 1000, xs = [0];
+  while (t < 4) {
+    const a = (-k * (x - 1) - c * v) / m;
+    v += a * dt; x += v * dt; t += dt; xs.push(x);
+    if (t > 0.05 && Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break;
+  }
+  const n = 48, pts = [];
+  for (let i = 0; i <= n; i++) pts.push(xs[Math.round(i / n * (xs.length - 1))].toFixed(4));
+  pts[n] = '1';
+  return { easing: `linear(${pts.join(', ')})`, duration: Math.round(t * 1000) };
+}
+const GLIDE = spring(110, 21);
+
+// a cubic-bezier as a function, for canvas work on the same curves
+function bezier(x1, y1, x2, y2) {
+  const B = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (B(t, x1, x2) < x) lo = t; else hi = t; }
+    return B(t, y1, y2);
+  };
+}
+// one of the site's sampled springs, as a function of progress
+function curve({ easing }) {
+  const ys = easing.slice(7, -1).split(',').map(Number);
+  return (p) => {
+    if (p >= 1) return 1;
+    if (p <= 0) return 0;
+    const f = p * (ys.length - 1), i = Math.floor(f);
+    return ys[i] + (ys[i + 1] - ys[i]) * (f - i);
+  };
+}
+const rise = bezier(0.22, 1, 0.36, 1);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+
+function h(tag, cls, parent, css) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) Object.assign(e.style, css);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const rect = (el) => el.getBoundingClientRect();
+const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+const u = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+
+// the text cursor in the icons' own drawing (Lucide's), in the page's
+// ink, laid over a wider stroke of the paper so it reads on the selection
+const IBEAM_PATH = 'M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1M7 22h1a4 4 0 0 0 4-4v-1M7 2h1a4 4 0 0 1 4 4v1';
+const IBEAM = `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IBEAM_PATH}" stroke="#fafafa" stroke-width="4.6"/><path d="${IBEAM_PATH}" stroke="#444343" stroke-width="1.75"/></svg>`;
+
+// A dot carried across the window on an arc: x on the glide spring, y on
+// an ease that gets there sooner, so the path bows instead of cutting
+// straight. Returns the two nested pieces so an idea can dress the dot.
+function carrier(x, y, z = 20) {
+  const ox = h('div', '', stage, { position: 'absolute', left: x + 'px', top: y + 'px', zIndex: z, willChange: 'transform' });
+  const oy = h('div', '', ox, { willChange: 'transform' });
+  return { ox, oy };
+}
+function arc({ ox, oy }, dx, dy, t) {
+  A(ox, [{ translate: '0 0' }, { translate: `${dx}px 0` }], { ...GLIDE, delay: t });
+  A(oy, [{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: GLIDE.duration * 0.62, delay: t, easing: 'cubic-bezier(.3, 0, .1, 1)' });
+  // where the eye takes it to have landed, and where it truly has
+  return { seen: t + GLIDE.duration * 0.55, done: t + GLIDE.duration };
+}
+
+
+/* ---- typing, done the way an editor does it ----
+   A script of keystrokes becomes characters that appear the instant
+   their key lands and go the instant they are deleted, a selection in the
+   site's own blue, and a caret that jumps to the end of the text with
+   every key. Everything is laid out up front, so it scrubs like the rest. */
+
+// a small seeded random, so a human's rhythm comes out the same every time
+function seeded(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// widths of text at a size, read off the type itself
+function measurer(F) {
+  const m = h('span', 'intro-field', stage, { visibility: 'hidden', fontSize: F + 'px' });
+  const cache = new Map();
+  const f = (s) => {
+    if (!cache.has(s)) { m.textContent = s; cache.set(s, rect(m).width); }
+    return cache.get(s);
+  };
+  f.done = () => m.remove();
+  return f;
+}
+// Lay a script ({t, op: 'ins' | 'del' | 'sel', ch}) into a field. Returns
+// the keystroke times and where the caret stands after each one. A 'sel'
+// with draw: false selects without painting, for a selection drawn by hand.
+function typeTrack(field, meas, events) {
+  let cur = [], selected = null;
+  const chars = [], sels = [], keys = [], xs = [];
+  const text = () => cur.map((c) => c.ch).join('');
+  for (const e of events) {
+    if (e.op === 'sel') { selected = { t0: e.t, w: meas(text()), draw: e.draw !== false }; continue; }
+    keys.push(e.t);
+    if (selected) {
+      // a key pressed over a selection replaces all of it
+      selected.t1 = e.t; sels.push(selected); selected = null;
+      cur.forEach((c) => (c.t1 = e.t)); cur = [];
+      if (e.op === 'del') { xs.push([e.t, 0]); continue; }
+    }
+    if (e.op === 'ins') { const c = { ch: e.ch, t0: e.t, x: meas(text()) }; cur.push(c); chars.push(c); }
+    else { const c = cur.pop(); if (c) c.t1 = e.t; }
+    xs.push([e.t, meas(text())]);
+  }
+  sels.filter((s) => s.draw).forEach((s) => {
+    const r = h('div', 'intro-sel', field, { width: s.w + 'px' });
+    showAt(r, s.t0); hideAt(r, s.t1);
+  });
+  chars.forEach((c) => {
+    if (c.ch === ' ') return;
+    const s = h('span', 'intro-ch', field, { left: c.x + 'px' }); s.textContent = c.ch;
+    showAt(s, c.t0);
+    if (c.t1 != null) hideAt(s, c.t1);
+  });
+  return { keys, xs };
+}
+// the caret jumping to each new end of the text, as a real one does
+function caretSteps(caret, xs, T) {
+  const frames = [{ translate: '0px 0', offset: 0, easing: 'steps(1, end)' }];
+  for (const [t, x] of xs) frames.push({ translate: `${x}px 0`, offset: Math.min(1, t / T), easing: 'steps(1, end)' });
+  frames.push({ translate: `${xs.length ? xs[xs.length - 1][1] : 0}px 0`, offset: 1 });
+  A(caret, frames, { duration: T, easing: 'linear' });
+}
+// The caret's light, worked out moment by moment and sampled every 10ms:
+// held solid while keys are landing and for 530ms after the last (the
+// site's own rule, js/prompt.js), then blinking from lit; hidden while
+// there is a selection. With `unison`, idle carets keep one shared beat.
+function caretLight(caret, { show, keys = [], hides = [], solid = [], unison = null, until }) {
+  const o = (t) => {
+    if (t < show) return 0;
+    for (const [a, b] of hides) if (t >= a && t < b) return 0;
+    for (const [a, b] of solid) if (t >= a && t < b) return 1;
+    let lk = show - 530;
+    for (const k of keys) { if (k <= t) lk = k; else break; }
+    let idle = t - (lk + 530);
+    if (idle < 0) return 1;
+    if (unison != null) { if (t < unison) return 1; idle = t - unison; }
+    const p = (idle % 1060) / 1060;
+    return p < 0.47 ? 1 : p < 0.53 ? 1 - (p - 0.47) / 0.06 : p < 0.94 ? 0 : (p - 0.94) / 0.06;
+  };
+  const step = 10, frames = [];
+  for (let t = 0; t <= until + step; t += step) frames.push({ opacity: Math.round(o(t) * 1000) / 1000 });
+  A(caret, frames, { duration: (frames.length - 1) * step, easing: 'linear' });
+}
+
+
+/* ---- drawings for the blocks ----
+   Drawn in the icons' own hand: the page's ink, round ends and joins, and
+   one stroke weight on the page whatever the size. Each knows how big it wants to be in
+   its block, how long it takes to arrive, and how it moves once it is
+   there. They come in on the pop spring, as the menu square does. */
+const popIn = (el, t0) => A(el, [{ opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 });
+const ART = {
+  // a hand, waving: two quick waves from the wrist, a rest, again
+  wave: {
+    takes: 700, vb: 24,
+    size: (b) => { const d = Math.min(b.w, b.h) * 0.5; return { w: d, h: d }; },
+    svg: `<svg viewBox="0 0 24 24"><g class="hand" style="transform-box: view-box; transform-origin: 12px 22px">
+      <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
+      <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>
+      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g>
+      <g class="air"><path d="M21.6 1.2a4.5 4.5 0 0 1 2.2 2.6"/><path d="M23.4-1.4a8 8 0 0 1 3.4 4.4"/></g></svg>`,
+    play(el, t0, q) {
+      popIn(el, t0);
+      const wave = [0, 16, -7, 15, -3, 0, 0];
+      const at = [0, 0.11, 0.24, 0.37, 0.5, 0.62, 1];
+      A(q('.hand'), wave.map((r, i) => ({ rotate: r + 'deg', offset: at[i], easing: 'ease-in-out' })), { duration: 1700, iterations: Infinity, delay: t0 + 120 });
+      A(q('.air'), [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], { duration: 1700, iterations: Infinity, delay: t0 + 120, easing: 'linear' });
+    },
+  },
+  // the globe, turning: its meridians narrowing and widening as they go
+  // round, and an apricot dot for Chicago coming round with them
+  globe: {
+    takes: 700, vb: 24,
+    size: (b) => { const d = Math.min(b.w * 0.64, b.h * 0.5); return { w: d, h: d }; },
+    svg: `<svg viewBox="-12 -12 24 24"><g style="transform-box: view-box; transform-origin: 0 0; rotate: -16deg">
+      <circle r="10"/><path d="M-10 0H10M-8.66-5H8.66M-8.66 5H8.66"/>
+      <ellipse class="m0" rx="10" ry="10"/><ellipse class="m1" rx="10" ry="10"/><ellipse class="m2" rx="10" ry="10"/>
+      <circle class="here" r="1.5" fill="#fca263" stroke="none"/></g></svg>`,
+    play(el, t0, q) {
+      popIn(el, t0);
+      const P = 5200, n = 48;
+      [0, 1, 2].forEach((m) => {
+        const fr = [];
+        // its width, not a squeeze, so the line keeps its weight as it turns
+        for (let i = 0; i <= n; i++) fr.push({ rx: `${(10 * Math.abs(Math.cos((i / n) * Math.PI + (m * Math.PI) / 3))).toFixed(3)}px` });
+        // a meridian turns through half a circle in the time the globe turns once
+        A(q('.m' + m), fr, { duration: P / 2, iterations: Infinity, delay: t0, easing: 'linear' });
+      });
+      const fr = [];
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2 + 0.6;
+        fr.push({ translate: `${(7.43 * Math.sin(a)).toFixed(3)}px -6.7px`, opacity: Math.cos(a) > 0 ? 1 : 0 });
+      }
+      A(q('.here'), fr, { duration: P, iterations: Infinity, delay: t0, easing: 'linear' });
+    },
+  },
+  // the name's apricot dot, bouncing: a squash as it lands, a stretch as
+  // it leaves, and its shadow tightening under it as it comes down
+  bounce: {
+    takes: 700, vb: 100,
+    size: (b) => { const d = Math.min(b.w, b.h) * 0.62; return { w: d, h: d }; },
+    svg: `<svg viewBox="0 0 100 100"><path d="M26 84H74"/>
+      <ellipse class="shade" cx="50" cy="84" rx="13" ry="2.6" fill="#1e1e1e" fill-opacity=".14" stroke="none"/>
+      <g class="ball"><circle class="body" cx="50" cy="73" r="11" fill="#fca263" stroke="none"/></g></svg>`,
+    play(el, t0, q) {
+      popIn(el, t0);
+      const up = 'cubic-bezier(.2, .7, .4, 1)', down = 'cubic-bezier(.6, 0, .8, .3)', P = 880;
+      A(q('.ball'), [
+        { translate: '0 0', easing: up }, { translate: '0 -48px', offset: 0.5, easing: down }, { translate: '0 0' },
+      ], { duration: P, iterations: Infinity, delay: t0 + 200 });
+      A(q('.body'), [
+        { scale: '1.2 0.8', easing: 'ease-out' }, { scale: '0.92 1.08', offset: 0.12, easing: 'ease-out' }, { scale: '1 1', offset: 0.3 },
+        { scale: '1 1', offset: 0.82, easing: 'ease-in' }, { scale: '0.94 1.06', offset: 0.97 }, { scale: '1.2 0.8' },
+      ], { duration: P, iterations: Infinity, delay: t0 + 200 });
+      q('.body').style.transformOrigin = '50% 100%';
+      A(q('.shade'), [
+        { scale: '1.1 1', opacity: 1, easing: up }, { scale: '0.5 1', opacity: 0.45, offset: 0.5, easing: down }, { scale: '1.1 1', opacity: 1 },
+      ], { duration: P, iterations: Infinity, delay: t0 + 200 });
+    },
+  },
+  // "hi", written by hand in one stroke, the i dotted, and underlined
+  hand: {
+    takes: 1500, vb: 80,
+    size: (b) => { const hh = Math.min(b.h * 0.74, b.w * 0.46); return { w: hh * 1.25, h: hh }; },
+    svg: `<svg viewBox="0 0 80 64">
+      <path class="ink" pathLength="1" d="M6 46C16 40 30 22 32 12C34 4 26 2 24 12C22 22 22 40 21 52C24 40 30 31 37 31C43 31 44 38 43 46C42 52 46 53 50 49C53 46 55 40 56 33C55 41 54 47 55 50C57 54 64 50 70 44"/>
+      <circle class="tittle" cx="57.6" cy="22" r="2.4" fill="currentColor" stroke="none"/>
+      <path class="under" pathLength="1" d="M12 60C30 56.5 52 56.5 74 52.5"/></svg>`,
+    play(el, t0, q) {
+      A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: t0 });
+      A(q('.ink'), [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 1050, delay: t0, easing: 'cubic-bezier(.4, 0, .3, 1)' });
+      A(q('.tittle'), [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 + 1080 });
+      A(q('.under'), [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 420, delay: t0 + 1180, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+    },
+  },
+  // a paper plane, thrown: it climbs, loops the loop, and sails off,
+  // leaving a dotted trail behind it, then rides the air where it ends
+  plane: {
+    takes: 1500, vb: 200,
+    size: (b) => { const w = Math.min(b.w * 0.8, b.h * 2.1); return { w, h: w * 0.4 }; },
+    svg: `<svg viewBox="0 0 200 80">
+      <defs><mask id="plane-trail" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="120">
+        <path class="reveal" pathLength="1" d="M8 64C40 64 62 52 86 42C114 30 128 10 113 7C97 4 92 32 112 41C136 52 160 36 184 26" stroke="#fff" stroke-width="12"/></mask></defs>
+      <path class="route" mask="url(#plane-trail)" d="M8 64C40 64 62 52 86 42C114 30 128 10 113 7C97 4 92 32 112 41C136 52 160 36 184 26" stroke-dasharray="0.1 7" opacity=".55"/>
+      <g class="plane"><g style="transform-box: view-box; transform-origin: 0 0; rotate: 45deg"><g style="transform-box: view-box; transform-origin: 0 0; scale: 0.95; translate: -12px -12px">
+        <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" fill="#fafafa"/>
+        <path d="m21.854 2.147-10.94 10.939"/></g></g></g></svg>`,
+    play(el, t0, q) {
+      A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: t0 });
+      // its place and heading along the route, read off the route itself
+      const route = q('.route'), len = route.getTotalLength(), DUR = 1500, fly = bezier(0.45, 0, 0.35, 1);
+      const at = (d) => route.getPointAtLength(Math.max(0, Math.min(len, d)));
+      const fr = [];
+      for (let i = 0; i <= 60; i++) {
+        const d = fly(i / 60) * len, a = at(d), b = at(d + 1.5), c = at(d - 1.5);
+        fr.push({ translate: `${a.x.toFixed(2)}px ${a.y.toFixed(2)}px`, rotate: `${(Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI).toFixed(2)}deg` });
+      }
+      const plane = q('.plane');
+      plane.style.transformBox = 'view-box'; plane.style.transformOrigin = '0 0';
+      A(plane, fr, { duration: DUR, delay: t0, easing: 'linear' });
+      A(q('.reveal'), [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: DUR, delay: t0, easing: 'cubic-bezier(.45, 0, .35, 1)' });
+      // and then riding the air: a slow rise and fall
+      A(q('.plane > g'), [{ translate: '0 0' }, { translate: '0 -3px' }], { duration: 900, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: t0 + DUR });
+    },
+  },
+};
+
+
+/* ---- the Hello family ---- */
+
+// Carets that peel off the composer's caret, spread over the page, type a
+// line each, hold blinking as one, erase it, and stream back home.
+//   erase: 'hold'   backspace held down, the key repeat taking it back
+//          'select' ⌘A, a flash of the site's blue, and one delete
+function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger = 62 } = {}) {
+  const W = innerWidth, Ht = innerHeight;
+  const fs = parseFloat(getComputedStyle(H.composer).fontSize);
+  const target = rect(H.caret);
+  const inks = ['#f08a45', '#e8739d', '#8f86ee', '#4eaee0', '#5bb782'];
+  const rnd = seeded(seed);
+  const SPLIT = 620;
+  const vs = voices.map(([text, cx, cy, m, ink, tile, art], i) => {
+    // in a block, the word is kept to four fifths of the block's width
+    let F = fs * m;
+    if (tile && text) { const m0 = measurer(fs); F = Math.min(F, fs * tile.w * 0.8 / m0(text)); m0.done(); }
+    const lineH = F * 1.1944, caretTop = F * 0.2676;
+    const meas = measurer(F), w = meas(text);
+    const L = Math.round(cx * W - w / 2), T = Math.round(cy * Ht - lineH / 2);
+    return { text, F, lineH, caretTop, meas, L, T, tile, art, ink: ink || inks[i % inks.length], d: Math.hypot(L - target.left, T + caretTop - target.top) };
+  });
+  // they peel off nearest first, and come home nearest first
+  const order = [...vs].sort((a, b) => a.d - b.d);
+  order.forEach((v, j) => { v.depart = SPLIT + j * 58; v.arrive = v.depart + GLIDE.duration * 0.55; });
+  vs.forEach((v) => {
+    v.ev = [];
+    let t = v.arrive + 40 + rnd() * 150, prev = '';
+    // a drawing takes the place of a word: it has its own time to arrive
+    if (v.art) { v.typed = v.arrive + v.art.takes; return; }
+    for (const ch of v.text) {
+      t += pace[0] + rnd() * pace[1] + (prev === ' ' ? 20 + rnd() * 35 : 0);
+      v.ev.push({ t, op: 'ins', ch }); prev = ch;
+    }
+    v.typed = t;
+  });
+  const quiet = Math.max(...vs.map((v) => v.typed)) + 140;
+  const hold = quiet + 1060 + 120;
+  order.forEach((v, j) => {
+    let t = hold + j * stagger;
+    v.hides = [];
+    if (v.art) {
+      // the drawing is drawn back into the caret, and the caret is there again
+      v.gone = t;
+      t += 300;
+      v.hides.push([v.arrive + 40, t]);
+    } else if (erase === 'select') {
+      v.ev.push({ t, op: 'sel' });
+      const s0 = t;
+      t += 280 + rnd() * 90;
+      v.ev.push({ t, op: 'del' });
+      v.hides.push([s0, t]);
+    } else {
+      v.ev.push({ t, op: 'del' });
+      t += 230;
+      for (let i = 1; i < [...v.text].length; i++) { t += 34; v.ev.push({ t, op: 'del' }); }
+    }
+    v.cleared = t;
+    // A block folds into its caret: it starts closing as the last of its
+    // word or drawing goes, and the caret sets off while it is still
+    // closing, so the last of the block is drawn along after it.
+    v.fold = v.tile ? t - (v.art ? 220 : 90) : null;
+    v.back = v.tile ? v.fold + 420 : t + 130;
+    v.home = v.back + GLIDE.duration;
+  });
+  const first = Math.min(...vs.map((v) => v.home)), last = Math.max(...vs.map((v) => v.home));
+
+  vs.forEach((v) => {
+    const car = carrier(v.L, v.T, 15);
+    const field = h('div', 'intro-field', car.oy, {
+      left: 0, top: 0, height: v.lineH + 'px', fontSize: v.F + 'px', color: v.ink, transformOrigin: `0px ${v.caretTop}px`,
+    });
+    const caret = h('span', 'intro-caret', field);
+    const dx = target.left - v.L, dy = target.top - (v.T + v.caretTop), s = target.width / (v.F * 0.25);
+    const path = 'cubic-bezier(.3, 0, .1, 1)';
+
+    // out of the composer's caret, growing and taking its colour
+    A(car.ox, [{ translate: `${dx}px 0` }, { translate: '0 0' }], { ...GLIDE, delay: v.depart });
+    A(car.oy, [{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: GLIDE.duration * 0.62, delay: v.depart, easing: path });
+    A(field, [{ scale: s }, { scale: 1 }], { ...SITE.settle, duration: GLIDE.duration * 0.7, delay: v.depart });
+    A(caret, [{ background: C.ink }, { background: v.ink }], { duration: 220, delay: v.depart + 20, easing: 'ease-out' });
+
+    // A drawing, if the voice has one: centred on the caret, which gives
+    // way to it as it comes, and takes it back into itself at the end.
+    if (v.art) {
+      const k = u(), size = v.art.size(v.tile, k);
+      const el = h('div', 'intro-art', stage, {
+        left: v.L + v.F * 0.125 + 'px', top: v.T + v.caretTop + v.F * 0.3523 + 'px',
+        width: size.w + 'px', height: size.h + 'px', marginLeft: -size.w / 2 + 'px', marginTop: -size.h / 2 + 'px',
+      });
+      el.innerHTML = v.art.svg;
+      // one stroke weight on the page, whatever the drawing's own units
+      el.firstChild.style.strokeWidth = 3.2 * k * v.art.vb / size.w;
+      v.art.play(el, v.arrive + 40, (c) => el.querySelector(c));
+      A(el, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.08 }], { duration: 300, easing: 'cubic-bezier(.55, 0, .8, .3)', delay: v.gone, fill: 'forwards' });
+    }
+
+    // the line, typed; and then erased back into the caret
+    const { keys, xs } = typeTrack(field, v.meas, v.ev);
+    v.meas.done();
+    caretSteps(caret, xs, v.back);
+    caretLight(caret, { show: 160, keys, hides: v.hides, solid: [[v.depart, v.arrive + 160], [v.tile ? v.fold : v.back - 40, Infinity]], unison: quiet, until: v.home });
+
+    // and home, along the composer's line, giving its colour back
+    A(car.ox, [{ translate: '0 0' }, { translate: `${dx}px 0` }], { ...GLIDE, delay: v.back, fill: 'forwards' });
+    A(car.oy, [{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: GLIDE.duration * 0.62, delay: v.back, easing: path, fill: 'forwards' });
+    A(field, [{ scale: 1 }, { scale: s }], { ...SITE.out, duration: GLIDE.duration * 0.75, delay: v.back, fill: 'forwards' });
+    // it keeps its colour in flight and gives it back on the final approach
+    A(caret, [{ background: v.ink }, { background: C.ink }], { duration: GLIDE.duration * 0.3, delay: v.back + GLIDE.duration * 0.4, easing: 'ease-in-out', fill: 'forwards' });
+    hideAt(car.ox, v.home);
+
+    // Its block of colour, if it has one: poured out of the caret as it
+    // lands, the way the dot pours a colour over the page. At the end it
+    // folds back into the caret. Its edges draw in on the caret, its
+    // corners tighten to the caret's square, and its wash deepens to the
+    // caret's own colour as it gets smaller, so the colour seems to
+    // gather into the caret rather than be wiped away. The block always
+    // holds its caret: each edge closes in on the caret's matching edge,
+    // and the caret sets off only once the block is nearly closed, so the
+    // last soft edge of colour is carried with it and closes in flight.
+    // Worked out every 10ms against where the caret really is, so the
+    // two meet exactly and become one.
+    if (v.tile) {
+      const b = v.tile, k = u();
+      const el = h('div', 'intro-block', stage, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', background: b.bg, borderRadius: 22 * k + 'px' });
+      const ox = v.L - b.x + v.F * 0.125, oy = v.T + v.caretTop + v.F * 0.35 - b.y;
+      const R = Math.hypot(Math.max(ox, b.w - ox), Math.max(oy, b.h - oy)) + 2;
+      A(el, [{ clipPath: `circle(0px at ${ox}px ${oy}px)` }, { clipPath: `circle(${R}px at ${ox}px ${oy}px)` }], { duration: 900, easing: EASE.rise, delay: v.arrive - 90 });
+
+      const G = GLIDE.duration, gx = curve(GLIDE), gy = bezier(0.3, 0, 0.1, 1), gs = curve(SITE.out);
+      const cw = v.F * 0.25, chh = v.F * 0.7046;
+      const caretAt = (t) => {
+        const d = t - v.back, sc = 1 + (s - 1) * gs(d / (0.75 * G));
+        return { x: v.L + dx * gx(d / G), y: v.T + v.caretTop + dy * gy(d / (0.62 * G)), w: cw * sc, h: chh * sc };
+      };
+      const M = 660, fold = bezier(0.45, 0, 0.15, 1), deepen = bezier(0.6, 0, 0.4, 1);
+      // the block's four edges, each as a distance out from the caret's own
+      const rest = caretAt(v.fold);
+      const gap = { l: rest.x - b.x, t: rest.y - b.y, r: b.x + b.w - (rest.x + rest.w), b: b.y + b.h - (rest.y + rest.h) };
+      const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      const c0 = hex(b.bg), c1 = hex(v.ink), r0 = 22 * k;
+      const frames = [];
+      for (let t = 0; t <= M; t += 10) {
+        // the edges close in on the caret, wherever it is, so the block
+        // always holds it, and is carried with it once it sets off
+        const m = fold(t / M), c = caretAt(v.fold + t), o = 1 - m;
+        const x = c.x - gap.l * o, y = c.y - gap.t * o;
+        const w = c.w + (gap.l + gap.r) * o, hh = c.h + (gap.t + gap.b) * o;
+        // the corners keep the block's shape until it is small, then square off
+        const r = Math.min(r0 * Math.sqrt(Math.min(w / b.w, hh / b.h)), w / 2, hh / 2) * (1 - m * m);
+        // the wash deepens only as the block gets small, so it is never a
+        // large slab of the strong colour: by its size, not its time
+        const lin = Math.sqrt((w * hh) / (b.w * b.h));
+        const q = deepen(clamp((0.42 - lin) / 0.38)), col = c0.map((x, i) => Math.round(x + (c1[i] - x) * q));
+        frames.push({
+          left: x.toFixed(2) + 'px', top: y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: hh.toFixed(2) + 'px',
+          borderRadius: r.toFixed(2) + 'px', background: `rgb(${col.join(' ')})`, clipPath: 'inset(0px)', zIndex: 13,
+        });
+      }
+      A(el, frames, { duration: M, delay: v.fold, easing: 'linear', fill: 'forwards' });
+      hideAt(el, v.fold + M);
+    }
+  });
+
+  // the one caret: there again as the first copy lands, blinking once the last is in
+  H.light(first, last);
+  entrance(H, last - 700);
+}
+
+
+const IDEAS = [
+  {
+    title: 'Typed',
+    play(H) {
+      const W = innerWidth, Ht = innerHeight, k = u();
+      const fs = parseFloat(getComputedStyle(H.composer).fontSize);
+      const target = rect(H.caret);
+      const msg = 'Hi, I’m Tigo. I design and build for people.';
+      const m0 = measurer(fs);
+      const w0 = m0(msg) + fs * 0.25;
+      m0.done();
+      // as big as the line allows, up to a little over twice the composer
+      const F = Math.min(fs * 2.2, fs * (W - target.left * 2) / w0);
+      const lineH = F * 1.1944, caretTop = F * 0.2676, caretW = F * 0.25;
+      const meas = measurer(F);
+      const full = meas(msg);
+      // The line is set where it will finish, centred as a whole, and its
+      // left edge never moves: the caret starts there and the words run
+      // out to the right of it, as they do in any field you type into.
+      const L = Math.round((W - full - caretW) / 2), T = Math.round(Ht * 0.47 - lineH / 2);
+      const car = carrier(L, T, 15);
+      const field = h('div', 'intro-field', car.oy, { left: 0, top: 0, height: lineH + 'px', fontSize: F + 'px', transformOrigin: `0px ${caretTop}px` });
+      const sel = h('div', 'intro-sel', field, { width: 0, opacity: 0 });
+      // the line is one run of real text, set whole at every key, so the
+      // letters keep the type's own spacing and kerning and never collide
+      const line = h('span', 'intro-w', field);
+      const caret = h('span', 'intro-caret', field);
+
+      // A person's rhythm: words go down in quick runs, the space is a
+      // flick of the thumb, a new word takes a moment to find, a capital
+      // waits on the shift key, and a new sentence takes a breath.
+      const rnd = seeded(12);
+      const ev = [];
+      let t = 640, text = '';
+      const key = (d, next) => { t += d; text = next; ev.push([t, text]); };
+      const type = (s, pace = 1) => {
+        for (const ch of s) {
+          const a = text.slice(-1), b = text.slice(-2, -1);
+          let d = !text ? 0
+            : ch === ' ' ? 44 + rnd() * 30
+            : a === ' ' ? (b === '.' ? 260 + rnd() * 90 : b === ',' ? 130 + rnd() * 50 : 78 + rnd() * 60)
+            : 46 + rnd() * 36;
+          if (/[A-Z’]/.test(ch)) d += 40;
+          key(d * pace, text + ch);
+        }
+      };
+      type('Hi, I’m Tigo. I des');
+      // A run too quick for the fingers: two letters land the wrong way
+      // round. It reads, a beat passes, and three deliberate taps take
+      // it back before the word goes down again, a little more carefully.
+      type('gin', 0.72);
+      key(430, text.slice(0, -1));
+      key(150 + rnd() * 30, text.slice(0, -1));
+      key(130 + rnd() * 30, text.slice(0, -1));
+      t += 150;
+      type('ign', 1.25);
+      type(' and build for people.');
+      const typed = t;
+
+      // Then the hand goes to the mouse. The pointer comes in from the
+      // right edge of the page, already moving, and slows onto the last
+      // letter; presses, and draws back across the whole line, the
+      // selection taking each letter as the pointer passes its middle. Let
+      // go, one delete, and the hand flicks the mouse away: the pointer
+      // goes straight off the nearest side of the page. It is one size
+      // throughout, as a pointer is; only where it is changes.
+      const bounds = [0];
+      { let s = ''; for (const c of msg) { s += c; bounds.push(meas(s)); } }
+      const n = bounds.length - 1;
+      const ex = L + full + 2 * k, ey = T + lineH * 0.5, sx = L - lineH * 0.22;
+      const pz = lineH * 0.8;
+      // from just past the right edge, a little below the line
+      const from = { x: W + pz, y: ey + lineH * 0.7 };
+      // A reach is two movements, as a hand makes it: a quick one that
+      // carries a touch past the mark, and a small one that settles on it.
+      const past = { x: ex + 5 * k, y: ey + 3 * k };
+      // the reach takes as long as its distance asks, as the way out does
+      const REACH = Math.round(300 + Math.hypot(from.x - past.x, from.y - past.y) * 0.35);
+      const tShow = typed + 480, tReach = tShow + REACH, tAt = tReach + 120, tPress = tAt + 70;
+      const tLet = tPress + 540, tDel = tLet + 200, tOut = tDel + 30;
+      // and away: off the left edge and a little up, out of the caret's
+      // way, starting from rest and leaving at speed, in a time set by how far it has to go
+      const off = { x: -pz, y: ey - lineH * 0.4 };
+      const OUT = Math.round(240 + Math.hypot(sx - off.x, ey - off.y) * 0.45);
+      const reachX = bezier(0.15, 0.45, 0.25, 1), reachY = bezier(0.3, 0.2, 0.2, 1), settle = bezier(0.3, 0, 0.3, 1);
+      const dragE = bezier(0.45, 0, 0.3, 1), outX = bezier(0.55, 0, 0.85, 0.4), outY = bezier(0.4, 0, 0.7, 0.5);
+      const pos = (t) => {
+        if (t < tShow) return from;
+        if (t < tReach) { const p = (t - tShow) / (tReach - tShow); return { x: from.x + (past.x - from.x) * reachX(p), y: from.y + (past.y - from.y) * reachY(p) }; }
+        if (t < tAt) { const p = settle((t - tReach) / (tAt - tReach)); return { x: past.x + (ex - past.x) * p, y: past.y + (ey - past.y) * p }; }
+        if (t < tPress) return { x: ex, y: ey };
+        // a hand never drags quite level: a pixel or two of wander
+        if (t < tLet) { const p = dragE((t - tPress) / (tLet - tPress)); return { x: ex + (sx - ex) * p, y: ey + Math.sin(p * Math.PI) * 1.5 * k }; }
+        if (t < tOut) return { x: sx, y: ey };
+        const p = Math.min(1, (t - tOut) / OUT);
+        return { x: sx + (off.x - sx) * outX(p), y: ey + (off.y - ey) * outY(p) };
+      };
+      const nearest = (x) => {
+        let b = 0;
+        for (let i = 1; i <= n; i++) if (Math.abs(bounds[i] - (x - L)) < Math.abs(bounds[b] - (x - L))) b = i;
+        return b;
+      };
+      const edge = (t) => (t >= tPress && t < tDel ? nearest(pos(t).x) : n);
+      let tSel = tPress;
+      while (edge(tSel) === n && tSel < tLet) tSel += 10;
+
+      // the pointer is the design system's own text cursor, sized to the
+      // line, in the page's ink with a keyline of paper round it
+      const ptr = h('div', 'intro-beam', stage, { width: pz + 'px', height: pz + 'px', marginLeft: -pz / 2 + 'px', marginTop: -pz / 2 + 'px' });
+      ptr.innerHTML = IBEAM;
+      hideAt(ptr, tOut + OUT);
+
+      const textAt = (t) => {
+        if (t >= tDel) return '';
+        let s = '';
+        for (const [tt, x] of ev) { if (tt <= t) s = x; else break; }
+        return s;
+      };
+      draw((t) => {
+        const s = textAt(t);
+        if (line.textContent !== s) line.textContent = s;
+        const p = pos(t);
+        ptr.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`;
+        const b = edge(t);
+        sel.style.opacity = b < n ? 1 : 0;
+        sel.style.left = bounds[b] + 'px';
+        sel.style.width = bounds[n] - bounds[b] + 'px';
+      });
+
+      const fly = tDel + 440;
+      const keys = [...ev.map(([tt]) => tt), tDel];
+      const xs = [...ev.map(([tt, x]) => [tt, meas(x)]), [tDel, 0]];
+      meas.done();
+      caretSteps(caret, xs, fly);
+      caretLight(caret, { show: 160, keys, hides: [[tSel, tDel]], solid: [[fly - 200, Infinity]], until: fly + 900 });
+
+      // Home, as one move: a single soft curve down to the composer,
+      // bowing so it drops first and then runs along the line. The caret
+      // gets smaller at the rate it travels, evenly in scale, so its size
+      // never runs ahead of its place: slow to lift, quick across, and a
+      // long, soft landing on the composer's caret.
+      const FLY = 860;
+      const S = { x: L, y: T + caretTop }, E = { x: target.left, y: target.top };
+      const B = { x: S.x + (E.x - S.x) * 0.12, y: S.y + (E.y - S.y) * 0.9 };
+      const sEnd = target.width / caretW, go = bezier(0.5, 0, 0.1, 1);
+      const moves = [], sizes = [];
+      for (let tt = 0; tt <= FLY; tt += 10) {
+        const p = go(tt / FLY), a = 1 - p;
+        const x = a * a * S.x + 2 * a * p * B.x + p * p * E.x, y = a * a * S.y + 2 * a * p * B.y + p * p * E.y;
+        moves.push({ translate: `${(x - S.x).toFixed(2)}px ${(y - S.y).toFixed(2)}px` });
+        sizes.push({ scale: Math.pow(sEnd, p).toFixed(5) });
+      }
+      A(car.ox, moves, { duration: FLY, delay: fly, easing: 'linear', fill: 'forwards' });
+      A(field, sizes, { duration: FLY, delay: fly, easing: 'linear', fill: 'forwards' });
+      const landed = fly + FLY;
+      hideAt(car.ox, landed);
+      H.light(landed, landed);
+      // and then, the page
+      entrance(H, landed + 60);
+    },
+  },
+
+  {
+    title: 'Chorus',
+    play(H) {
+      // a composition, not a scatter: one large voice in the middle, the
+      // rest smaller and set around it, clear of the name, the menu and the composer
+      chorus(H, [
+        ['Hello', 0.50, 0.47, 2.5], ['Hola', 0.16, 0.33, 1.6], ['Bonjour', 0.79, 0.30, 1.45],
+        ['Ciao', 0.85, 0.63, 1.8], ['Olá', 0.27, 0.60, 1.35], ['Hallo', 0.60, 0.76, 1.15],
+        ['Hej', 0.38, 0.24, 1.1], ['こんにちは', 0.63, 0.19, 1.0], ['안녕하세요', 0.27, 0.88, 1.0],
+        ['你好', 0.47, 0.90, 1.3], ['Привет', 0.13, 0.75, 1.2], ['Γεια σου', 0.70, 0.52, 1.05],
+      ]);
+    },
+  },
+
+  {
+    title: 'Blocks',
+    play(H) {
+      // The page cut into blocks of the theme washes, the site's tile
+      // radius, its gutters at the sides and the masthead's top, and the
+      // composer's line left clear at the foot. Each block takes one voice,
+      // in that colour taken deep.
+      const W = innerWidth, Ht = innerHeight, k = u();
+      const gap = 12 * k, x0 = 44 * k, x1 = W - 44 * k, y0 = 20 * k, y1 = Ht - 122 * k;
+      const cw = (x1 - x0 - 4 * gap) / 5, rh = (y1 - y0 - 2 * gap) / 3;
+      const tile = (c, r, cs, rs, hue) => ({
+        x: x0 + c * (cw + gap), y: y0 + r * (rh + gap), w: cs * cw + (cs - 1) * gap, h: rs * rh + (rs - 1) * gap, bg: WASH[hue], hue,
+      });
+      const deep = { apricot: '#f08a45', rose: '#e8739d', lilac: '#8f86ee', sky: '#4eaee0', sage: '#5bb782' };
+      // Five of the blocks hold a drawing instead of a word: a hand waving,
+      // a paper plane looping the loop, the globe turning, the name's dot
+      // bouncing, and a "hi" in longhand.
+      const layout = [
+        ['Hello', 2.6, tile(1, 0, 2, 2, 'apricot')],
+        ['', 1.5, tile(0, 0, 1, 1, 'sky'), ART.wave],
+        ['', 1.6, tile(3, 0, 2, 1, 'lilac'), ART.plane],
+        ['', 1.6, tile(0, 1, 1, 2, 'sage'), ART.globe],
+        ['Olá', 1.5, tile(3, 1, 1, 1, 'rose')],
+        ['', 1.4, tile(4, 1, 1, 1, 'sky'), ART.bounce],
+        ['', 1.4, tile(1, 2, 2, 1, 'rose'), ART.hand],
+        ['你好', 1.6, tile(3, 2, 1, 1, 'lilac')],
+        ['Привет', 1.3, tile(4, 2, 1, 1, 'sage')],
+      ];
+      chorus(H, layout.map(([text, m, b, art]) => [text, (b.x + b.w / 2) / W, (b.y + b.h / 2) / Ht, m, deep[b.hue], b, art]), { seed: 5, stagger: 90 });
+    },
+  },
+
+  {
+    title: 'Pills',
+    play(H) {
+      const W = innerWidth, Ht = innerHeight, k = u();
+      const fs = parseFloat(getComputedStyle(H.composer).fontSize);
+      const target = rect(H.caret), tc = centre(target);
+      const rows = [
+        [['Hola', C.yellow], ['Bonjour', C.lavender], ['Ciao', C.pink]],
+        [['Hello', C.apricot], ['Olá', C.blue], ['こんにちは', C.green], ['Hej', '#ffd67e']],
+        [['안녕하세요', C.rose], ['Hallo', '#c9ffe2'], ['你好', C.sky]],
+        [['Привет', C.lilac], ['Γεια σου', WASH.apricot]],
+      ];
+      // the menu's pills, a little larger: 68 tall for 36 type, 24 either side
+      const pf = fs * 1.15, ph = pf * 68 / 36, pad = pf * 24 / 36, gap = 12 * k * 1.15;
+      const meas = measurer(pf);
+      const rnd = seeded(9);
+      const mid = { x: W / 2, y: Ht * 0.47 };
+      const blockH = rows.length * ph + (rows.length - 1) * gap;
+      const pills = [];
+      rows.forEach((row, r) => {
+        const ws = row.map(([w]) => meas(w) + pad * 2);
+        let x = mid.x - (ws.reduce((a, b) => a + b, 0) + gap * (row.length - 1)) / 2;
+        const y = mid.y - blockH / 2 + r * (ph + gap) + ph / 2;
+        row.forEach(([word, bg], i) => {
+          pills.push({ word, bg, w: ws[i], cx: x + ws[i] / 2, cy: y, rot: (rnd() - 0.5) * 7 });
+          x += ws[i] + gap;
+        });
+      });
+      meas.done();
+
+      const CONV = 2350;
+      const order = [...pills].sort((a, b) => Math.hypot(a.cx - tc.x, a.cy - tc.y) - Math.hypot(b.cx - tc.x, b.cy - tc.y));
+      const homes = [];
+      order.forEach((p, j) => {
+        const car = carrier(p.cx, p.cy, 15);
+        const pill = h('div', 'intro-pill', car.oy, {
+          width: p.w + 'px', height: ph + 'px', borderRadius: ph / 2 + 'px', background: p.bg, fontSize: pf + 'px', rotate: p.rot + 'deg',
+        });
+        const word = h('span', '', pill); word.textContent = p.word;
+
+        // open from the middle outwards
+        const appear = 180 + Math.hypot(p.cx - mid.x, p.cy - mid.y) * 0.9 + rnd() * 60;
+        A(pill, [{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: appear });
+
+        // and breathe, each to its own slow beat, until it is called
+        const go = CONV + j * 72;
+        const span = go - appear - 320, n = Math.max(1, Math.round(span / 1700));
+        const a = 3.5 * k * (0.7 + rnd() * 0.6), sway = { easing: 'ease-in-out' };
+        A(pill, [
+          { transform: 'translateY(0px)', ...sway }, { transform: `translateY(${-a}px)`, ...sway },
+          { transform: 'translateY(0px)', ...sway }, { transform: `translateY(${a}px)`, ...sway },
+          { transform: 'translateY(0px)' },
+        ], { duration: span / n, iterations: n, delay: appear + 320, easing: 'linear', fill: 'none' });
+
+        // let the word go, draw in to the caret's shape, and stream home
+        A(word, [{ opacity: 1, scale: 1, filter: 'blur(0px)' }, { opacity: 0, scale: 0.85, filter: 'blur(4px)' }], { duration: 170, easing: EASE.exit, delay: go, fill: 'forwards' });
+        A(pill, [
+          { width: p.w + 'px', height: ph + 'px', borderRadius: ph / 2 + 'px', rotate: p.rot + 'deg' },
+          { width: target.width + 'px', height: target.height + 'px', borderRadius: '1px', rotate: '0deg' },
+        ], { duration: 560, easing: 'cubic-bezier(.5, 0, .1, 1)', delay: go + 60, fill: 'forwards' });
+        const at = arc(car, tc.x - p.cx, tc.y - p.cy, go + 130);
+        A(pill, [{ background: p.bg }, { background: C.ink }], { duration: GLIDE.duration * 0.3, delay: go + 130 + GLIDE.duration * 0.38, easing: 'ease-in-out', fill: 'forwards' });
+        hideAt(car.ox, at.done);
+        homes.push(at.done);
+      });
+
+      const first = Math.min(...homes), last = Math.max(...homes);
+      H.light(first, last);
+      entrance(H, last - 700);
+    },
+  },
+
+];
+
+
+/* ---- which, and whether ---- */
+const NAMES = IDEAS.map((idea) => idea.title.toLowerCase());
+
+function choose() {
+  const asked = new URLSearchParams(location.search).get('intro');
+  if (asked === 'off') return null;
+  if (NAMES.includes(asked)) return asked;
+  if (reduced()) return null;
+  // a laptop or desktop with a mouse, wide enough for the desktop composer
+  if (!matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches) return null;
+  // in the paper the intros are drawn on
+  const theme = document.documentElement.dataset.theme;
+  if (theme && theme !== 'paper') return null;
+  if (scrollY > 4) return null;
+  // a visit, not a way back: not the back button, nor a link home from a case study
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') return null;
+  try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return null; } catch { /* no referrer */ }
+  // any of the four, but not the one this browser saw last time
+  let last = null;
+  try { last = localStorage.getItem('intro.last'); } catch { /* private mode */ }
+  const pool = NAMES.filter((n) => n !== last);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem('intro.last', pick); } catch { /* private mode */ }
+  return pick;
+}
+
+// Plays an intro if this visit gets one, and returns a promise that settles
+// once the page has fully arrived; or null, and the caller plays the entrance.
+export function startIntro({ caret, field }) {
+  const name = choose();
+  if (!name) return null;
+
+  stage = document.createElement('div');
+  stage.className = 'intro';
+  stage.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(stage);
+  live = []; draws = []; cues = [];
+  T0 = document.timeline.currentTime;
+
+  // The page's own caret is the one every intro lands on. It is hidden
+  // until then, and lit, then set blinking from lit, when the intro says.
+  caret.style.visibility = 'hidden';
+  const H = {
+    caret, composer: field, entrance: null,
+    light(first, last) {
+      // a frame early, so there is never a frame with no caret at all: the
+      // intro's own is still there on top of it, in the same place
+      cue(first - 20, () => { caret.style.visibility = ''; caret.style.animation = 'none'; });
+      // and once every intro caret has landed, they step aside, so nothing
+      // of the intro sits over the page's caret while it blinks
+      cue(last, () => {
+        for (const c of stage.querySelectorAll('.intro-caret')) c.style.visibility = 'hidden';
+        caret.style.animation = 'none'; void caret.offsetWidth; caret.style.animation = '';
+      });
+    },
+  };
+  IDEAS[NAMES.indexOf(name)].play(H);
+  cues.sort((a, b) => a.t - b.t);
+  const end = Math.max(...live.map((a) => a.effect.getComputedTiming().endTime).filter(Number.isFinite), ...cues.map((c) => c.t)) + 60;
+
+  return new Promise((resolve) => {
+    let over = false, held = false, raf = 0;
+    // asked for by name (?intro=), it is being looked at: a resized window
+    // does not cut it short, and __intro.seek(ms) holds it at a moment
+    const asked = new URLSearchParams(location.search).has('intro');
+    const cuts = asked ? ['pointerdown', 'keydown', 'wheel', 'touchstart'] : ['pointerdown', 'keydown', 'wheel', 'touchstart', 'resize'];
+    const stop = () => {
+      over = true;
+      cancelAnimationFrame(raf);
+      for (const ev of cuts) removeEventListener(ev, cut, true);
+      for (const a of live) a.cancel();
+      live = []; draws = []; cues = [];
+      stage.remove();
+    };
+    const finish = () => {
+      if (over) return;
+      for (const c of cues) c.fn();
+      stop();
+      Promise.resolve(H.entrance).then(resolve);
+    };
+    // cut short: the intro goes, and the page comes in as it always does
+    const cut = () => {
+      if (over) return;
+      stop();
+      H.entrance?.animations?.forEach((a) => a.cancel());
+      caret.style.visibility = '';
+      caret.style.animation = '';
+      playEntrance({ caret, section: 'home' }).then(resolve);
+    };
+    for (const ev of cuts) addEventListener(ev, cut, { capture: true, passive: true });
+    if (asked) {
+      window.__intro = {
+        name, end,
+        seek(t) {
+          held = true;
+          for (const a of [...live, ...(H.entrance?.animations || [])]) { a.pause(); a.currentTime = t; }
+          draws.forEach((d) => d(t));
+          while (cues.length && cues[0].t <= t) cues.shift().fn();
+          return end;
+        },
+      };
+    }
+    const tick = () => {
+      if (over || held) return;
+      const t = document.timeline.currentTime - T0;
+      draws.forEach((d) => d(t));
+      while (cues.length && cues[0].t <= t) cues.shift().fn();
+      if (t >= end) finish();
+      else raf = requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}

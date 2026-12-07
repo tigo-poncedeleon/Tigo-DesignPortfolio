@@ -1,0 +1,48 @@
+/* ==========================================================================
+   intro.css — the landing intros' pieces (js/intro.js). They are laid out
+   on a sheet over the whole window, above the page and taking no pointer,
+   and the sheet goes once the intro has handed over to the page. The
+   measures are the page's own: the caret's 0.25em by a capital's height,
+   the type's tracking and leading, the selection's blue.
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  color: var(--pastel-ink);
+}
+
+/* a line being typed, and the caret at its end */
+.intro-field { position: absolute; letter-spacing: var(--track); line-height: var(--lh); white-space: pre; }
+.intro-ch { position: absolute; top: 0; z-index: 1; }
+.intro-w { position: absolute; left: 0; top: 0; color: var(--pastel-ink); }
+.intro-sel { position: absolute; left: 0; top: 0; height: 100%; background: var(--bubble); }
+.intro-caret {
+  position: absolute; left: 0; top: 0.2676em; z-index: 2;
+  width: 0.25em; height: 0.7046em;
+  background: var(--pastel-ink);
+}
+
+/* Blocks: the washes, and the drawings in some of them */
+.intro-block { position: absolute; z-index: 12; }
+.intro-art { position: absolute; z-index: 14; color: var(--pastel-ink); }
+.intro-art svg {
+  display: block; width: 100%; height: 100%; overflow: visible;
+  fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round;
+}
+.intro-art svg * { transform-box: fill-box; transform-origin: center; }
+
+/* Pills */
+.intro-pill {
+  position: absolute; left: 0; top: 0; translate: -50% -50%;
+  display: grid; place-items: center; overflow: hidden; white-space: nowrap;
+  color: var(--pastel-ink); letter-spacing: var(--track); line-height: var(--lh);
+}
+
+/* Typed's pointer: the design system's text cursor, its hotspot at its middle */
+.intro-beam { position: absolute; left: 0; top: 0; z-index: 30; will-change: transform; }
+.intro-beam svg { display: block; width: 100%; height: 100%; overflow: visible; }

@@ -25,6 +25,7 @@ import { watchKeyboard } from './keyboard.js';
 import { initNav } from './nav.js';
 import { startRouter, parse, VIEWS } from './router.js';
 import { playEntrance } from './entrance.js';
+import { startIntro } from './intro.js';
 import { initAbout } from './about.js';
 import { initTheme } from './theme.js';
 import { SPRING, EASE, animate, rise, reduced, u, arrive } from './motion.js';
@@ -306,7 +307,11 @@ setSection(router.current.view, { initial: true });
 // and if that disagrees with the hash, what you can see is where you are.
 addEventListener('load', () => requestAnimationFrame(() => setSection(whereAmI())), { once: true });
 
-playEntrance({ caret: prompt.caret, section }).then(() => {
+// A fresh visit to Home may open on one of the landing intros, which hands
+// over to the entrance itself; otherwise the entrance plays on its own.
+const intro = section === 'home' && !frame.hasAttribute('data-chat')
+  && startIntro({ caret: prompt.caret, field: document.querySelector('.prompt-field') });
+(intro || playEntrance({ caret: prompt.caret, section })).then(() => {
   booting = false;
   // not over a conversation restored by a reload, which is there to be read
   if (section === 'home' && !frame.hasAttribute('data-chat')) prompt.focusIfDesk();
