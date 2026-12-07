@@ -7172,6 +7172,64 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   }
 }
 
+/* ---- Vicino in glass ----
+   Every card in Vicino's story is glass without a shadow: lit along its
+   top edge and catching the light again on its lower one, a sheen across
+   its face from the top left, and a hairline where it is cut, but laid on
+   the page rather than held off it. The sheen is the card's own top layer
+   of background, under whatever the card holds, so its words and its
+   pictures are never glazed over. Both lights in the corner, the sheen
+   and the tile's own, are kept faint here, so a page of cards does not
+   repeat one bright corner after another. The colours stay the cards'
+   own (the lit tiles' tint, the white sheet's paper, the lint's dark).
+   A card that lifts when pointed at still rises, on its edges alone.
+   (The cards stood on drop shadows for a turn, the Try it window's, until
+   Tigo found them overwhelming on every card at once; the Try it window
+   keeps its own, as the one thing on the page that comes off the screen.
+   The corners were brighter too, until they read as the same white
+   flare on every card.) */
+.cs[data-case='vicino'] {
+  --glass-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    0 0 0 1px rgb(15 23 42 / 0.06);
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 18%, rgb(255 255 255 / 0) 82%, rgb(255 255 255 / 0.12));
+}
+/* the lit cards: the sheen over the tile's own light (written out here,
+   not shared, so each card's tint is its own: the next case's card wears
+   PantryPal's) */
+.cs[data-case='vicino'] :is(.cs-lit, .cs-storymap-pic) {
+  background:
+    var(--glass-sheen),
+    radial-gradient(120% 70% at 0% 0%, color-mix(in oklab, var(--tint), #fff 45%), transparent 70%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--tint), #fff 38%), var(--tint) 62%);
+}
+.cs[data-case='vicino'] .cs-tile.cs-sheet { background: var(--glass-sheen), var(--surface); }
+.cs[data-case='vicino'] .cs-intro-film.is-board { background: var(--glass-sheen), #fff; }
+.cs[data-case='vicino'] :is(.cs-lit, .cs-storymap-pic, .cs-tile.cs-sheet, .cs-stat, .cs-intro-film) { box-shadow: var(--glass-edge); }
+/* the lint is dark glass: its edge lit faintly, its sheen fainter still */
+.cs[data-case='vicino'] .cs-tile.cs-lint {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 18%, rgb(255 255 255 / 0) 82%, rgb(255 255 255 / 0.03)), #1d1d1f;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+}
+@media (hover: hover) {
+  .cs[data-case='vicino'] :is(.cs-lift:hover, .cs-intro-film:hover),
+  .cs[data-case='vicino'] .cs-storymap a:hover .cs-storymap-pic { box-shadow: var(--glass-edge); }
+}
+/* on a dark page the cut is a glint rather than a line */
+html[data-theme='ink'] .cs[data-case='vicino'] {
+  --glass-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
 /* ======================================================================
    The case studies in ink
    The colour poured over the site from the dot beside the name on Home
