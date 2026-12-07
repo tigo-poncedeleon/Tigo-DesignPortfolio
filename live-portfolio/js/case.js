@@ -9,7 +9,9 @@
 //   steppers      [data-stepper]: a row of chips (or notes) and a stage;
 //                 choosing one shows its panel, with the arrow keys walking
 //                 the row. data-auto on a stepper walks it on its own every
-//                 few seconds while it is in view, until a hand takes over
+//                 few seconds while it is in view, until a hand takes over;
+//                 panels that hold a slot (data-slot) are a fan, the chosen
+//                 one in front and the others either side behind it
 //   live boards   .cs-live: a board that runs (canvas.html?parked), drawn at
 //                 its own size in a frame and scaled down to its window; one
 //                 that only names its board (data-live-board) is its still
@@ -41,6 +43,12 @@
 //                 again from its replay button; a clip in it (video[data-clip])
 //                 rolls once its card has filled, its scrubber on its clock
 //   scale         [data-scale]: one slider shrinks the pictures in it together
+//   try it        [data-try]: a window onto the working board, running as a
+//                 picture, the whole of it a link to the board's own tab,
+//                 its glass lit where the pointer is
+//   the node map  [data-nodemap]: nodes wired by what they carry, a run
+//                 travelling the wires while it is in view, and a node
+//                 pointed at showing what feeds it and what it feeds
 //   the colour    the one chosen on Home (js/theme.js), worn here too
 //   the way back  to Home: a step back where Home is behind you, as you left
 //                 it, and otherwise a link that opens it on the screen
@@ -307,6 +315,8 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
   const tabs = [...stepper.querySelectorAll('[data-step]')];
   const panels = [...stepper.querySelectorAll('[data-panel]')];
   const marks = [...stepper.querySelectorAll('[data-mark]')];
+  const fanned = panels.filter((p) => p.hasAttribute('data-slot'));
+  const keys = tabs.map((t) => t.dataset.step);
   let index = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
   let timer = 0;
   let handled = false;
@@ -319,6 +329,13 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
     });
     const key = tabs[index].dataset.step;
     panels.forEach((p) => p.toggleAttribute('data-on', p.dataset.panel === key));
+    // a fan of three: the chosen in front, the next behind it on the
+    // right and the one before on the left, so a walk brings the right
+    // one forward and sends the front one back to the left
+    fanned.forEach((p) => {
+      const n = keys.indexOf(p.dataset.panel);
+      p.dataset.slot = ['front', 'right', 'left'][(n - index + 3) % 3];
+    });
     marks.forEach((m) => m.toggleAttribute('data-on', m.dataset.mark === key));
     if (focus) tabs[index].focus({ preventScroll: true });
   }
@@ -339,6 +356,18 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
       choose(index + step, { focus: true });
     });
   });
+  // a sheet at the back of a fan, pressed, comes to the front, and only the
+  // one in front opens to the window (caught on the way down, before the
+  // picture's own zoom hears it)
+  for (const p of fanned) {
+    p.addEventListener('click', (e) => {
+      if (p.dataset.slot === 'front') return;
+      e.stopPropagation();
+      e.preventDefault();
+      takeOver();
+      choose(keys.indexOf(p.dataset.panel));
+    }, true);
+  }
   // a pointer on the stage stops the walk too: someone is looking
   stepper.addEventListener('pointerenter', () => { if (stepper.hasAttribute('data-auto')) stop(); });
   stepper.addEventListener('pointerleave', () => { if (!handled) walk(); });
@@ -526,16 +555,18 @@ for (const pill of document.querySelectorAll('[data-run]')) {
 }
 
 // ---- the way in ----
-// The hero's work is a link to the work itself (.cs-hero-go). Pointed at,
+// The hero's work is a link to the work itself (.cs-hero-go), and so is
+// the Try it window (.cs-try). Pointed at,
 // a chip saying where it goes trails the pointer across it, a little
 // behind, as the light does, and swings to the pointer's other side
 // rather than run off the tile; under reduced motion it keeps up exactly.
 // A phone cannot point, and has no chip (css/case.css).
 if (matchMedia('(hover: hover)').matches) {
-  for (const art of document.querySelectorAll('.cs-hero-go')) {
+  for (const art of document.querySelectorAll('.cs-hero-go, .cs-try')) {
     const cue = art.querySelector('.cs-hero-cue');
     if (!cue) continue;
-    const tile = art.closest('.cs-hero-tile');
+    // (the Try it window is its own room; the hero's work keeps to its tile)
+    const tile = art.closest('.cs-hero-tile') || art;
     // The pointer is only noted as it moves; where the chip should be is
     // worked out once a frame, at the frame's start, every measurement read
     // before the one write. (Reading the chip's size and the tile's edges in
@@ -701,6 +732,145 @@ for (const piece of document.querySelectorAll('[data-scale]')) {
     };
     requestAnimationFrame(tick);
   }, { threshold: 0.6 }).observe(piece);
+}
+
+// ---- try it ----
+// The window is a link to the board's own tab, where it is driven; here the
+// replica (canvas.html?embed) runs in it as a picture, put in once the
+// window is near, drawn at 1180 wide and scaled to the window, as tall as
+// the window is at that scale, and shown over its still once it has
+// painted. A phone, or a hand with no fine pointer, keeps the still, and
+// the data a running board costs.
+for (const piece of document.querySelectorAll('[data-try]')) {
+  const box = piece.querySelector('.cs-try-frame');
+  // the light on the glass: a highlight round the bezel where the pointer
+  // is (--gx, --gy; css/case.css draws it on the rim's ring only)
+  piece.addEventListener('pointermove', (e) => {
+    const r = piece.getBoundingClientRect();
+    piece.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(0)}px`);
+    piece.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(0)}px`);
+  });
+  if (!matchMedia('(pointer: fine) and (min-width: 700px)').matches) continue;
+  const W = 1180;
+  let frame = null;
+  const fit = () => {
+    if (!frame) return;
+    const k = box.clientWidth / W;
+    frame.style.scale = String(k);
+    frame.style.height = `${box.clientHeight / k}px`;
+  };
+  new ResizeObserver(fit).observe(box);
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    frame = document.createElement('iframe');
+    frame.src = 'canvas.html?embed';
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    // the board fits itself a beat after it loads; it is shown once it has
+    frame.addEventListener('load', () => setTimeout(() => frame.classList.add('is-ready'), 450), { once: true });
+    box.append(frame);
+    fit();
+  }, { rootMargin: '600px 0px' }).observe(piece);
+}
+
+// ---- the node map ----
+// Each node names what it hands on (data-out) and where (data-to); the
+// wires are drawn here between the cards' ports, one port on a card's left
+// for each kind of thing that comes into it and one on its right for what
+// leaves, every one the board's own colour for its cargo (audio, which the
+// key leaves out, a quiet grey). The places are read with offsets, which
+// leave out the cards' rise and their glow, so a wire is drawn to where its
+// port rests, not to where it is passing.
+const CARGO = { text: '#9b9cf1', image: '#8bd6d9', video: '#ffb366', model3d: '#7cc0e8', audio: '#bcc6cc' };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+for (const map of document.querySelectorAll('[data-nodemap]')) {
+  const board = map.querySelector('.cs-nodemap-board');
+  const svg = map.querySelector('.cs-nodemap-wires');
+  const nodes = [...map.querySelectorAll('[data-node]')];
+  const byId = new Map(nodes.map((li) => [li.dataset.node, li]));
+  const edges = [];
+  for (const from of nodes) {
+    for (const id of (from.dataset.to || '').split(/\s+/).filter(Boolean)) {
+      const to = byId.get(id);
+      if (to) edges.push({ from, to, cargo: from.dataset.out });
+    }
+  }
+  const port = (li, side, cargo) => {
+    const p = document.createElement('i');
+    p.className = `cs-nodemap-port is-${side}`;
+    p.style.setProperty('--p', CARGO[cargo]);
+    li.querySelector('.cs-palette-ico').append(p);
+    return p;
+  };
+  const outs = new Map();
+  const ins = new Map();
+  for (const li of nodes) {
+    if (li.dataset.to) outs.set(li, port(li, 'out', li.dataset.out));
+    const kinds = [...new Set(edges.filter((e) => e.to === li).map((e) => e.cargo))];
+    kinds.forEach((k, i) => {
+      const p = port(li, 'in', k);
+      p.style.setProperty('--dy', String((i - (kinds.length - 1) / 2) * 16));
+      ins.set(`${li.dataset.node}:${k}`, p);
+    });
+  }
+  for (const e of edges) {
+    const k = getComputedStyle(e.from).getPropertyValue('--c').trim() || '0';
+    for (const cls of ['cs-nodemap-wire', 'cs-nodemap-spark']) {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', cls);
+      path.setAttribute('pathLength', '1');
+      path.style.setProperty('--p', CARGO[e.cargo]);
+      path.style.setProperty('--k', k);
+      svg.append(path);
+      (e.paths ||= []).push(path);
+    }
+  }
+  const centre = (p) => {
+    const card = p.offsetParent;
+    const li = card.offsetParent;
+    return [li.offsetLeft + card.offsetLeft + p.offsetLeft + p.offsetWidth / 2, li.offsetTop + card.offsetTop + p.offsetTop];
+  };
+  const draw = () => {
+    if (!outs.size || !board.offsetWidth || getComputedStyle(svg).display === 'none') return;
+    svg.setAttribute('viewBox', `0 0 ${board.offsetWidth} ${board.offsetHeight}`);
+    for (const e of edges) {
+      const [x1, y1] = centre(outs.get(e.from));
+      const [x2, y2] = centre(ins.get(`${e.to.dataset.node}:${e.cargo}`));
+      const dx = Math.max(28, (x2 - x1) * 0.45);
+      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)}C${(x1 + dx).toFixed(1)} ${y1.toFixed(1)} ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      e.paths.forEach((p) => p.setAttribute('d', d));
+    }
+  };
+  new ResizeObserver(draw).observe(board);
+  document.fonts?.ready.then(draw);
+  draw();
+
+  // a node pointed at: its whole chain, up the wires and down them
+  const walk = (li, dir, seen) => {
+    for (const e of edges) {
+      const next = dir === 'up' ? (e.to === li ? e.from : null) : (e.from === li ? e.to : null);
+      if (!next) continue;
+      e.paths.forEach((p) => p.classList.add('is-chain'));
+      if (!seen.has(next)) { seen.add(next); walk(next, dir, seen); }
+    }
+    return seen;
+  };
+  for (const li of nodes) {
+    li.addEventListener('pointerenter', () => {
+      const chain = new Set([li, ...walk(li, 'up', new Set()), ...walk(li, 'down', new Set())]);
+      chain.forEach((n) => n.classList.add('is-chain'));
+      li.classList.add('is-traced');
+      map.classList.add('is-tracing');
+    });
+    li.addEventListener('pointerleave', () => {
+      map.classList.remove('is-tracing');
+      map.querySelectorAll('.is-chain, .is-traced').forEach((n) => n.classList.remove('is-chain', 'is-traced'));
+    });
+  }
+
+  if (reduced()) continue;
+  new IntersectionObserver(([e]) => map.classList.toggle('is-running', e.isIntersecting), { threshold: 0.3 }).observe(map);
 }
 
 // ---- zoom ----

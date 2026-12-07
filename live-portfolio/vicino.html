@@ -167,28 +167,74 @@
         </ol>
       </section>
 
-      <!-- 01 CANVAS: the sketchbook it was mapped in, a sheet at a time, and
-           everything a node can be -->
+      <!-- TRY IT: the board itself, before the story of how it was made.
+           One window, and the whole of it a way into the working replica in
+           a tab of its own (canvas.html), the only place it is driven: a
+           board wired in a frame on a scrolling page fights the page for
+           every scroll. Nothing is laid on the board: pointed at, it says
+           where it goes in the chip that trails the pointer, as the hero's
+           board does, and the pill in the head is the way in for a phone,
+           a keyboard or a reader (so the window is not a second stop for
+           them). In the window the campaign runs as a picture
+           (canvas.html?embed, drawn at 1180 wide and scaled to the column,
+           so its chrome keeps the app's own proportions), over a still of
+           itself at that size (vi-try-still.webp) so the window is never
+           empty while it loads; a phone keeps the still. Not a chapter, so
+           not on the rail: like the overview, it stands before the first. -->
+      <section class="cs-sec is-part cs-try-sec" data-title="Try it" aria-labelledby="h-try">
+        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">the replica</span><h2 class="cs-try-title" id="h-try">Try it yourself</h2><p>PRISMA’s launch campaign, live</p>
+          <a class="cs-pill cs-try-open" href="canvas.html" target="_blank" rel="noopener">Open Canvas<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (the working replica, opens in a new tab)</span></a>
+        </header>
+        <a class="cs-try" href="canvas.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-try data-rise>
+          <span class="cs-try-aura" aria-hidden="true"></span>
+          <span class="cs-try-screen"><span class="cs-try-frame" style="background-image: url(assets/case/vicino/vi-try-still.webp)"></span></span>
+          <span class="cs-hero-cue">Open Canvas<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+        </a>
+      </section>
+
+      <!-- 01 CANVAS: the sketchbook it was mapped in, and everything a node
+           can be. The head is the chapter's name and what it is about, and
+           nothing beside them: what the words said (that it was drawn
+           first, in three sheets) is the sketchbook's own name and line.
+           The three sheets lie fanned on the tile, one in front and big
+           enough to read, the other two tucked behind it either side;
+           they turn round on their own while the fan is in view, and a
+           sheet at the back, or its name in the index, brings it to the
+           front. Each sheet says what it is about in its own ink, so the
+           index only names them. (A first pass laid the map over the
+           shipped board with a line dragged between the two; the two
+           pictures never lined up, and the pinned sheets beside it were
+           too small to read. Before that, the sheets stood one at a time
+           beside three notes, each a sentence retelling its sheet.)
+           Under them, the fourteen node types are wired into one board:
+           each wire is coloured by what it carries, so the colours are
+           learnt from the board and the key only names them, and a run
+           travels it, column by column, while it is in view. -->
       <section class="cs-sec" id="canvas" data-title="Canvas" data-chapter="canvas" aria-labelledby="h-canvas" style="--port: #8bd6d9">
         <header class="cs-chapter" data-rise>
           <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>01</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">first, the thing</span></div>
           <h2 class="cs-chapter-title" id="h-canvas"><span class="sr-only">Chapter 1: </span>Canvas</h2>
           <p class="cs-chapter-deck">a board where AI tools become nodes</p>
-          <p class="cs-text">Every tool is a node: <strong>image, video, 3D, audio</strong>. But the idea was mapped in <strong>a sketchbook first</strong>, three sheets, one for each use case, drawn before the editor had a single pixel.</p>
         </header>
-        <div class="cs-tile cs-lit cs-sheets cs-after-lg" data-stepper data-rise>
-          <ol class="cs-notes" role="tablist" aria-label="Sheets">
-            <li><button type="button" class="cs-note" role="tab" data-step="map" aria-selected="true"><span class="cs-note-num">1</span><span class="cs-note-body"><span>the map</span><span class="cs-note-more"><span><span>A prompt wired through to a picture and on to a movie, with 3D and sound branching off, and a small agent in the corner.</span></span></span></span></button></li>
-            <li><button type="button" class="cs-note" role="tab" data-step="ask"><span class="cs-note-num">2</span><span class="cs-note-body"><span>just ask</span><span class="cs-note-more"><span><span>Ask the chat for an ad for your bottle, and the board draws itself.</span></span></span></span></button></li>
-            <li><button type="button" class="cs-note" role="tab" data-step="studio"><span class="cs-note-num">3</span><span class="cs-note-body"><span>node = studio</span><span class="cs-note-more"><span><span>Open a node and it hands you a studio: a model, the sliders, and a Go button.</span></span></span></span></button></li>
-          </ol>
-          <div class="cs-stage">
-            <figure class="cs-well cs-sheet-well" data-panel="map" data-on><img src="assets/case/vicino/vi-sheet-1.webp" width="3724" height="2112" alt="Hand-drawn use-case map of Canvas on graph paper: a prompt box wired to a picture and on to a movie, branches to 3D and sound, a tool rail, and a little robot agent in the corner" loading="lazy" decoding="async" data-zoom /></figure>
-            <figure class="cs-well cs-sheet-well" data-panel="ask"><img src="assets/case/vicino/vi-sheet-2.webp" width="3752" height="2160" alt="Sketch of the first use case, just ask it: a chat panel asking for an ad for a bottle, an arrow to a small node board that draws itself, and a check mark" loading="lazy" decoding="async" data-zoom /></figure>
-            <figure class="cs-well cs-sheet-well" data-panel="studio"><img src="assets/case/vicino/vi-sheet-3.webp" width="3756" height="2172" alt="Sketch of the second use case: an image node wired to a panel of sliders, a model dropdown and a Go button, captioned every node is its own studio" loading="lazy" decoding="async" data-zoom /></figure>
+        <div class="cs-tile cs-lit cs-deck cs-after-lg" data-stepper data-auto="5200" data-rise style="--auto: 5200ms">
+          <div class="cs-deck-head">
+            <div>
+              <p class="cs-tile-name">The sketchbook</p>
+              <p class="cs-tile-meta">three sheets, drawn before a single pixel</p>
+            </div>
+            <ol class="cs-deck-index" role="tablist" aria-label="Sheets">
+              <li><button type="button" role="tab" data-step="map" aria-selected="true"><b>01</b>the map<i aria-hidden="true"></i></button></li>
+              <li><button type="button" role="tab" data-step="ask"><b>02</b>just ask<i aria-hidden="true"></i></button></li>
+              <li><button type="button" role="tab" data-step="studio"><b>03</b>node = studio<i aria-hidden="true"></i></button></li>
+            </ol>
+          </div>
+          <div class="cs-deck-fan">
+            <figure class="cs-deck-sheet" data-panel="map" data-slot="front" data-on><img src="assets/case/vicino/vi-sheet-1.webp" width="3724" height="2112" alt="Hand-drawn use-case map of Canvas on graph paper: a prompt box wired to a picture and on to a movie, branches to 3D and sound, a tool rail, and a little robot agent in the corner" loading="lazy" decoding="async" data-zoom /></figure>
+            <figure class="cs-deck-sheet" data-panel="ask" data-slot="right"><img src="assets/case/vicino/vi-sheet-2.webp" width="3752" height="2160" alt="Sketch of the first use case, just ask it: a chat panel asking for an ad for a water bottle, an arrow to a small node board that draws itself, and a check mark" loading="lazy" decoding="async" data-zoom /></figure>
+            <figure class="cs-deck-sheet" data-panel="studio" data-slot="left"><img src="assets/case/vicino/vi-sheet-3.webp" width="3756" height="2172" alt="Sketch of the second use case: an image node wired to a panel of sliders, a model dropdown and a Go button, captioned every node is its own studio" loading="lazy" decoding="async" data-zoom /></figure>
           </div>
         </div>
-        <div class="cs-tile cs-sheet cs-palette cs-after" data-rise>
+        <div class="cs-tile cs-sheet cs-palette cs-nodemap cs-after" data-nodemap data-rise>
           <div class="cs-palette-head">
             <p class="cs-tile-name">What a node can be, today</p>
             <div class="cs-wires" aria-label="Four of the seven port types, by the colour of their wires">
@@ -198,22 +244,25 @@
               <span style="--dot: #7cc0e8"><i></i>3D</span>
             </div>
           </div>
-          <ul class="cs-palette-grid" role="list">
-            <li style="--i: 0"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg></span>Image</li>
-            <li style="--i: 1"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg></span>Video</li>
-            <li style="--i: 2"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg></span>3D Model</li>
-            <li style="--i: 3"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg></span>Audio</li>
-            <li style="--i: 4"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" /></svg></span>Text / Prompt</li>
-            <li style="--i: 5"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z" /><path d="m15 5 4 4" /></svg></span>Sketch to Image</li>
-            <li style="--i: 6"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.6 11.6-9.2-9.2a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l9.2 9.2a2.4 2.4 0 0 0 3.4 0l6.4-6.4a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg></span>Image Editor</li>
-            <li style="--i: 7"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" /></svg></span>Shooting Studio</li>
-            <li style="--i: 8"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18" /><path d="M12 3v18" /></svg></span>Storyboard</li>
-            <li style="--i: 9"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z" /><path d="M9 12.5 11 14.5 15.5 10" /></svg></span>3D Refine</li>
-            <li style="--i: 10"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg></span>Multi-View</li>
-            <li style="--i: 11"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6 4-4 4 4" /><path d="M12 2v10.3a4 4 0 0 1-1.2 2.8L6 20" /><path d="m18 20-3.3-3.3" /></svg></span>Video Merge</li>
-            <li style="--i: 12"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><path d="M12 19v3" /></svg></span>Lipsync</li>
-            <li style="--i: 13"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2" /><path d="m7 21 3-7 3 3v5" /><path d="m4 11 3-3 5 1 3 4 4 1" /></svg></span>Motion Transfer</li>
-          </ul>
+          <div class="cs-nodemap-board">
+            <svg class="cs-nodemap-wires" aria-hidden="true"></svg>
+            <ul class="cs-nodemap-nodes" role="list">
+            <li data-node="sketch" data-out="image" data-to="image" style="--c: 0; --r: 0"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z" /><path d="m15 5 4 4" /></svg></span><span class="cs-nodemap-name">Sketch to Image</span></li>
+            <li data-node="text" data-out="text" data-to="image audio story" style="--c: 0; --r: 1.5"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" /></svg></span><span class="cs-nodemap-name">Text / Prompt</span></li>
+            <li data-node="shoot" data-out="image" data-to="story" style="--c: 0; --r: 3"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" /></svg></span><span class="cs-nodemap-name">Shooting Studio</span></li>
+            <li data-node="image" data-out="image" data-to="views edit video" style="--c: 1; --r: 0.5"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg></span><span class="cs-nodemap-name">Image</span></li>
+            <li data-node="audio" data-out="audio" data-to="lipsync" style="--c: 1; --r: 1.75"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg></span><span class="cs-nodemap-name">Audio</span></li>
+            <li data-node="story" data-out="image" data-to="video" style="--c: 1; --r: 3"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18" /><path d="M12 3v18" /></svg></span><span class="cs-nodemap-name">Storyboard</span></li>
+            <li data-node="views" data-out="image" data-to="model" style="--c: 2; --r: 0"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg></span><span class="cs-nodemap-name">Multi-View</span></li>
+            <li data-node="edit" data-out="image" style="--c: 2; --r: 1"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.6 11.6-9.2-9.2a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l9.2 9.2a2.4 2.4 0 0 0 3.4 0l6.4-6.4a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg></span><span class="cs-nodemap-name">Image Editor</span></li>
+            <li data-node="video" data-out="video" data-to="lipsync motion" style="--c: 2; --r: 2.5"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg></span><span class="cs-nodemap-name">Video</span></li>
+            <li data-node="model" data-out="model3d" data-to="refine" style="--c: 3; --r: 0"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg></span><span class="cs-nodemap-name">3D Model</span></li>
+            <li data-node="lipsync" data-out="video" data-to="merge" style="--c: 3; --r: 1.75"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><path d="M12 19v3" /></svg></span><span class="cs-nodemap-name">Lipsync</span></li>
+            <li data-node="motion" data-out="video" data-to="merge" style="--c: 3; --r: 3"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2" /><path d="m7 21 3-7 3 3v5" /><path d="m4 11 3-3 5 1 3 4 4 1" /></svg></span><span class="cs-nodemap-name">Motion Transfer</span></li>
+            <li data-node="refine" data-out="model3d" style="--c: 4; --r: 0"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z" /><path d="M9 12.5 11 14.5 15.5 10" /></svg></span><span class="cs-nodemap-name">3D Refine</span></li>
+            <li data-node="merge" data-out="video" style="--c: 4; --r: 2.5"><span class="cs-palette-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6 4-4 4 4" /><path d="M12 2v10.3a4 4 0 0 1-1.2 2.8L6 20" /><path d="m18 20-3.3-3.3" /></svg></span><span class="cs-nodemap-name">Video Merge</span></li>
+            </ul>
+          </div>
         </div>
       </section>
 

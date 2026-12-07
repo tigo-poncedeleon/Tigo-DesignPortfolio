@@ -18,15 +18,18 @@
          canvas.html?parked   a picture that runs: a finished board, the clip
                               looping and the mesh turning, taking no input,
                               for vicino.html to hold in a frame
+         canvas.html?embed    the same picture of the campaign board, for
+                              vicino.html's Try it window, a link to this
+                              page without the query, where it is driven
        The instrument's board name opens a menu with Live Run: for Tigo's
        own demos, behind a password, a blank canvas that makes, wires and
        runs nodes for real, through api/canvas.js, billed to his key
        (vicino-live.js is the page's side of it, fetched only then).
-       Analytics counts the instrument only: parked, the board is a picture
-       inside vicino.html, which has already counted the visit. The board's
+       Analytics counts the instrument's own tab only: parked or embedded,
+       the board is inside vicino.html, which has already counted the visit. The board's
        own face is Manrope, as shipped. -->
   <script>
-    if (!new URLSearchParams(location.search).has('parked')) {
+    if (!/[?&](parked|embed)\b/.test(location.search)) {
       try {
         if (localStorage.getItem('va.ignore')) (window.vaq = window.vaq || []).push(['beforeSend', () => null]);
       } catch (e) { /* blocked storage: count normally */ }
@@ -216,8 +219,9 @@
       const board = window.VicinoCanvas;
       if (!board) return;
       const parked = new URLSearchParams(location.search).has('parked');
+      const embedded = new URLSearchParams(location.search).has('embed');
       board.setStageScale(1);
-      if (parked) {
+      if (parked || embedded) {
         // held in a frame, the board is a picture: its minimap folded away
         // (its own control), so the frame's edge does not cut it in half
         document.getElementById('vc').setAttribute('aria-hidden', 'true');
@@ -239,7 +243,7 @@
       // never loads it); a password this browser already keeps is checked
       // quietly, so a demo goes straight to the blank board; otherwise the
       // password is asked for, over the board. A frame never offers it.
-      if (parked) return;
+      if (parked || embedded) return;
       let liveScript = null;
       const loadLive = () => liveScript || (liveScript = new Promise((ok, fail) => {
         const script = document.createElement('script');

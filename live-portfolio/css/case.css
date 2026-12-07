@@ -1956,16 +1956,297 @@ button.cs-chip[aria-selected='true'] {
   .cs-wide:hover .cs-wide-art { translate: 0 calc(-8 * var(--u)); }
 }
 
-/* ---- Vicino: the sketchbook, a sheet at a time ---- */
-.cs-sheets {
-  display: grid;
-  grid-template-columns: calc(280 * var(--u)) minmax(0, 1fr);
-  gap: var(--gap);
-  align-items: center;
+/* ---- Vicino: try it ----
+   The board itself, between the overview and the first chapter, at the
+   column's whole width and a window's shape (16:10, never taller than
+   three quarters of the screen, so its head is seen with it). The whole
+   window is one link, to the replica in a tab of its own, where it is
+   driven: in a frame on a scrolling page a board fights the page for every
+   scroll. (It was driven in place for a day, under a cover that lifted to
+   hand it the input and a Done pill to hand it back; Tigo wanted the one
+   way in.) The replica runs in it as a picture, drawn at 1180 wide and
+   scaled to the window, as a screenshot of the app is, so its chrome keeps
+   the app's proportions. Nothing lies on the board: where the window goes is said by the chip that
+   trails the pointer, and by the pill in the head. (A pill stood in the
+   middle of the board for a day, and drew the eye off the board it was
+   there to open.) The window is a slab of glass (below). */
+.cs-try-title {
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.cs-tile.cs-sheets > * { margin-top: 0; }
-.cs-sheet-well { aspect-ratio: 3724 / 2112; }
-.cs-sheet-well > img { object-fit: cover; }
+/* The window is a slab of glass held off the page, the board set in it
+   as a screen is set in its bezel. The glass is the bezel alone, so the
+   board inside is its own pixels, crisp, with nothing laid over it:
+     the aura    a faint, cool glow under the slab, the light the board
+                 would throw on the page, and what the glass has to frost
+                 (glass over a flat page reads as grey plastic)
+     the bezel   frosted white glass, a little brighter at the top, lit
+                 along its top edge and catching light again on its lower
+                 one, on a long soft shadow and a tight one, both neutral
+     the sheen   light across the glass, strong at the top left and again
+                 at the bottom right, and, pointed at, a highlight that
+                 follows the pointer round the rim (--gx, --gy, set by
+                 js/case.js), drawn on the bezel's ring only
+     the screen  the board, its corners concentric with the slab's, behind
+                 a hairline
+   Pointed at, the slab comes up a step on a longer shadow and the aura
+   brightens under it. (It was a card on a drop shadow, then a hole sunk
+   into the page; sunk, the board read as if behind frosted plastic, and
+   Tigo wanted the window to come off the screen as glass.) */
+.cs-try {
+  --bezel: calc(11 * var(--u));
+  --r: calc(32 * var(--u));
+  --gx: 22%;
+  --gy: 0%;
+  position: relative;
+  display: block;
+  height: min(100cqw / 1.6, 76svh);
+  padding: var(--bezel);
+  isolation: isolate;
+  border-radius: var(--r);
+  transition: translate 0.7s var(--ease-rise);
+}
+.cs-try-aura {
+  position: absolute;
+  /* out past the slab's edges, so the bezel has the colour to frost */
+  inset: -3% -2.5% -8%;
+  z-index: -2;
+  border-radius: calc(var(--r) * 2);
+  /* the board's colours, all but gone: a cool wash of its teal with the
+     faintest of its purple and its blue in it, so the glass has something
+     to frost without the slab wearing a rainbow (the four wire colours at
+     full strength read as decoration, and Tigo wanted it quieter) */
+  background:
+    radial-gradient(36% 60% at 4% 34%, rgb(176 178 236 / 0.5), transparent 72%),
+    radial-gradient(44% 42% at 46% 100%, rgb(164 214 218 / 0.6), transparent 72%),
+    radial-gradient(34% 55% at 97% 30%, rgb(168 204 226 / 0.5), transparent 72%),
+    radial-gradient(30% 30% at 50% 0%, rgb(190 222 224 / 0.45), transparent 72%);
+  filter: blur(calc(34 * var(--u)));
+  opacity: 0.55;
+  transition: opacity 0.7s var(--ease-rise), scale 0.7s var(--ease-rise);
+  pointer-events: none;
+}
+.cs-try::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.32));
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(15 23 42 / 0.06),
+    0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(15 23 42 / 0.06),
+    0 calc(14 * var(--u)) calc(26 * var(--u)) calc(-12 * var(--u)) rgb(15 23 42 / 0.16),
+    0 calc(44 * var(--u)) calc(80 * var(--u)) calc(-36 * var(--u)) rgb(15 23 42 / 0.3);
+  transition: box-shadow 0.7s var(--ease-rise);
+}
+/* the sheen, on the bezel's ring only (the screen's box cut out of it) */
+.cs-try::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: var(--bezel);
+  border-radius: inherit;
+  background:
+    radial-gradient(circle calc(140 * var(--u)) at var(--gx) var(--gy), rgb(255 255 255 / var(--glint, 0)), transparent 70%),
+    linear-gradient(135deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 24%, rgb(255 255 255 / 0) 76%, rgb(255 255 255 / 0.5));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: --glint 0.4s ease;
+}
+@property --glint { syntax: '<number>'; inherits: true; initial-value: 0; }
+.cs-try-screen {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--r) - var(--bezel));
+  background: #eef3f3;
+  /* the board's edge, and a line of light just outside it where the
+     glass meets the screen, as light bends at a cut edge of glass */
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.1), 0 0 0 2px rgb(255 255 255 / 0.55), 0 1px 3px 1px rgb(15 23 42 / 0.1);
+}
+.cs-try-frame {
+  position: absolute;
+  inset: 0;
+  background: #eef3f3 center / cover no-repeat;
+}
+.cs-try-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1180px;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.cs-try-frame iframe.is-ready { opacity: 1; }
+/* the chip that says where the window goes is the hero's own (below,
+   "the chip that trails the pointer"), solid here as it is over the
+   hero's running board, since a frosted chip over a board that paints
+   every frame flickers */
+.cs-try .cs-hero-cue { z-index: 4; -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--deep) 94%, #000); }
+.cs-try.is-pointed .cs-hero-cue { opacity: 1; scale: 1; transition: opacity 0.16s ease, scale var(--t-pop) var(--spring-pop); }
+@media (hover: hover) {
+  .cs-try:hover { translate: 0 calc(-5 * var(--u)); --glint: 0.95; }
+  .cs-try:hover::before {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(255 255 255 / 0.5),
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 0 0 1px rgb(15 23 42 / 0.07),
+      0 calc(3 * var(--u)) calc(6 * var(--u)) rgb(15 23 42 / 0.06),
+      0 calc(22 * var(--u)) calc(36 * var(--u)) calc(-14 * var(--u)) rgb(15 23 42 / 0.18),
+      0 calc(64 * var(--u)) calc(100 * var(--u)) calc(-40 * var(--u)) rgb(15 23 42 / 0.36);
+  }
+  .cs-try:hover .cs-try-aura { opacity: 0.75; scale: 1.02; }
+}
+@media (max-width: 699px) {
+  .cs-try { --bezel: 7px; --r: 20px; }
+}
+
+/* the way in for a phone, a keyboard or a reader: a pill at the head's
+   right, on the line of its last words, so the head reads name, words,
+   way in, and the board under it is left to be looked at */
+.cs-try-sec .cs-part { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(24 * var(--u)); }
+.cs-try-sec .cs-part > :not(.cs-try-open) { grid-column: 1; }
+.cs-try-open {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
+  gap: calc(6 * var(--u));
+  height: max(38px, calc(42 * var(--u)));
+  padding: 0 calc(14 * var(--u)) 0 calc(18 * var(--u));
+  font-size: var(--t-small);
+  letter-spacing: -0.005em;
+}
+.cs-try-open svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); transition: translate 0.25s ease; }
+@media (hover: hover) {
+  .cs-try-open:hover svg { translate: 1px -1px; }
+}
+@container lane (max-width: 500px) {
+  .cs-try-sec .cs-part { grid-template-columns: minmax(0, 1fr); }
+  .cs-try-open { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 16px; }
+}
+
+/* ---- Vicino: the sketchbook, fanned ----
+   The three sheets lie on the tile as paper lies on a desk: one in front,
+   straight and big enough to read its hand, and the other two tucked
+   behind it either side, smaller and askew, so all three are seen at once
+   and the one being read is plain. Each sheet holds a slot (data-slot,
+   set by the stepper in js/case.js), and a turn is one transition of the
+   three: the one coming forward rises through the one stepping back
+   (z-index runs with the move), and the third goes round behind them
+   both. The fan is drawn in its own width (cqw), so the sheets keep their
+   shape and their overlap at any size. (A wipe was tried here first, the
+   map laid over the shipped board with a line dragged across the two: the
+   two pictures never lined up, and the other two sheets, pinned beside
+   it, were too small to read.) */
+.cs-deck { padding-bottom: calc(36 * var(--u)); }
+.cs-tile.cs-deck > * + * { margin-top: 0; }
+.cs-deck-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(14 * var(--u)) calc(24 * var(--u));
+}
+.cs-deck-head .cs-tile-meta { margin-top: calc(4 * var(--u)); }
+/* the index: the three names, the one in front in ink, and under it a
+   hairline that fills for as long as the turn waits on it */
+.cs-deck-index { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(22 * var(--u)); list-style: none; }
+.cs-deck-index button {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(7 * var(--u));
+  padding: calc(6 * var(--u)) 0 calc(10 * var(--u));
+  font-size: var(--t-small);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--tile-ink);
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+.cs-deck-index b { font-weight: inherit; font-size: var(--t-micro); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.cs-deck-index i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 99px; overflow: hidden; background: color-mix(in oklab, var(--deep) 14%, transparent); }
+.cs-deck-index i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--deep); transform-origin: left; scale: 0 1; transition: scale 0.3s ease; }
+.cs-deck-index [aria-selected='true'] { opacity: 1; color: var(--pastel-ink); }
+.cs-deck-index [aria-selected='true'] i::after { scale: 1 1; }
+.cs-deck.is-walking .cs-deck-index [aria-selected='true'] i::after { animation: cs-deck-wait var(--auto) linear both; }
+@keyframes cs-deck-wait { from { scale: 0 1; } to { scale: 1 1; } }
+@media (hover: hover) {
+  .cs-deck-index button:hover { opacity: 1; }
+}
+.cs-deck-index button:focus-visible { outline: 2px solid var(--deep-lit); outline-offset: 3px; border-radius: 4px; }
+
+.cs-deck-fan {
+  --w: 70cqw;
+  position: relative;
+  container-type: inline-size;
+  margin-top: calc(26 * var(--u));
+}
+/* the fan's height, drawn by a child so its cqw is the fan's own width
+   (the fan's would be the lane's, a tile's padding wider) */
+.cs-deck-fan::before { content: ''; display: block; height: calc(var(--w) / 1.737 + 40px); }
+.cs-deck-sheet {
+  --x: 0%;
+  --turn: 0deg;
+  --s: 1;
+  position: absolute;
+  top: 20px;
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 3752 / 2160;
+  border-radius: calc(12 * var(--u));
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.06),
+    0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(15 23 42 / 0.05),
+    0 calc(30 * var(--u)) calc(50 * var(--u)) calc(-28 * var(--u)) color-mix(in oklab, var(--deep) 55%, transparent);
+  translate: var(--x) 0;
+  rotate: var(--turn);
+  scale: var(--s);
+  transition:
+    translate 0.85s var(--spring-settle),
+    rotate 0.85s var(--spring-settle),
+    scale 0.85s var(--spring-settle),
+    z-index 0.85s steps(2, jump-none),
+    filter 0.5s ease;
+}
+.cs-deck-sheet img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cs-deck-sheet[data-slot='front'] { z-index: 3; }
+.cs-deck-sheet[data-slot='left'] { --x: -31%; --turn: -4.5deg; --s: 0.78; z-index: 1; cursor: pointer; filter: saturate(0.9) brightness(0.985); }
+.cs-deck-sheet[data-slot='right'] { --x: 31%; --turn: 4deg; --s: 0.78; z-index: 1; cursor: pointer; filter: saturate(0.9) brightness(0.985); }
+/* a sheet at the back, pointed at, leans out a little further: it can be
+   brought to the front */
+@media (hover: hover) {
+  .cs-deck-sheet[data-slot='left']:hover { --x: -35%; --turn: -6deg; }
+  .cs-deck-sheet[data-slot='right']:hover { --x: 35%; --turn: 5.5deg; }
+}
+/* before it is seen the three are one neat pile, and they fan out as the
+   tile rises, the two at the back a beat after it */
+html.rises .cs-deck:not(.is-risen) .cs-deck-sheet { --x: 0%; --s: 0.96; }
+html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='left'] { --turn: -1.5deg; }
+html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1.2deg; }
+.cs-deck.is-risen .cs-deck-sheet:not([data-slot='front']) { transition-delay: 0.25s; }
+.cs-deck.is-live .cs-deck-sheet { transition-delay: 0s; }
 
 /* ---- Vicino: two ways to build ----
    Each tile holds a picture of the tool, drawn at the tool's own small
@@ -3119,7 +3400,7 @@ html:active-view-transition-type(case)::view-transition-old(case-nextlevel) {
   /* (the two decision files went on standing side by side, each a
      phone's half, their paths broken over four lines and the pills that
      open them cut off at the tile's edge) */
-  .cs-sheets, .cs-decision-docs { grid-template-columns: minmax(0, 1fr); }
+  .cs-decision-docs { grid-template-columns: minmax(0, 1fr); }
   /* (the miniature board needs nothing here: it is drawn in its own
      unit, a 360th of its tile, so on a phone it is shrunk whole with the
      tile rather than squeezed) */
@@ -6209,25 +6490,122 @@ html.rises .cs-pinboard:not(.is-risen) .cs-pin-arrow path { stroke-dashoffset: 1
 .cs-wires { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(16 * var(--u)); font-size: var(--t-small); line-height: 1; color: var(--ink-3); }
 .cs-wires span { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); }
 .cs-wires i { width: calc(24 * var(--u)); height: calc(3 * var(--u)); border-radius: 99px; background: var(--dot); }
-/* every node the same width, as many to a row as the widest of them,
-   "Sketch to Image", lets stand whole, so they stand in columns as the
-   board's add menu lists them (they ran in a ragged cloud, a row of six
-   over a row of five over three) */
-.cs-palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(178 * var(--u)), 1fr)); gap: calc(8 * var(--u)); list-style: none; }
-.cs-palette-grid li {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(10 * var(--u));
-  min-width: 0;
-  padding: calc(5 * var(--u)) calc(14 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
-  border-radius: calc(14 * var(--u));
-  background: #f6f8f8;
-  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.05);
-  font-size: var(--t-small);
-  line-height: 1.2;
+/* The fourteen are wired into one board, as a run would chain them:
+   where a thing starts (a prompt, a sketch, a shoot) on the left, what it
+   becomes on the right. Each node stands in one of five columns (--c) at
+   a row (--r, in quarters where a node sits between two), its drawing on
+   a card with its name under it, and js/case.js draws the wires between
+   the cards' ports, each the colour of what it carries, and sets each
+   wire's and card's --k, its column, so a run can travel the board
+   column by column while it is in view. (They were a grid of chips, four
+   to a row, read as a list; the colours were only in the key.) */
+.cs-nodemap-board {
+  --row: calc(78 * var(--u));
+  --card: calc(46 * var(--u));
+  position: relative;
+  height: calc(3 * var(--row) + var(--card) + 36 * var(--u));
+  margin-top: calc(8 * var(--u));
+}
+.cs-nodemap-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cs-nodemap-nodes { list-style: none; }
+.cs-nodemap-nodes li {
+  position: absolute;
+  left: calc(var(--c) * (100% - 20%) / 4);
+  top: calc(var(--r) * var(--row));
+  display: grid;
+  justify-items: center;
+  gap: calc(7 * var(--u));
+  width: 20%;
+  font-size: var(--t-micro);
+  line-height: 1.15;
   letter-spacing: 0;
-  white-space: nowrap;
+  text-align: center;
   color: #1d1d1f;
+}
+.cs-nodemap .cs-palette-ico {
+  position: relative;
+  width: var(--card);
+  height: var(--card);
+  border-radius: calc(13 * var(--u));
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease, scale var(--t-pop) var(--spring-pop);
+}
+.cs-nodemap .cs-palette-ico svg { width: calc(21 * var(--u)); height: calc(21 * var(--u)); }
+/* a port: a capsule on the card's edge, in its cargo's colour */
+.cs-nodemap-port {
+  position: absolute;
+  top: calc(50% + var(--dy, 0) * 1px);
+  width: calc(6 * var(--u));
+  height: calc(14 * var(--u));
+  border-radius: 99px;
+  background: var(--p);
+  box-shadow: 0 0 0 calc(2 * var(--u)) #fff;
+  translate: 0 -50%;
+}
+.cs-nodemap-port.is-in { left: calc(-3 * var(--u)); }
+.cs-nodemap-port.is-out { right: calc(-3 * var(--u)); }
+.cs-nodemap-wires path { fill: none; stroke-width: 2; stroke-linecap: round; }
+.cs-nodemap-wire { stroke: var(--p); opacity: 0.75; transition: opacity 0.25s ease; }
+.cs-nodemap-spark { stroke: var(--p); stroke-width: 3.5; stroke-dasharray: 0.12 1.2; stroke-dashoffset: 0.12; opacity: 0; filter: drop-shadow(0 0 3px var(--p)); }
+/* the wires draw themselves in as the board rises, column by column,
+   and the cards come up a beat before the wires reach them */
+html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-wire { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cs-nodemap.is-risen .cs-nodemap-wire { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s var(--ease-rise) calc(var(--k) * 160ms + 300ms), opacity 0.25s ease; }
+html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-nodes li { opacity: 0; scale: 0.85; }
+.cs-nodemap.is-risen .cs-nodemap-nodes li { transition: opacity 0.3s ease calc(var(--c) * 160ms + 150ms), scale var(--t-pop) var(--spring-pop) calc(var(--c) * 160ms + 150ms); }
+/* the run: a spark leaves every column a beat after the one before it,
+   and a card glows as the spark arrives at it, over and over while the
+   board is in view (.is-running, js/case.js) */
+.cs-nodemap.is-running .cs-nodemap-spark { animation: cs-nodemap-spark 4.2s linear infinite; animation-delay: calc(var(--k) * 0.6s + 1.2s); }
+.cs-nodemap.is-running .cs-palette-ico { animation: cs-nodemap-glow 4.2s ease infinite; animation-delay: calc(var(--c) * 0.6s + 1.2s); }
+@keyframes cs-nodemap-spark {
+  0% { stroke-dashoffset: 0.12; opacity: 0; }
+  2% { opacity: 1; }
+  15% { stroke-dashoffset: -1; opacity: 1; }
+  16%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes cs-nodemap-glow {
+  0%, 100% { background: #fff; }
+  4% { background: var(--tint); scale: 1.06; }
+  14% { background: #fff; scale: 1; }
+}
+/* a card pointed at shows its chain: everything that feeds it and
+   everything it feeds stay, and the rest of the board steps back */
+/* (the step back is on what a card holds, not the card, which keeps its
+   rise's column-by-column delay and stepped back that much late) */
+.cs-nodemap-nodes li > * { transition: opacity 0.25s ease; }
+.cs-nodemap.is-tracing .cs-nodemap-nodes li:not(.is-chain) > * { opacity: 0.28; }
+.cs-nodemap.is-tracing .cs-nodemap-wire:not(.is-chain) { opacity: 0.12; }
+.cs-nodemap.is-tracing .cs-nodemap-spark:not(.is-chain) { visibility: hidden; }
+.cs-nodemap-nodes li.is-traced .cs-palette-ico { background: var(--tint); scale: 1.06; }
+/* In a narrow lane five columns leave a card too little room for its
+   name, so the board is a list again, two to a row, each drawing beside
+   its name, and the wires are left off: a board squeezed to a phone's
+   width ran its wires through the names. The sketchbook's front sheet
+   takes more of the width, so its hand still reads. */
+@container lane (max-width: 600px) {
+  .cs-deck-fan { --w: 80cqw; margin-top: 18px; }
+  .cs-deck-fan::before { height: calc(var(--w) / 1.737 + 28px); }
+  .cs-deck-sheet { top: 14px; }
+  .cs-deck-sheet[data-slot='left'] { --x: -17%; }
+  .cs-deck-sheet[data-slot='right'] { --x: 17%; }
+  .cs-deck { padding-bottom: 24px; }
+  .cs-nodemap-board { height: auto; }
+  .cs-nodemap-wires, .cs-nodemap-port { display: none; }
+  .cs-nodemap-nodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cs-nodemap-nodes li {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    padding: 5px 12px 5px 5px;
+    border-radius: 14px;
+    background: #f6f8f8;
+    box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.05);
+    text-align: left;
+  }
+  .cs-nodemap .cs-palette-ico { width: 34px; height: 34px; border-radius: 10px; }
+  .cs-nodemap .cs-palette-ico svg { width: 18px; height: 18px; }
 }
 .cs-palette-ico {
   flex: none;
@@ -6241,8 +6619,6 @@ html.rises .cs-pinboard:not(.is-risen) .cs-pin-arrow path { stroke-dashoffset: 1
   color: var(--deep);
 }
 .cs-palette-ico svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-html.rises .cs-palette:not(.is-risen) .cs-palette-grid li { opacity: 0; scale: 0.9; }
-.cs-palette.is-risen .cs-palette-grid li { transition: opacity 0.3s ease, scale var(--t-pop) var(--spring-pop); transition-delay: calc(var(--i) * 35ms + 150ms); }
 
 /* the two ways' heads: which hand, then what it does */
 .cs-way .cs-eyebrow { color: var(--tile-ink); }
@@ -6788,7 +7164,7 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   /* the question's mark is there as the words are */
   .cs-chapter-rule, .cs-pin-mark path, .cs-look-paint li, .cs-kitchen-chef, .cs-kitchen-food li,
   .cs-hmw-q mark, .cs-hub-dark,
-  .cs-plate img, .cs-split-bar i, .cs-palette-grid li, .cs-ramp i, .cs-lint-list li, .cs-severity-bar i,
+  .cs-plate img, .cs-split-bar i, .cs-nodemap-nodes li, .cs-nodemap-wire, .cs-deck-sheet, .cs-ramp i, .cs-lint-list li, .cs-severity-bar i,
   .cs-construct-lines > *, .cs-construct-tag, .cs-pillars-row li, .cs-pin-arrow path,
   .cs-odo-d > span, .cs-storymap-pic, .cs-storymap-pic img, .cs-pin-paper, .cs-rail, .cs-rail a span {
     transition-duration: 0.01s !important;
@@ -6821,6 +7197,11 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
                     with words to match
    ====================================================================== */
 html[data-theme='ink'] .cs { --accent: var(--deep-lit); }
+/* Try it's glass on a dark page: the frost darker, so it reads as glass
+   held up in a dark room rather than a white frame, its edges still lit */
+html[data-theme='ink'] .cs-try::before { background: linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.1)); }
+html[data-theme='ink'] .cs-try::after { opacity: 0.5; }
+html[data-theme='ink'] .cs-try-aura { opacity: 0.22; }
 html[data-theme='ink'] [data-case='nextlevel'] .cs-chapter-when { color: var(--accent); }
 
 /* the work: the paper's own inks, so whatever stands inside reads as it
