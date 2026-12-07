@@ -7,9 +7,11 @@
 //           lavender, blue and green poured thin over the paper
 //   ink     the dark, a plain charcoal grey
 // (the colours themselves are in css/tokens.css, and the dots in
-// css/theme.css). The one you leave it on is remembered in this browser and
-// worn by every page of the site: the case studies and the 404 page as well
-// as this one (css/case.css says how a case study wears each). The script
+// css/theme.css). The one you leave it on is kept for the rest of the visit
+// and worn by every page of the site: the case studies and the 404 page as
+// well as this one (css/case.css says how a case study wears each). It is
+// kept in the tab's own storage, not the browser's, so every new visit opens
+// on the paper, and a colour has to be chosen again each time. The script
 // in each page's head puts it on before the first paint, so no page shows
 // the paper first, and followSaved, below, keeps a page up with it after
 // that.
@@ -57,13 +59,16 @@ function wear(theme) {
     ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
 }
 const saved = () => {
-  try { const t = localStorage.getItem(KEY); return THEMES.includes(t) ? t : 'paper'; } catch { return 'paper'; }
+  try { const t = sessionStorage.getItem(KEY); return THEMES.includes(t) ? t : 'paper'; } catch { return 'paper'; }
 };
+// The colour used to be kept in the browser for good. Whatever an earlier
+// visit left there is cleared, so that visit's colour does not come back.
+try { localStorage.removeItem(KEY); } catch { /* private mode */ }
 
-// The colour saved in this browser, worn again whenever the page may have
+// The colour saved for this visit, worn again whenever the page may have
 // fallen behind it: brought back from the browser's back-and-forward cache
-// (Home changed after a case study was left, say, and Forward taken), or
-// changed in another tab. Every page calls it; Home's dot hears of the
+// (Home changed after a case study was left, say, and Forward taken). Every
+// page calls it; Home's dot hears of the
 // change through onChange, so the line deals itself out from the new colour.
 export function followSaved(onChange) {
   const follow = () => {
@@ -237,8 +242,8 @@ export function initTheme(hues, { name } = {}) {
         if (fromKeys) dots[line()[0]].focus({ preventScroll: true });
       }));
       try {
-        if (current === 'paper') localStorage.removeItem(KEY);
-        else localStorage.setItem(KEY, current);
+        if (current === 'paper') sessionStorage.removeItem(KEY);
+        else sessionStorage.setItem(KEY, current);
       } catch { /* private mode */ }
     };
     if (!document.startViewTransition || reduced()) { apply(); return; }
