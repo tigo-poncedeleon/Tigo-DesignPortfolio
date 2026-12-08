@@ -1970,13 +1970,189 @@ button.cs-chip[aria-selected='true'] {
    trails the pointer, and by the pill in the head. (A pill stood in the
    middle of the board for a day, and drew the eye off the board it was
    there to open.) The window is a slab of glass (below). */
+/* The stage: PRISMA's own brand, set as its launch would set it, on the
+   black its poster stands on. The chrome wordmark (brand/prisma-wordmark,
+   drawn on black and laid on by screen, so its black is the stage's), the
+   spectrum breaking out of its A, a prism's own shape (brand/
+   prisma-spectrum), the dates and the place
+   under it in plain white, and the board in its slab of glass, the
+   spectrum falling past its corner. Everything is placed in the stage's
+   own widths (cqw), so the beam meets the A at every size. (The stage was
+   the campaign's key visual for a day, the board set in front of its
+   prism; at the column's width the photograph was too small to be sharp,
+   and before that the section had a head of words, a title and a pill.) */
+.cs-try-stage {
+  /* the wordmark's width and the space over it, which the light's split
+     is placed from */
+  --mark-w: 58cqw;
+  --pad-top: 6.4cqw;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* (its spacing is set on what is inside it, in its own widths: the
+     stage is narrower than the lane its own padding would be read in) */
+  padding: 0;
+  border-radius: calc(36 * var(--u));
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.12),
+    0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-34 * var(--u)) rgb(20 14 60 / 0.5);
+  color: #fff;
+}
+/* The spectrum (brand/prisma-spectrum: the fan alone, glass-bright bands
+   with fine streaks and a glint at its tip, from a point on its picture's
+   left edge, a hair below halfway down), set so that point is on the A's
+   right foot, 89.4% across the wordmark and 56% down it, and the fan runs
+   off the stage's right edge. It is drawn a third again as tall as the
+   picture is, so it opens as wide as a prism's does at this distance, and
+   it switches on as the stage comes in, the fan drawn out from the A. */
+.cs-try-light {
+  --w: 34cqw;
+  --h: calc(var(--w) * 1.35);
+  position: absolute;
+  z-index: -1;
+  left: calc(50cqw + var(--mark-w) * 0.394 - var(--w) * 0.004);
+  top: calc(var(--pad-top) + var(--mark-w) * 0.1288 - var(--h) * 0.508);
+  width: var(--w);
+  height: var(--h);
+  background: url(../assets/case/vicino/brand/prisma-spectrum.webp) 0 0 / 100% 100% no-repeat;
+  /* eased in out of the letter, so it begins in the A, not at a point */
+  -webkit-mask: linear-gradient(to right, transparent, #000 5%);
+  mask: linear-gradient(to right, transparent, #000 5%);
+  transform-origin: 0 50%;
+  opacity: 0;
+  scale: 0.3 1;
+  transition: opacity 0.9s var(--ease-rise) 0.25s, scale 1.6s var(--ease-rise) 0.25s;
+  pointer-events: none;
+}
+.cs-try-wrap.is-risen .cs-try-light, html:not(.rises) .cs-try-light { opacity: 1; scale: 1; }
+/* the spectrum's light, thrown on the ground under the board: a low wash
+   of its colours, brightest under the board's right, where the spectrum
+   falls */
+.cs-try-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 4%;
+  bottom: -14cqw;
+  height: 40cqw;
+  border-radius: 50%;
+  background:
+    radial-gradient(40% 50% at 72% 40%, rgb(255 150 70 / 0.22), transparent 70%),
+    radial-gradient(42% 52% at 50% 46%, rgb(80 200 220 / 0.2), transparent 70%),
+    radial-gradient(40% 50% at 28% 50%, rgb(120 100 255 / 0.22), transparent 70%);
+  filter: blur(6cqw);
+  pointer-events: none;
+}
+.cs-try-brand {
+  padding-top: var(--pad-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cs-try-mark {
+  display: block;
+  width: var(--mark-w);
+  height: auto;
+  mix-blend-mode: screen;
+}
+/* the place and the dates, as the poster sets them under the word: plain
+   white capitals in a quiet geometric sans, the loud chrome's practical
+   counterpart (brand/prisma-lines, drawn on black, and laid on by screen
+   as the word is), the longer line about as wide as the word's letters.
+   (They were set in the word's own chrome for a day; the two read as one
+   noise, and the poster keeps them apart.) */
+.cs-try-lines {
+  display: block;
+  width: calc(var(--mark-w) * 0.87);
+  height: auto;
+  margin-top: 1.4cqw;
+  mix-blend-mode: screen;
+}
+/* The head, over the stage and outside it, in the page's own hand, so it
+   is plain that what stands under it is an example of the work and not
+   PRISMA's advertising: its name on the left at the chapters' display
+   size, and on the right, on the line of the name's foot, a node of the
+   board's own, the app that made it (its icon, its name, the way in),
+   standing on its own. (It was wired down into the stage's top edge for a
+   day, a spark running the wire; the wire said nothing the node did not.) */
+.cs-try-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(14 * var(--u)) calc(24 * var(--u));
+  margin-bottom: calc(26 * var(--u));
+}
 .cs-try-title {
-  font-size: var(--t-title);
+  font-size: var(--t-display);
   font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  line-height: 0.92;
+  letter-spacing: var(--track-display);
   color: var(--ink);
-  text-wrap: balance;
+}
+.cs-try-made {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: calc(48 * var(--u));
+  margin-left: auto;
+  padding: 0 calc(14 * var(--u)) 0 calc(7 * var(--u));
+  border-radius: calc(15 * var(--u));
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.08),
+    0 calc(12 * var(--u)) calc(26 * var(--u)) calc(-16 * var(--u)) color-mix(in oklab, var(--deep) 45%, transparent);
+  font-size: var(--t-small);
+  line-height: 1;
+  color: #5b6472;
+  white-space: nowrap;
+  transition: translate var(--t-pop) var(--spring-pop), box-shadow 0.3s ease;
+}
+.cs-try-made img {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: calc(9 * var(--u));
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+.cs-try-made b { font-weight: 600; color: #1d1d1f; }
+.cs-try-made > svg {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  padding: calc(6 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: #f0fdff;
+  color: #0d7685;
+  transition: background-color 0.25s ease, color 0.25s ease, translate var(--t-snap) var(--spring-snap);
+}
+.cs-try-made:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+@media (hover: hover) {
+  .cs-try-made:hover {
+    translate: 0 calc(-2 * var(--u));
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.08),
+      0 calc(16 * var(--u)) calc(30 * var(--u)) calc(-16 * var(--u)) color-mix(in oklab, var(--deep) 55%, transparent);
+  }
+  .cs-try-made:hover > svg { background: #0d7685; color: #fff; translate: 1px -1px; }
+}
+.cs-try-made:active { scale: 0.97; }
+@container lane (max-width: 560px) {
+  .cs-try-head { margin-bottom: 18px; }
+  .cs-try-title { font-size: max(36px, 11cqw); }
+  .cs-try-made { height: 40px; gap: 8px; padding: 0 10px 0 5px; border-radius: 12px; font-size: 13px; }
+  .cs-try-made img { width: 30px; height: 30px; border-radius: 8px; }
+  .cs-try-made > svg { width: 22px; height: 22px; padding: 5px; border-radius: 7px; }
+}
+@media (hover: hover) {
+  .cs-try-stage:has(.cs-try:hover) .cs-try-light { scale: 1.06 1.04; transition: scale 1.2s var(--ease-rise); }
 }
 /* The window is a slab of glass held off the page, the board set in it
    as a screen is set in its bezel. The glass is the bezel alone, so the
@@ -2004,31 +2180,13 @@ button.cs-chip[aria-selected='true'] {
   --gy: 0%;
   position: relative;
   display: block;
-  height: min(100cqw / 1.6, 76svh);
+  width: 91cqw;
+  margin: 4.4cqw 0 4.5cqw;
+  aspect-ratio: 1.6;
   padding: var(--bezel);
   isolation: isolate;
   border-radius: var(--r);
   transition: translate 0.7s var(--ease-rise);
-}
-.cs-try-aura {
-  position: absolute;
-  /* out past the slab's edges, so the bezel has the colour to frost */
-  inset: -3% -2.5% -8%;
-  z-index: -2;
-  border-radius: calc(var(--r) * 2);
-  /* the board's colours, all but gone: a cool wash of its teal with the
-     faintest of its purple and its blue in it, so the glass has something
-     to frost without the slab wearing a rainbow (the four wire colours at
-     full strength read as decoration, and Tigo wanted it quieter) */
-  background:
-    radial-gradient(36% 60% at 4% 34%, rgb(176 178 236 / 0.5), transparent 72%),
-    radial-gradient(44% 42% at 46% 100%, rgb(164 214 218 / 0.6), transparent 72%),
-    radial-gradient(34% 55% at 97% 30%, rgb(168 204 226 / 0.5), transparent 72%),
-    radial-gradient(30% 30% at 50% 0%, rgb(190 222 224 / 0.45), transparent 72%);
-  filter: blur(calc(34 * var(--u)));
-  opacity: 0.55;
-  transition: opacity 0.7s var(--ease-rise), scale 0.7s var(--ease-rise);
-  pointer-events: none;
 }
 .cs-try::before {
   content: '';
@@ -2036,7 +2194,9 @@ button.cs-chip[aria-selected='true'] {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.32));
+  /* glass held up in the night, so it takes the sky's colour and the
+     spectrum's where they run behind it, rather than a white frame */
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08) 55%, rgb(255 255 255 / 0.16));
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   box-shadow:
@@ -2113,34 +2273,39 @@ button.cs-chip[aria-selected='true'] {
       0 calc(22 * var(--u)) calc(36 * var(--u)) calc(-14 * var(--u)) rgb(15 23 42 / 0.18),
       0 calc(64 * var(--u)) calc(100 * var(--u)) calc(-40 * var(--u)) rgb(15 23 42 / 0.36);
   }
-  .cs-try:hover .cs-try-aura { opacity: 0.75; scale: 1.02; }
 }
 @media (max-width: 699px) {
   .cs-try { --bezel: 7px; --r: 20px; }
 }
+/* in a narrow lane the window takes more of the stage, so the board is
+   still a board, and the stage is squarer to keep the tip over it */
+@container lane (max-width: 560px) {
+  .cs-try-stage { --mark-w: 78cqw; --pad-top: 9cqw; border-radius: 24px; }
+  .cs-try-light { --w: 25cqw; }
+  .cs-try-lines { margin-top: 2cqw; }
+  .cs-try { width: 93cqw; margin: 7cqw 0 3.5cqw; }
+}
 
-/* the way in for a phone, a keyboard or a reader: a pill at the head's
-   right, on the line of its last words, so the head reads name, words,
-   way in, and the board under it is left to be looked at */
-.cs-try-sec .cs-part { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(24 * var(--u)); }
-.cs-try-sec .cs-part > :not(.cs-try-open) { grid-column: 1; }
-.cs-try-open {
-  grid-column: 2;
-  grid-row: 2 / span 2;
-  align-self: end;
-  gap: calc(6 * var(--u));
-  height: max(38px, calc(42 * var(--u)));
-  padding: 0 calc(14 * var(--u)) 0 calc(18 * var(--u));
-  font-size: var(--t-small);
-  letter-spacing: -0.005em;
+/* A phone cannot point: the chip stands in the window's corner instead,
+   so the board still says it is a way in. (A keyboard goes in by the
+   node in the head, above.) */
+@media (hover: none) {
+  .cs-try .cs-hero-cue {
+    display: inline-flex;
+    left: auto;
+    top: auto;
+    right: calc(var(--bezel) + 8px);
+    bottom: calc(var(--bezel) + 8px);
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px 0 11px;
+    font-size: 12px;
+    opacity: 1;
+    scale: 1;
+  }
 }
-.cs-try-open svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); transition: translate 0.25s ease; }
-@media (hover: hover) {
-  .cs-try-open:hover svg { translate: 1px -1px; }
-}
-@container lane (max-width: 500px) {
-  .cs-try-sec .cs-part { grid-template-columns: minmax(0, 1fr); }
-  .cs-try-open { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-try-light { opacity: 1; scale: 1; transition: none; }
 }
 
 /* ---- Vicino: the sketchbook, fanned ----
@@ -7255,11 +7420,8 @@ html[data-theme='ink'] .cs[data-case='vicino'] {
                     with words to match
    ====================================================================== */
 html[data-theme='ink'] .cs { --accent: var(--deep-lit); }
-/* Try it's glass on a dark page: the frost darker, so it reads as glass
-   held up in a dark room rather than a white frame, its edges still lit */
-html[data-theme='ink'] .cs-try::before { background: linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.1)); }
-html[data-theme='ink'] .cs-try::after { opacity: 0.5; }
-html[data-theme='ink'] .cs-try-aura { opacity: 0.22; }
+/* (Try it's glass stands on the campaign's night in both themes, so it
+   keeps its frost here.) */
 html[data-theme='ink'] [data-case='nextlevel'] .cs-chapter-when { color: var(--accent); }
 
 /* the work: the paper's own inks, so whatever stands inside reads as it

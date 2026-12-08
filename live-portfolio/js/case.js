@@ -767,8 +767,25 @@ for (const piece of document.querySelectorAll('[data-try]')) {
     frame.src = 'canvas.html?embed';
     frame.tabIndex = -1;
     frame.setAttribute('aria-hidden', 'true');
-    // the board fits itself a beat after it loads; it is shown once it has
-    frame.addEventListener('load', () => setTimeout(() => frame.classList.add('is-ready'), 450), { once: true });
+    // The board is shown over its still only once it is whole: every
+    // picture on it loaded and every clip holding a frame, then a beat for
+    // them to paint and the board to fit itself. (Shown 450ms after it
+    // loaded, as it was, the clips and some pictures were not in yet, so
+    // for a moment a finished still gave way to a board of empty cards.)
+    // It waits five seconds at most; a board slower than that is shown as
+    // it stands.
+    const whole = (doc) => [...doc.querySelectorAll('.vc-node img')].every((i) => i.complete && i.naturalWidth > 0) &&
+      [...doc.querySelectorAll('.vc-node video')].every((v) => v.readyState >= 2);
+    frame.addEventListener('load', () => {
+      const since = performance.now();
+      const wait = () => {
+        let doc = null;
+        try { doc = frame.contentDocument; } catch { /* not this origin: show it as it stands */ }
+        if (doc && !whole(doc) && performance.now() - since < 5000) return setTimeout(wait, 120);
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => frame.classList.add('is-ready'), 300)));
+      };
+      wait();
+    }, { once: true });
     box.append(frame);
     fit();
   }, { rootMargin: '600px 0px' }).observe(piece);
