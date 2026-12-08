@@ -2313,11 +2313,12 @@ button.cs-chip[aria-selected='true'] {
    straight and big enough to read its hand, and the other two tucked
    behind it either side, smaller and askew, so all three are seen at once
    and the one being read is plain. Each sheet holds a slot (data-slot,
-   set by the stepper in js/case.js), and a turn is one transition of the
-   three: the one coming forward rises through the one stepping back
-   (z-index runs with the move), and the third goes round behind them
-   both. The fan is drawn in its own width (cqw), so the sheets keep their
-   shape and their overlap at any size. (A wipe was tried here first, the
+   set by the stepper in js/case.js), and a turn is played there as paper
+   is shuffled: the one stepping back slides to its side as the one coming
+   forward is drawn out the other way, the new one is laid on top once the
+   two have cleared, and the third goes round behind them both. The fan
+   is drawn in its own width (cqw), so the sheets keep their shape and
+   their overlap at any size. (A wipe was tried here first, the
    map laid over the shipped board with a line dragged across the two: the
    two pictures never lined up, and the other two sheets, pinned beside
    it, were too small to read.) */
@@ -2412,6 +2413,11 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='left'] { --turn: -1
 html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1.2deg; }
 .cs-deck.is-risen .cs-deck-sheet:not([data-slot='front']) { transition-delay: 0.25s; }
 .cs-deck.is-live .cs-deck-sheet { transition-delay: 0s; }
+/* a turn of the fan is played from js/case.js (paper shuffled: the front
+   sheet slid back as the next is drawn out, the new one laid on top once
+   the two have cleared), and while it runs only the shade is left to the
+   sheets' own transitions */
+.cs-deck.is-turning .cs-deck-sheet { transition-property: filter; transition-delay: 0s; }
 
 /* ---- Vicino: two ways to build ----
    Each tile holds a picture of the tool, drawn at the tool's own small

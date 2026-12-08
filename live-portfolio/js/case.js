@@ -56,7 +56,7 @@
 // Nothing here moves the page: it scrolls the browser's own way.
 
 import { initNav } from './nav.js';
-import { rise, reduced, arrive } from './motion.js';
+import { rise, reduced, arrive, SPRING } from './motion.js';
 import { followSaved } from './theme.js';
 
 const root = document.documentElement;
@@ -320,6 +320,92 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
   let index = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
   let timer = 0;
   let handled = false;
+  let turns = [];
+  let turned = 0;
+
+  // A turn of the fan is played as paper is shuffled on a desk: the sheet
+  // in front is slid back to its side as the one coming forward is drawn
+  // out the other way, and only once the two have all but cleared each
+  // other is the new one laid on top and settled in front; the third goes
+  // round behind them both. (It was one transition of the three, with the
+  // layers swapped half way through it, so the sheet coming forward passed
+  // under the front one, out of sight, and then jumped over it.) Each turn
+  // starts from wherever the sheets are on screen, so a second press in
+  // the middle of one carries on from there rather than jumping.
+  const TURN = 900;
+  const PART = 0.38;
+  function turn(place) {
+    const was = new Map(fanned.map((p) => [p, p.dataset.slot]));
+    if (!fanned.length || reduced() || !turned++) { place(); return; }
+    const pose = (p) => {
+      const cs = getComputedStyle(p);
+      return { translate: cs.translate, rotate: cs.rotate, scale: cs.scale };
+    };
+    const from = new Map(fanned.map((p) => [p, pose(p)]));
+    // the sheets' own transitions are held off while the turn runs, so
+    // their slots can be read as the places the turn ends in
+    stepper.classList.add('is-turning');
+    place();
+    // the sheet already in front, chosen again: whatever is moving goes on
+    if (fanned.every((p) => p.dataset.slot === was.get(p))) {
+      if (!turns.length) stepper.classList.remove('is-turning');
+      return;
+    }
+    for (const a of turns) a.cancel();
+    // how far a sheet can be drawn out before the tile's edge cuts it
+    const room = stepper.clientWidth / 2 - 6;
+    const ends = [];
+    turns = fanned.flatMap((p) => {
+      const f = from.get(p);
+      const t = pose(p);
+      const now = p.dataset.slot;
+      const then = was.get(p);
+      if (now === then) return [];
+      const w = p.offsetWidth;
+      const lean = (p.offsetHeight / 2) * Math.sin((4 * Math.PI) / 180);
+      const z = (k) => [{ zIndex: k }, { zIndex: k }];
+      let moves;
+      if (now === 'front') {
+        // drawn out to its own side, as far as the tile allows, then laid on top
+        const side = then === 'left' ? -1 : 1;
+        const out = Math.min(0.39 * w, room - 0.37 * w - lean);
+        moves = [
+          p.animate([
+            { ...f, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+            { translate: `${side * out}px 0px`, rotate: `${side * 5}deg`, scale: '0.74', offset: PART, easing: SPRING.settle.easing },
+            t,
+          ], { duration: TURN }),
+          p.animate([{ zIndex: 1 }, { zIndex: 1, offset: PART }, { zIndex: 3, offset: PART }, { zIndex: 3 }], { duration: TURN }),
+        ];
+      } else if (then === 'front') {
+        // slid back to the side it is going to, a little smaller on the
+        // way, and kept above the third sheet until it is there
+        const side = now === 'left' ? -1 : 1;
+        moves = [
+          p.animate([
+            { ...f, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+            { translate: `${side * 0.33 * w}px 0px`, rotate: `${side * 3.5}deg`, scale: '0.74', offset: PART, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' },
+            t,
+          ], { duration: TURN }),
+          p.animate(z(2), { duration: TURN }),
+        ];
+      } else {
+        // the third, round behind the other two
+        moves = [
+          p.animate([f, t], { duration: TURN, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' }),
+          p.animate(z(0), { duration: TURN }),
+        ];
+      }
+      ends.push(moves[0].finished);
+      return moves;
+    });
+    const these = turns;
+    Promise.allSettled(ends).then(() => {
+      if (turns !== these) return;
+      turns = [];
+      stepper.classList.remove('is-turning');
+    });
+  }
 
   function choose(i, { focus = false } = {}) {
     index = (i + tabs.length) % tabs.length;
@@ -332,10 +418,10 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
     // a fan of three: the chosen in front, the next behind it on the
     // right and the one before on the left, so a walk brings the right
     // one forward and sends the front one back to the left
-    fanned.forEach((p) => {
+    turn(() => fanned.forEach((p) => {
       const n = keys.indexOf(p.dataset.panel);
       p.dataset.slot = ['front', 'right', 'left'][(n - index + 3) % 3];
-    });
+    }));
     marks.forEach((m) => m.toggleAttribute('data-on', m.dataset.mark === key));
     if (focus) tabs[index].focus({ preventScroll: true });
   }
