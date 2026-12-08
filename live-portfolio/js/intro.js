@@ -19,9 +19,11 @@
 // Only where they were made for: Home, opened fresh at the top (not a
 // reload's restored conversation, nor a way back from a case study), on a
 // laptop or desktop with a mouse, in the paper theme, and not under reduced
-// motion. Anywhere else the entrance plays as it always has. A click, a key,
-// a scroll or a resized window cuts an intro short, and the entrance
-// plays then. ?intro=typed (or chorus, blocks, pills) asks for one, and
+// motion. Anywhere else the entrance plays as it always has. A click, a key
+// or a window made wider or narrower cuts an intro short, and the entrance
+// plays then. Scrolling does not: the page is held still while an intro
+// plays, and a wheel, a trackpad or a scrolling key does nothing until it
+// is over. ?intro=typed (or chorus, blocks, pills) asks for one, and
 // ?intro=off for none.
 
 import { playEntrance } from './entrance.js';
@@ -883,7 +885,17 @@ export function startIntro({ caret, field }) {
     // asked for by name (?intro=), it is being looked at: a resized window
     // does not cut it short, and __intro.seek(ms) holds it at a moment
     const asked = new URLSearchParams(location.search).has('intro');
-    const cuts = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    // The page does not scroll while an intro plays: it is short, and every
+    // one of them lands on the page as it is at the top. The page's own
+    // scrollbar is hidden (css/base.css), so holding it shifts nothing. The
+    // keys that would scroll it do nothing either, rather than cut it short.
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    const SCROLL_KEYS = new Set([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+    const keyed = (e) => {
+      if (SCROLL_KEYS.has(e.key)) { e.preventDefault(); return; }
+      cut(e);
+    };
     // A window made narrower or wider cuts the intro short, as its layout is
     // the window's width. One that only changes height does not: a browser
     // shows and hides bars of its own at the top as a page opens (the
@@ -898,8 +910,10 @@ export function startIntro({ caret, field }) {
     const stop = () => {
       over = true;
       cancelAnimationFrame(raf);
-      for (const ev of cuts) removeEventListener(ev, cut, true);
+      removeEventListener('pointerdown', cut, true);
+      removeEventListener('keydown', keyed, true);
       removeEventListener('resize', resized);
+      root.style.overflow = '';
       for (const a of live) a.cancel();
       live = []; draws = []; cues = [];
       stage.remove();
@@ -921,7 +935,8 @@ export function startIntro({ caret, field }) {
       caret.style.animation = '';
       playEntrance({ caret, section: 'home' }).then(resolve);
     };
-    for (const ev of cuts) addEventListener(ev, cut, { capture: true, passive: true });
+    addEventListener('pointerdown', cut, { capture: true, passive: true });
+    addEventListener('keydown', keyed, { capture: true });
     addEventListener('resize', resized);
     if (asked) {
       window.__intro = {
