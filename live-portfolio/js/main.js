@@ -309,10 +309,15 @@ addEventListener('load', () => requestAnimationFrame(() => setSection(whereAmI()
 
 // A fresh visit to Home may open on one of the landing intros, which hands
 // over to the entrance itself; otherwise the entrance plays on its own.
+// Until the page has fully arrived the composer is inert: a pointer that
+// happens to rest over it does not open its pill or slide its tools in, and
+// it cannot be clicked or tabbed to. It answers only once it is in place.
+promptForm.inert = true;
 const intro = section === 'home' && !frame.hasAttribute('data-chat')
   && startIntro({ caret: prompt.caret, field: document.querySelector('.prompt-field') });
 (intro || playEntrance({ caret: prompt.caret, section })).then(() => {
   booting = false;
+  promptForm.inert = false;
   // not over a conversation restored by a reload, which is there to be read
   if (section === 'home' && !frame.hasAttribute('data-chat')) prompt.focusIfDesk();
 });
