@@ -61,6 +61,10 @@ export function initNav(menu, { onClear, clearOf } = {}) {
   // the window can narrow without the row changing size (below 960 wide the
   // frame's unit stops shrinking), and an open row has to answer to it
   addEventListener('resize', () => { if (isOpen) measure(); });
+  // and pointed at, the square shows the pills' edges from under it
+  // (css/nav.css), so they have to be waiting in the right place for that
+  // too, which a window resized since they were measured may have moved
+  button.addEventListener('pointerenter', () => { if (!isOpen) measure(); });
 
   function open({ focus = false } = {}) {
     if (isOpen) return;
@@ -87,6 +91,11 @@ export function initNav(menu, { onClear, clearOf } = {}) {
   // e.detail is 0 when a click came from the keyboard (Enter or Space)
   button.addEventListener('click', (e) => (isOpen ? close() : open({ focus: e.detail === 0 })));
   for (const item of items) item.addEventListener('click', () => close());
+  // Pointed at, a pill is drawn up or down out of the row and tips to one
+  // side (css/nav.css); which of the four ways, and how far it tips, is
+  // tossed afresh each time, so running the pointer along the row never
+  // draws the same hand twice
+  for (const item of items) item.addEventListener('pointerenter', () => toss(item));
 
   // Capture on the window, and first in line (this is registered at boot,
   // before Play's own key handling), so Esc shuts the menu before it can
@@ -130,4 +139,13 @@ export function initNav(menu, { onClear, clearOf } = {}) {
   }
 
   return { setCurrent, open, close, setChat, get isOpen() { return isOpen; } };
+}
+
+// One of four ways for a pill to lean: --rise is 1 for up or -1 for down,
+// and --lean is the side, left below 0 and right above, from about 0.7 to
+// 1.2 of the full tip, so no two are quite alike.
+function toss(el) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  el.style.setProperty('--lean', (side * (0.7 + Math.random() * 0.5)).toFixed(2));
+  el.style.setProperty('--rise', Math.random() < 0.5 ? '-1' : '1');
 }

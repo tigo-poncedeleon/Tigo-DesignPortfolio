@@ -81,9 +81,6 @@
     visibility 0s;
 }
 
-@media (hover: hover) {
-  .menu-button:hover { background: color-mix(in oklab, var(--yellow), var(--mark) 6%); }
-}
 .menu-button:active {
   scale: 0.94;
   transition: translate var(--t-out) var(--spring-out), background-color 0.2s ease, scale 90ms var(--spring-pop);
@@ -217,30 +214,95 @@
   -webkit-tap-highlight-color: transparent;
 
   /* shut: slid back under the square, and gone. Shutting, the farthest
-     sets off first, so the four arrive under it together. */
+     sets off first, so the four arrive under it together. Each is cut down
+     to the square's own width, from its right end, so that whatever of it
+     is showing while it is under there is only the edge of a card, never
+     the rest of it reaching out past the square's left side. */
   opacity: 0;
   translate: var(--from, 0px) var(--from-y, 0px);
   scale: 0.96;
+  clip-path: inset(0 0 0 calc(100% - var(--menu-size)) round var(--item-r));
   transition:
     opacity 0.2s ease calc(var(--i) * 30ms + 60ms),
     translate var(--t-out) var(--spring-out) calc(var(--i) * 30ms),
     scale var(--t-out) var(--spring-out) calc(var(--i) * 30ms),
+    clip-path var(--t-out) var(--spring-out) calc(var(--i) * 30ms),
+    /* back from a peek, the ink comes back only once the pill has gone */
+    color 0s linear 0.5s,
     background-color 0.2s ease;
 }
-/* open: dealt out, the nearest first */
+/* open: dealt out, the nearest first, each unrolling to its whole width
+   as it comes out from under the square */
 .menu[data-open] .menu-item {
   opacity: 1;
   translate: 0 0;
   scale: 1;
+  clip-path: inset(0 round var(--item-r));
   transition:
     opacity 0.24s ease calc(40ms + (3 - var(--i)) * 45ms),
     translate var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
     scale var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
+    clip-path var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
+    color 0.2s ease calc(40ms + (3 - var(--i)) * 45ms),
+    /* let go of, a drawn pill settles back into the row (below) */
+    transform var(--t-out) var(--spring-out),
     background-color 0.2s ease;
 }
 
-@media (hover: hover) {
-  .menu-item:hover { background: color-mix(in oklab, var(--item-bg), var(--mark) 6%); }
+/* Pointed at while it is shut, the square shows the hand it is holding:
+   the four pills peek out from under its left side, the nearest a little
+   and each farther one a little more, fanned like the edges of a held
+   hand of cards, the nearest first, on the pop spring. Let go, they go
+   back under on the same curve that shuts the menu. A click deals them
+   the rest of the way from wherever they are. (Pointed at, the square
+   used to darken a shade, and that was all.) Not on a touch screen, which
+   has nothing to point with, nor with reduced motion asked for, where the
+   shut pills wait in the row itself, not under the square. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .menu:not([data-open], [data-chat]):has(.menu-button:hover) .menu-list {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* only the pastels peek: the ends of the words, and the current page's
+     dot, would show in the edges, so the ink is taken out of them */
+  .menu:not([data-open], [data-chat]):has(.menu-button:hover) .menu-item {
+    opacity: 1;
+    color: transparent;
+    translate: calc(var(--from, 0px) - (4 - var(--i)) * 13 * var(--u)) var(--from-y, 0px);
+    transition:
+      opacity 0.12s ease calc((3 - var(--i)) * 45ms),
+      translate var(--t-pop) var(--spring-pop) calc((3 - var(--i)) * 45ms),
+      scale var(--t-pop) var(--spring-pop) calc((3 - var(--i)) * 45ms),
+      color 0s,
+      background-color 0.2s ease;
+  }
+}
+
+/* Pointed at in the open row, a pill is drawn from the hand: it comes up
+   or down out of the row and tips a little to one side, on the pop spring,
+   and lies over its neighbours while it is out. Which of the four ways it
+   goes (up and left, up and right, down and left, down and right) is
+   tossed each time it is pointed at: js/nav.js sets --lean, from about 0.7
+   to 1.2 one way or the other, and --rise, 1 for up or -1 for down. Let
+   go, it settles back into the row. (Pointed at, a pill used to darken a
+   shade, and that was all.) The lift is the pill's transform, which is
+   apart from the translate and scale that deal it, so a pill pointed at
+   while it is still being dealt arrives and rises at once. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .menu[data-open] .menu-list > li:has(.menu-item:hover) { z-index: 6; }
+  .menu[data-open] .menu-item:hover {
+    transform:
+      translate(calc(var(--lean, 1) * 2 * var(--u)), calc(var(--rise, 1) * -7 * var(--u)))
+      rotate(calc(var(--lean, 1) * 3deg));
+    transition:
+      opacity 0.24s ease calc(40ms + (3 - var(--i)) * 45ms),
+      translate var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
+      scale var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
+      clip-path var(--t-settle) var(--spring-settle) calc(40ms + (3 - var(--i)) * 45ms),
+      color 0.2s ease calc(40ms + (3 - var(--i)) * 45ms),
+      transform var(--t-pop) var(--spring-pop),
+      background-color 0.2s ease;
+  }
 }
 .menu-item:active { scale: 0.97; }
 
