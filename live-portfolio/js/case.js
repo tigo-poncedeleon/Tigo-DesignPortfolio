@@ -1051,7 +1051,9 @@ if (zoomables.length) {
 // (the file data-theater names), with its sound and its controls, from
 // where the loop had got to, so a reader can carry on or scrub back. A
 // press outside it, Escape, or the close button puts it back, and the loop
-// runs on. (It grew out of its place as a picture does, a carried view; a
+// runs on. A film marked data-still as well (Vicino's) does not loop: it
+// stands on its poster until it is pressed, and opens from the top. (It
+// grew out of its place as a picture does, a carried view; a
 // playing video does not carry, and the little loop was left standing over
 // the big one.)
 for (const film of document.querySelectorAll('[data-theater]')) {
@@ -1063,6 +1065,8 @@ for (const film of document.querySelectorAll('[data-theater]')) {
   };
   const dialog = document.createElement('dialog');
   dialog.className = 'cs-zoom cs-theater';
+  // a film wider than it is tall is held by its width (css/case.css)
+  if (loop.width > loop.height) dialog.classList.add('is-wide');
   dialog.setAttribute('aria-label', 'The film, with sound');
   dialog.innerHTML = '<video controls playsinline preload="none"></video>'
     + '<button type="button" class="cs-zoom-close" aria-label="Close"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>';
@@ -1071,7 +1075,8 @@ for (const film of document.querySelectorAll('[data-theater]')) {
   big.poster = loop.poster;
   big.src = film.dataset.theater;
 
-  if (!reduced()) {
+  const still = 'still' in film.dataset;
+  if (!reduced() && !still) {
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !dialog.open) run(); else loop.pause();
     }).observe(film);
@@ -1096,8 +1101,97 @@ for (const film of document.querySelectorAll('[data-theater]')) {
   dialog.addEventListener('close', () => {
     big.pause();
     film.focus({ preventScroll: true });
-    if (!reduced() && onScreen()) run();
+    if (!reduced() && !still && onScreen()) run();
   });
+}
+
+// ---- the wired sentence ----
+// Vicino's opening sentence ends on a node, set as one (css/case.css, the
+// sentence as a small workflow), and that node is wired into the film's
+// Video node beside it: a wire drawn here, from the node's output port to
+// an input port added to the Video node's left edge, laid out again as the
+// lane changes size and while the film lifts under a pointer. Only where
+// the two stand side by side is it drawn (.is-beside). The first time the
+// sentence is in view the wire draws itself across (.is-joined), and the
+// board runs once (.is-flowing), as css/case.css sets out; pointed at, the
+// sentence or the film runs it again. Under reduced motion the wire is
+// simply there, and nothing runs.
+const wired = document.querySelector('.cs-intro-lede:has(.cs-intro-lead.is-wired)');
+if (wired) {
+  const sentence = wired.querySelector('.cs-intro-lead');
+  const node = wired.querySelector('.cs-lead-node');
+  const card = wired.querySelector('.cs-intro-film.is-drop');
+  if (node && card) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'cs-lede-wire');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<defs><linearGradient id="cs-lede-ink"><stop offset="0" stop-color="#5cc3c8" /><stop offset="1" stop-color="#ffb366" /></linearGradient></defs>'
+      + '<path class="is-line" pathLength="1" /><path class="is-pulse" pathLength="1" />';
+    wired.prepend(svg);
+    wired.classList.add('has-wire');
+    const port = document.createElement('span');
+    port.className = 'cs-drop-port';
+    port.setAttribute('aria-hidden', 'true');
+    card.append(port);
+    const paths = svg.querySelectorAll('path');
+    const lay = () => {
+      const o = wired.getBoundingClientRect();
+      const a = node.getBoundingClientRect();
+      const beside = card.getBoundingClientRect().left > a.right + 24;
+      wired.classList.toggle('is-beside', beside);
+      if (!beside) return;
+      const b = port.getBoundingClientRect();
+      const x1 = a.right - o.left;
+      const y1 = a.top + a.height / 2 - o.top;
+      const x2 = b.left + b.width / 2 - o.left;
+      const y2 = b.top + b.height / 2 - o.top;
+      // it turns in the clear, past the end of the sentence's longest line,
+      // so it never crosses a word on its way up to the film
+      const words = document.createRange();
+      words.selectNodeContents(sentence);
+      let right = a.right;
+      for (const r of words.getClientRects()) right = Math.max(right, r.right);
+      const xm = Math.min(x2 - 12, right - o.left + (b.left - right) * 0.62);
+      // never quite level, so the gradient, which is laid across the wire's
+      // own box, always has a box to lie across
+      const f = (n) => n.toFixed(1);
+      const d = `M${f(x1)} ${f(y1)} C${f(xm)} ${f(y1)} ${f(xm)} ${f(y2 + 0.5)} ${f(x2)} ${f(y2 + 0.5)}`;
+      paths.forEach((p) => p.setAttribute('d', d));
+    };
+    // while the film lifts or settles under a pointer, the wire follows it
+    let following = 0;
+    const follow = () => {
+      const until = performance.now() + 900;
+      cancelAnimationFrame(following);
+      const step = () => { lay(); if (performance.now() < until) following = requestAnimationFrame(step); };
+      step();
+    };
+    const run = () => {
+      if (reduced() || !wired.classList.contains('is-joined')) return;
+      wired.classList.remove('is-flowing');
+      void wired.offsetWidth;
+      wired.classList.add('is-flowing');
+    };
+    wired.addEventListener('animationend', (e) => {
+      if (e.animationName === 'cs-glint-pass') wired.classList.remove('is-flowing');
+    });
+    new ResizeObserver(lay).observe(wired);
+    document.fonts?.ready.then(lay);
+    card.addEventListener('pointerenter', follow);
+    card.addEventListener('pointerleave', follow);
+    if (matchMedia('(hover: hover)').matches) {
+      wired.addEventListener('pointerenter', () => { if (!wired.classList.contains('is-flowing')) run(); });
+    }
+    const join = () => { lay(); wired.classList.add('is-joined'); setTimeout(run, 900); };
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (reduced()) { lay(); wired.classList.add('is-joined'); return; }
+      // after the sentence's own marks are in (css/case.css), and the
+      // film has risen into its place
+      setTimeout(() => { follow(); join(); }, 1750);
+    }, { threshold: 0.35 }).observe(wired);
+  }
 }
 
 // ---- the light ----
