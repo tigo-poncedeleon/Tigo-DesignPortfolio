@@ -5518,6 +5518,72 @@ html[data-theme='ink'] .cs-drop-port { background: var(--bg); }
 /* the facts come up a little closer under a film's row, which the film's
    height already sets apart from them */
 .cs-intro-lede:has(video) + .cs-facts { margin-top: calc(32 * var(--u)); }
+
+/* PantryPal's pantry: the question stands among the things it is asked of,
+   the app's own food drawings set out round the sentence and its film as on
+   a shelf, out across the window's margins where it has them, in the
+   loose rows of the app's own sheet of 165. js/case.js lays them out, a
+   drawing wherever one fits clear of the words, the film, the chapter's
+   opener above, the facts below and the rail, so they stand in the room
+   the page has at every width and never behind a word. The sentence is
+   given a row of room over and under it for them, and its film a little
+   more on a phone, where there are no margins. They come in round the
+   sentence as it rises, the nearest first, and lean out of a pointer's
+   way. (Under reduced motion they are simply there.) */
+.cs-intro-lede[data-foods] { position: relative; padding-block: calc(72 * var(--u)) calc(82 * var(--u)); }
+/* its film stands upright among them, a little taller than it is wide, as
+   the phone it was shot on is, so the row is the sentence, the film and the
+   shelf round both rather than a square set down beside a line of words */
+.cs-intro-lede[data-foods] .cs-intro-film video { aspect-ratio: 4 / 5; object-position: 50% 74%; }
+/* and it stays beside the sentence in a narrower column than a square film
+   does, a little smaller there, so the shelf goes round the two together
+   rather than filling the field a film under the sentence leaves beside it */
+@container lane (min-width: 540px) {
+  .cs-intro-lede[data-foods] { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(40 * var(--u)); align-items: center; padding-bottom: calc(72 * var(--u)); }
+  .cs-intro-lede[data-foods] > .cs-intro-lead { font-size: min(calc(40 * var(--u)), 6.2cqi); }
+  .cs-intro-lede[data-foods] .cs-intro-film { width: min(calc(200 * var(--u)), 27cqi); }
+}
+.cs-intro > .cs-intro-lede[data-foods] { margin-top: calc(12 * var(--u)); }
+.cs-intro-lede[data-foods] + .cs-facts { margin-top: calc(12 * var(--u)); }
+.cs-intro-lede[data-foods] > :not(.cs-foods) { position: relative; z-index: 1; }
+.cs-foods {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cs-food {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  translate: var(--x) var(--y);
+  rotate: var(--r);
+  pointer-events: auto;
+}
+.cs-food img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  translate: var(--nx, 0) var(--ny, 0);
+  -webkit-user-drag: none;
+  user-select: none;
+  transition: translate 0.5s var(--spring-settle), scale var(--t-pop) var(--spring-pop), rotate var(--t-pop) var(--spring-pop);
+}
+html[data-theme='ink'] .cs-food img { filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 255 255 / 0.06)); }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-foods:not(.is-out) .cs-food { scale: 0.4; opacity: 0; }
+  .cs-foods.is-out .cs-food {
+    transition: scale var(--t-pop) var(--spring-pop) var(--d), opacity 0.25s ease var(--d);
+  }
+  @media (hover: hover) {
+    .cs-food:hover img { scale: 1.14; rotate: var(--w, 8deg); }
+  }
+}
 /* Vicino's is a film of Canvas at work, recorded from the working replica
    (a prompt written, wired to an Image model and run, and the picture it
    makes), dressed as the node a board would hold it in: a Video node, with

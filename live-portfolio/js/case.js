@@ -52,11 +52,13 @@
 //   the colour    the one chosen on Home (js/theme.js), worn here too
 //   the way back  to Home: a step back where Home is behind you, as you left
 //                 it, and otherwise a link that opens it on the screen
+//   the pantry    [data-foods]: PantryPal's question among the app's own food
+//                 drawings, set out wherever one fits round it
 //
 // Nothing here moves the page: it scrolls the browser's own way.
 
 import { initNav } from './nav.js';
-import { rise, reduced, arrive, SPRING } from './motion.js';
+import { rise, reduced, arrive, SPRING, u } from './motion.js';
 import { followSaved } from './theme.js';
 
 const root = document.documentElement;
@@ -1419,4 +1421,190 @@ for (const sw of document.querySelectorAll('[data-construct]')) {
     sw.setAttribute('aria-pressed', String(on));
     plate?.classList.toggle('is-bare', !on);
   });
+}
+
+// ---- the pantry ----
+// PantryPal's question, among the things it is asked of: the app's own food
+// drawings, named on the sentence's row (data-foods), set out round it on
+// loose rows, as on the app's own sheet of them. Every place in a staggered
+// grid that spans the window takes a drawing if one fits there clear of the
+// sentence's words, the film, the chapter's opener above, the facts below
+// and the rail, each with a little air round it; the rest stay empty, so the
+// drawings fill whatever room the page has, at any width, and none stands
+// behind a word. Each is nudged off its place, turned and sized a little by
+// a fixed roll of the dice, so the shelf looks set by hand and is set the
+// same way every time. It is laid out again whenever the page changes width.
+// The first time it is in view the drawings come in, the nearest the
+// sentence first; and a pointer moving among them makes the nearest lean
+// out of its way. Under reduced motion they are simply there.
+const pantry = document.querySelector('[data-foods]');
+if (pantry) {
+  const names = pantry.dataset.foods.trim().split(/\s+/);
+  const field = document.createElement('div');
+  field.className = 'cs-foods';
+  field.setAttribute('aria-hidden', 'true');
+  pantry.prepend(field);
+  // a fixed roll of the dice: the same numbers, in the same order, each time
+  const dice = (n) => {
+    const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  // the names dealt once, shuffled by the same dice, so no two neighbours
+  // are the same kind of thing as the list happens to run
+  const deck = names.map((n, i) => [dice(i + 3), n]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+  const section = pantry.closest('.cs-intro');
+  const rail = document.querySelector('.cs-rail-in');
+  let foods = [];
+  let width = 0;
+  const lay = () => {
+    const o = pantry.getBoundingClientRect();
+    if (Math.abs(o.width - width) < 1 && foods.length) return;
+    width = o.width;
+    const k = u();
+    const air = 14 * k;
+    // the rectangles a drawing may not touch, from the lede's own corner
+    const box = (el, pad = air) => {
+      const r = el.getBoundingClientRect();
+      return r.width ? { l: r.left - o.left - pad, t: r.top - o.top - pad, r: r.right - o.left + pad, b: r.bottom - o.top + pad } : null;
+    };
+    const keep = [];
+    const lead = pantry.querySelector('.cs-intro-lead');
+    for (const el of pantry.children) if (el !== field && el !== lead) keep.push(box(el, 10 * k));
+    // the sentence by its lines, so its short last line leaves room beside it
+    if (lead) {
+      const range = document.createRange();
+      range.selectNodeContents(lead);
+      for (const line of range.getClientRects()) keep.push({ l: line.left - o.left - 12 * k, t: line.top - o.top - 2 * k, r: line.right - o.left + 12 * k, b: line.bottom - o.top + 2 * k });
+    }
+    const head = section?.querySelector('.cs-chapter');
+    const facts = pantry.nextElementSibling;
+    if (rail && rail.getBoundingClientRect().width) keep.push(box(rail, 28 * k));
+    const keepClear = keep.filter(Boolean);
+    const top = head ? box(head, 0).b + 10 * k : 0;
+    const bottom = facts ? box(facts, 0).t - 10 * k : o.height;
+    // the shelf: places on rows a drawing and a little apart, every other
+    // row stepped half a place along, centred on the lede; on a phone a
+    // little smaller, so a row holds seven or so
+    const page = document.documentElement.clientWidth;
+    const size = Math.min(Math.max(40, 52 * k), page / 8);
+    const step = size * 1.14;
+    // the window's edges may cut a drawing at the side, as the sheet's
+    // edge does, but never by more than a third of it
+    const left = -o.left - size * 0.3;
+    const right = page - o.left + size * 0.3;
+    const mid = o.width / 2;
+    const cols = Math.ceil((right - left) / step / 2) + 1;
+    const placed = [];
+    const centre = { x: mid, y: o.height / 2 };
+    let n = 0;
+    // the things the drawings are gathered round: the sentence's lines and
+    // the film. A place further than a few places from all of them stays
+    // empty, so the shelf has an edge of its own on a very wide window
+    // rather than running on to the window's
+    const held = [...(lead ? [...(() => { const r = document.createRange(); r.selectNodeContents(lead); return r.getClientRects(); })()] : []),
+      ...[...pantry.children].filter((el) => el !== field && el !== lead).map((el) => el.getBoundingClientRect())]
+      .map((r) => ({ l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top }));
+    const near = (cx, cy) => held.some((b) => Math.hypot(Math.max(b.l - cx, 0, cx - b.r), Math.max(b.t - cy, 0, cy - b.b)) < step * 3.4);
+    const clear = (x, y, s) => x >= left && x + s <= right && y >= top && y + s <= bottom
+      && !keepClear.some((b) => x < b.r && x + s > b.l && y < b.b && y + s > b.t);
+    // the rows are measured off what they stand round, not off the band:
+    // one row runs just over the top of the sentence and film together and
+    // one just under their foot, and the rows between are spaced evenly to
+    // fit, so the film, the tallest thing in the row, is framed by a full
+    // row over it and under it at every width. (Spaced evenly down the
+    // whole band, a row could fall half over the film's top and be cut
+    // away, and the film stood in a white gap of its own.)
+    const cT = Math.min(...held.map((h) => h.t));
+    const cB = Math.max(...held.map((h) => h.b));
+    const gapY = 12 * k + size * 0.5;
+    const span = cB - cT + 2 * gapY;
+    const stepY = span / Math.max(1, Math.round(span / step));
+    const rowTop = cT - gapY;
+    const lo = Math.ceil((top + size * 0.33 - rowTop) / stepY);
+    const hi = Math.floor((bottom - size * 0.33 - rowTop) / stepY);
+    for (let row = lo; row <= hi; row++) {
+      for (let c = -cols; c <= cols; c++) {
+        const seed = (row + 20) * 97 + c * 13 + 400;
+        const jx = (dice(seed + 1) - 0.5) * step * 0.14;
+        const jy = (dice(seed + 2) - 0.5) * stepY * 0.1;
+        const cx = mid + (c + (((row % 2) + 2) % 2) * 0.5) * step + jx;
+        const cy = rowTop + row * stepY + jy;
+        if (!near(cx, cy)) continue;
+        // a place that is tight takes a smaller drawing before it goes empty
+        let s = size * (0.86 + dice(seed) * 0.24);
+        // and never so close to the drawing beside it that the two touch:
+        // the wide ones (a bunch of beans, a head of cauliflower) fill their
+        // boxes to the edge, and nudged toward each other they ran together
+        const apart = (x, y, s) => placed.every((q) => Math.hypot(x + s / 2 - (q.x + q.s / 2), y + s / 2 - (q.y + q.s / 2)) >= (s + q.s) * 0.5 + 7 * k);
+        while (s >= size * 0.66 && !(clear(cx - s / 2, cy - s / 2, s) && apart(cx - s / 2, cy - s / 2, s))) s *= 0.9;
+        if (s < size * 0.66) continue;
+        const x = cx - s / 2;
+        const y = cy - s / 2;
+        placed.push({ x, y, s, r: (dice(seed + 3) - 0.5) * 22, w: (dice(seed + 4) > 0.5 ? 1 : -1) * (6 + dice(seed + 5) * 6), d: Math.hypot(cx - centre.x, (cy - centre.y) * 1.6) });
+      }
+    }
+    // dealt in reading order, so the same place always holds the same thing
+    // at a given width; on a window wide enough to hold more places than
+    // there are drawings, the deck goes round again, its repeats a few rows
+    // and most of a window apart
+    const far = Math.max(1, ...placed.map((p) => p.d));
+    field.replaceChildren(...placed.map((p, i) => {
+      const food = document.createElement('span');
+      food.className = 'cs-food';
+      food.style.cssText = `--x:${p.x.toFixed(1)}px;--y:${p.y.toFixed(1)}px;--s:${p.s.toFixed(1)}px;--r:${p.r.toFixed(1)}deg;--w:${p.w.toFixed(1)}deg;--d:${Math.round(120 + (p.d / far) * 520)}ms`;
+      const img = document.createElement('img');
+      // a name is a drawing in app/art/, or, given with its folder, in
+      // another of the app's (the radish, from app/drawn/)
+      const name = deck[(n++) % deck.length];
+      img.src = `assets/case/pantrypal/app/${name.includes('/') ? name : `art/${name}`}.webp`;
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.draggable = false;
+      food.append(img);
+      return food;
+    }));
+    foods = [...field.children].map((el, i) => ({ el, img: el.firstChild, cx: placed[i].x + placed[i].s / 2, cy: placed[i].y + placed[i].s / 2 }));
+  };
+  lay();
+  new ResizeObserver(() => lay()).observe(pantry);
+  addEventListener('resize', () => { width = 0; lay(); });
+  document.fonts?.ready.then(() => { width = 0; lay(); });
+  // in, the first time the shelf is in view
+  new IntersectionObserver((entries, io) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    field.classList.add('is-out');
+  }, { threshold: 0.25 }).observe(pantry);
+  // a pointer among them: the nearest lean away from it, more the nearer
+  let frame = 0;
+  let at = null;
+  const lean = () => {
+    frame = 0;
+    const o = pantry.getBoundingClientRect();
+    const reach = 150 * u();
+    for (const f of foods) {
+      let nx = 0;
+      let ny = 0;
+      if (at) {
+        const dx = f.cx - (at.x - o.left);
+        const dy = f.cy - (at.y - o.top);
+        const dist = Math.hypot(dx, dy);
+        if (dist < reach && dist > 0) {
+          const push = (1 - dist / reach) ** 2 * 18 * u();
+          nx = (dx / dist) * push;
+          ny = (dy / dist) * push;
+        }
+      }
+      f.img.style.setProperty('--nx', `${nx.toFixed(1)}px`);
+      f.img.style.setProperty('--ny', `${ny.toFixed(1)}px`);
+    }
+  };
+  const follow = (e) => {
+    if (reduced() || e.pointerType === 'touch') return;
+    at = e.type === 'pointerleave' ? null : { x: e.clientX, y: e.clientY };
+    if (!frame) frame = requestAnimationFrame(lean);
+  };
+  section?.addEventListener('pointermove', follow);
+  section?.addEventListener('pointerleave', follow);
 }
