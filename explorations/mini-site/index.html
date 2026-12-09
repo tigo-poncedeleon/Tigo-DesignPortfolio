@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tigo — mini site (motion prototype)</title>
+  <!--
+    A stripped-down, phone-first stand-in for the portfolio, made for the
+    personal-webpage prototyping assignment. It is not the real site: it keeps
+    the site's bones (the name, the yellow menu square, the pastel work tiles,
+    the colour dot) and throws the rest away, so the five micro-interactions
+    are the only thing on the glass, and each is slowed and exaggerated enough
+    to read at a glance:
+
+      1. The intro: the page rises in, one layer after the next.
+         (Slow in & slow out, staging.)
+      2. The menu: the three lines fold into an ×, and the pages drop out of
+         the square one after another and overshoot.
+         (Follow-through & overlapping action.)
+      3. The colour dot: it ducks first, then pours its colour over the page.
+         (Anticipation, exaggeration.)
+      4. The work tiles: pressed, a tile squashes; let go, it springs open
+         into its case study, and shrinks back home.
+         (Squash & stretch, anticipation.)
+      5. The email button: it stretches into "Copied" and settles.
+         (Secondary action.)
+
+    The same screens and interactions are rebuilt in Figma by
+    figma-plugin/code.js beside this file.
+  -->
+  <style>
+    :root {
+      --bg: #fafafa;
+      --ink: #444343;
+      --ink-3: #6f6e6e;
+      --yellow: #fffec9;
+      --blue: #c9f0ff;
+      --pink: #ffc9c9;
+      --lavender: #cdcbfd;
+      --green: #c9fecb;
+      --apricot: #fca263;
+      --apricot-wash: #ffe2c6;
+      --spring: cubic-bezier(.34, 1.56, .64, 1);
+      --out: cubic-bezier(.16, 1, .3, 1);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      background: #e9e9e9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* The phone. On a desktop it is a 390 × 844 card in the middle of the
+       window; on a phone it is the whole screen. */
+    .phone {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      overflow: hidden;
+      background: var(--bg);
+      border-radius: 44px;
+      box-shadow: 0 30px 80px rgb(0 0 0 / .18);
+      isolation: isolate;
+    }
+    @media (max-width: 500px) {
+      body { display: block; background: var(--bg); }
+      .phone { width: 100%; height: 100svh; border-radius: 0; box-shadow: none; }
+    }
+
+    .view { position: absolute; inset: 0; padding: 56px 24px 32px; }
+    .view[hidden] { display: none; }
+
+    /* ---- 3. the colour pour: a disc that grows out of the dot ---- */
+    .pour {
+      position: absolute;
+      left: 0; top: 0;
+      width: 2000px; height: 2000px;
+      margin: -1000px 0 0 -1000px;
+      border-radius: 50%;
+      background: var(--apricot-wash);
+      transform: scale(0);
+      transition: transform 900ms var(--out);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .phone.tinted .pour { transform: scale(1); }
+
+    /* ---- the masthead ---- */
+    .masthead { display: flex; justify-content: space-between; align-items: flex-start; }
+    .name-row { display: flex; align-items: center; gap: 10px; }
+    .name { font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+    .tag { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
+    .dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--apricot);
+      box-shadow: 0 0 0 0 rgb(252 162 99 / .5);
+      animation: beckon 2.4s 1.6s infinite;
+    }
+    .dot.duck { animation: duck 360ms var(--spring); }
+    @keyframes duck {
+      0% { transform: scale(1); }
+      35% { transform: scale(.55); }
+      100% { transform: scale(1.25); }
+    }
+    @keyframes beckon {
+      0%, 60%, 100% { box-shadow: 0 0 0 0 rgb(252 162 99 / .5); }
+      30% { box-shadow: 0 0 0 10px rgb(252 162 99 / 0); }
+    }
+
+    /* ---- 2. the menu ---- */
+    .menu-button {
+      position: absolute;
+      top: 56px; right: 24px;
+      z-index: 20;
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: var(--yellow);
+      display: grid; place-items: center;
+      transition: transform 300ms var(--spring);
+    }
+    .menu-button:active { transform: scale(.88); }
+    .menu-button i {
+      position: absolute;
+      left: 14px;
+      width: 24px; height: 3px;
+      border-radius: 2px;
+      background: var(--ink);
+      transition: transform 500ms var(--spring), opacity 200ms;
+    }
+    .menu-button i:nth-child(1) { top: 17px; }
+    .menu-button i:nth-child(2) { top: 24.5px; }
+    .menu-button i:nth-child(3) { top: 32px; }
+    .open .menu-button i:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .open .menu-button i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .open .menu-button i:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    .scrim {
+      position: absolute; inset: 0;
+      z-index: 10;
+      background: rgb(250 250 250 / .8);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 400ms;
+    }
+    .open .scrim { opacity: 1; pointer-events: auto; }
+
+    .menu-list {
+      position: absolute;
+      top: 124px; right: 24px;
+      z-index: 20;
+      list-style: none;
+      display: grid; gap: 10px;
+      justify-items: end;
+      pointer-events: none;
+    }
+    .menu-list button {
+      min-width: 150px; height: 52px;
+      padding: 0 22px;
+      border-radius: 26px;
+      background: var(--c);
+      font-size: 18px; font-weight: 600;
+      text-align: left;
+      /* tucked up inside the square until the menu opens */
+      transform: translateY(calc(-68px - var(--i) * 62px)) scale(.3);
+      opacity: 0;
+      transition:
+        transform 350ms var(--out) calc((2 - var(--i)) * 40ms),
+        opacity 200ms calc((2 - var(--i)) * 40ms);
+    }
+    .open .menu-list { pointer-events: auto; }
+    .open .menu-list button {
+      transform: none;
+      opacity: 1;
+      transition:
+        transform 700ms var(--spring) calc(var(--i) * 90ms),
+        opacity 250ms calc(var(--i) * 90ms);
+    }
+
+    /* ---- 1. the intro: everything marked .rise comes up in turn ---- */
+    .rise { animation: rise 900ms var(--out) backwards; animation-delay: calc(var(--r, 0) * 120ms + 150ms); }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(48px); }
+    }
+
+    /* ---- 4. the work tiles ---- */
+    .label { margin: 52px 0 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .tiles { display: grid; gap: 14px; }
+    .tile {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      width: 100%; height: 150px;
+      padding: 22px;
+      border-radius: 26px;
+      background: var(--c);
+      text-align: left;
+      transition: transform 500ms var(--spring);
+    }
+    /* squash: wider and shorter under the finger, and it springs back */
+    .tile:active, .tile.pressed { transform: scale(1.03, .9); transition-duration: 120ms; transition-timing-function: ease-out; }
+    .tile h3, .case h1 { font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+    .tile p, .case .meta { margin-top: 6px; font-size: 15px; color: var(--ink-3); }
+
+    /* the case study: the tile, grown to the top half of the screen */
+    .view-case { padding: 0; }
+    .case-head {
+      height: 430px;
+      padding: 0 24px 32px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      background: var(--c);
+    }
+    .case-head h1 { font-size: 40px; }
+    .case-body { padding: 28px 24px; font-size: 17px; line-height: 1.5; }
+    .case-body p + p { margin-top: 12px; color: var(--ink-3); }
+    .back {
+      position: absolute; top: 56px; left: 24px;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / .7);
+      font-size: 22px;
+      transition: transform 300ms var(--spring);
+    }
+    .back:active { transform: scale(.88); }
+
+    ::view-transition-group(*) { animation-duration: 650ms; animation-timing-function: var(--spring); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
+
+    /* ---- About and 5. the email button ---- */
+    .about h2 { margin-top: 96px; font-size: 40px; font-weight: 650; letter-spacing: -.02em; }
+    .avatar {
+      width: 96px; height: 96px; margin-top: 24px;
+      border-radius: 50%;
+      background: var(--lavender);
+      display: grid; place-items: center;
+      font-size: 32px; font-weight: 650;
+    }
+    .about p { margin-top: 20px; font-size: 17px; line-height: 1.5; }
+    .copy {
+      margin-top: 28px;
+      height: 56px; width: 180px;
+      border-radius: 28px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 17px; font-weight: 600;
+      position: relative; overflow: hidden;
+      transition: width 600ms var(--spring), background 300ms;
+    }
+    .copy span { position: absolute; inset: 0; display: grid; place-items: center; transition: transform 500ms var(--spring), opacity 200ms; }
+    .copy .done { transform: translateY(100%); opacity: 0; }
+    .copy.copied { width: 240px; background: #2f8f4e; }
+    .copy.copied .idle { transform: translateY(-100%); opacity: 0; }
+    .copy.copied .done { transform: none; opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" id="phone">
+    <div class="pour" aria-hidden="true"></div>
+
+    <button class="menu-button rise" style="--r: 0" aria-label="Menu" aria-expanded="false" aria-controls="menu-list">
+      <i></i><i></i><i></i>
+    </button>
+    <div class="scrim"></div>
+    <ul class="menu-list" id="menu-list">
+      <li><button style="--i: 0; --c: var(--blue)" data-go="intro">home</button></li>
+      <li><button style="--i: 1; --c: var(--pink)" data-go="home">work</button></li>
+      <li><button style="--i: 2; --c: var(--green)" data-go="about">about</button></li>
+    </ul>
+
+    <!-- HOME -->
+    <section class="view view-home" data-view="home">
+      <header class="masthead">
+        <div>
+          <div class="name-row rise" style="--r: 0">
+            <span class="name">Tigo Ponce de León</span>
+            <button class="dot" aria-label="Change the page’s colour"></button>
+          </div>
+          <p class="tag rise" style="--r: 1">Design + CS @ UChicago</p>
+        </div>
+      </header>
+
+      <p class="label rise" style="--r: 2">Selected work</p>
+      <div class="tiles">
+        <button class="tile rise" style="--r: 3; --c: var(--blue)" data-case="vicino">
+          <h3>Vicino AI</h3><p>UX Engineer Intern · 2026</p>
+        </button>
+        <button class="tile rise" style="--r: 4; --c: var(--pink)" data-case="pantrypal">
+          <h3>PantryPal</h3><p>Product Designer · on the App Store</p>
+        </button>
+        <button class="tile rise" style="--r: 5; --c: var(--lavender)" data-case="nextlevel">
+          <h3>Next Level</h3><p>Web design · drone cleaning</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- A CASE STUDY (filled in from the tile that opened it) -->
+    <section class="view view-case case" data-view="case" hidden>
+      <div class="case-head">
+        <h1></h1>
+        <p class="meta"></p>
+      </div>
+      <div class="case-body">
+        <p>A placeholder case study. The real one walks through the problem, the sketches, and what shipped.</p>
+        <p>Here it only has to show the tile growing into the page, and shrinking home again.</p>
+      </div>
+      <button class="back" aria-label="Back">←</button>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="view about" data-view="about" hidden>
+      <h2 class="rise" style="--r: 0">About</h2>
+      <div class="avatar rise" style="--r: 1">T</div>
+      <p class="rise" style="--r: 2">I’m a product design engineer studying Media Arts &amp; Design and Computer Science at the University of Chicago, graduating in May 2027. I design things, then build them.</p>
+      <button class="copy rise" style="--r: 3"><span class="idle">Copy email</span><span class="done">Copied ✓</span></button>
+    </section>
+  </div>
+
+  <script>
+    const phone = document.getElementById('phone');
+    const menuButton = phone.querySelector('.menu-button');
+    const views = [...phone.querySelectorAll('[data-view]')];
+    const caseView = phone.querySelector('[data-view="case"]');
+    let openTile = null;
+
+    // On a desktop, shrink the phone to fit a short window.
+    let fit = 1;
+    function fitPhone() {
+      fit = innerWidth > 500 ? Math.min(1, (innerHeight - 48) / 844) : 1;
+      phone.style.zoom = fit;
+    }
+    fitPhone();
+    addEventListener('resize', fitPhone);
+
+    // Restarting the .rise animations replays the intro.
+    function replayRise(scope) {
+      scope.querySelectorAll('.rise').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+
+    function show(name) {
+      views.forEach((v) => (v.hidden = v.dataset.view !== name));
+    }
+
+    // 2. The menu.
+    function setMenu(open) {
+      phone.classList.toggle('open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+    }
+    menuButton.addEventListener('click', () => setMenu(!phone.classList.contains('open')));
+    phone.querySelector('.scrim').addEventListener('click', () => setMenu(false));
+    phone.querySelectorAll('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setMenu(false);
+        const go = b.dataset.go;
+        setTimeout(() => {
+          if (go === 'intro') {
+            phone.classList.remove('tinted');
+            show('home');
+            replayRise(phone);
+          } else {
+            show(go);
+            if (go === 'about') replayRise(phone.querySelector('[data-view="about"]'));
+          }
+        }, 250);
+      })
+    );
+
+    // 3. The colour dot: duck, then pour (or drain).
+    const dot = phone.querySelector('.dot');
+    dot.addEventListener('click', () => {
+      dot.classList.remove('duck');
+      void dot.offsetWidth;
+      dot.classList.add('duck');
+      const r = dot.getBoundingClientRect();
+      const p = phone.getBoundingClientRect();
+      const pour = phone.querySelector('.pour');
+      pour.style.left = (r.left - p.left + r.width / 2) / fit + 'px';
+      pour.style.top = (r.top - p.top + r.height / 2) / fit + 'px';
+      // the duck comes first, the pour after it: anticipation
+      setTimeout(() => phone.classList.toggle('tinted'), 140);
+    });
+
+    // 4. The tiles: squash on press (CSS :active), then spring open into
+    // the case study through a view transition, the tile and the case's
+    // head sharing one name so the browser morphs one into the other.
+    const transition = (fn) =>
+      document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? document.startViewTransition(fn)
+        : fn();
+
+    phone.querySelectorAll('.tile').forEach((tile) =>
+      tile.addEventListener('click', () => {
+        openTile = tile;
+        tile.style.viewTransitionName = 'tile';
+        transition(() => {
+          tile.style.viewTransitionName = '';
+          const head = caseView.querySelector('.case-head');
+          head.style.setProperty('--c', getComputedStyle(tile).getPropertyValue('--c'));
+          head.style.viewTransitionName = 'tile';
+          caseView.querySelector('h1').textContent = tile.querySelector('h3').textContent;
+          caseView.querySelector('.meta').textContent = tile.querySelector('p').textContent;
+          show('case');
+        });
+      })
+    );
+    caseView.querySelector('.back').addEventListener('click', () => {
+      transition(() => {
+        caseView.querySelector('.case-head').style.viewTransitionName = '';
+        if (openTile) openTile.style.viewTransitionName = 'tile';
+        show('home');
+      }).finished?.then(() => openTile && (openTile.style.viewTransitionName = ''));
+    });
+
+    // 5. The email button. (It copies nothing: this is a prototype.)
+    const copy = phone.querySelector('.copy');
+    copy.addEventListener('click', () => {
+      copy.classList.add('copied');
+      clearTimeout(copy.t);
+      copy.t = setTimeout(() => copy.classList.remove('copied'), 1600);
+    });
+  </script>
+</body>
+</html>
