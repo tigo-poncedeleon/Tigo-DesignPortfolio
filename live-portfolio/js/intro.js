@@ -6,7 +6,7 @@
 //            selects it all and deletes it; the caret curves down home
 //   Chorus   carets peel off the composer's, say hello across the page in
 //            twelve languages, and stream back into it
-//   Blocks   the same, in blocks of the theme washes, some with a drawing
+//   Blocks   the same, in blocks of nine pastels, most with a drawing
 //            instead of a word; each block folds back into its caret
 //   Pills    pills of every colour say hello, then draw in to the caret
 //
@@ -214,10 +214,17 @@ function caretSteps(caret, xs, T) {
 // held solid while keys are landing and for 530ms after the last (the
 // site's own rule, js/prompt.js), then blinking from lit; hidden while
 // there is a selection. With `unison`, idle carets keep one shared beat.
+// A hide can be soft at its ends ({ out, in }, in ms): the caret fading
+// away into it and back out of it, rather than going in a frame.
 function caretLight(caret, { show, keys = [], hides = [], solid = [], unison = null, until }) {
+  const smooth = (p) => p * p * (3 - 2 * p);
   const o = (t) => {
     if (t < show) return 0;
-    for (const [a, b] of hides) if (t >= a && t < b) return 0;
+    for (const [a, b, soft] of hides) if (t >= a && t < b) {
+      if (soft && t < a + soft.out) return 1 - smooth((t - a) / soft.out);
+      if (soft && t >= b - soft.in) return smooth((t - (b - soft.in)) / soft.in);
+      return 0;
+    }
     for (const [a, b] of solid) if (t >= a && t < b) return 1;
     let lk = show - 530;
     for (const k of keys) { if (k <= t) lk = k; else break; }
@@ -258,14 +265,13 @@ const ART = {
     },
   },
   // the globe, turning: its meridians narrowing and widening as they go
-  // round, and an apricot dot for Chicago coming round with them
+  // round
   globe: {
     takes: 700, vb: 24,
     size: (b) => { const d = Math.min(b.w * 0.64, b.h * 0.5); return { w: d, h: d }; },
     svg: `<svg viewBox="-12 -12 24 24"><g style="transform-box: view-box; transform-origin: 0 0; rotate: -16deg">
       <circle r="10"/><path d="M-10 0H10M-8.66-5H8.66M-8.66 5H8.66"/>
-      <ellipse class="m0" rx="10" ry="10"/><ellipse class="m1" rx="10" ry="10"/><ellipse class="m2" rx="10" ry="10"/>
-      <circle class="here" r="1.5" fill="#fca263" stroke="none"/></g></svg>`,
+      <ellipse class="m0" rx="10" ry="10"/><ellipse class="m1" rx="10" ry="10"/><ellipse class="m2" rx="10" ry="10"/></g></svg>`,
     play(el, t0, q) {
       popIn(el, t0);
       const P = 5200, n = 48;
@@ -276,12 +282,6 @@ const ART = {
         // a meridian turns through half a circle in the time the globe turns once
         A(q('.m' + m), fr, { duration: P / 2, iterations: Infinity, delay: t0, easing: 'linear' });
       });
-      const fr = [];
-      for (let i = 0; i <= n; i++) {
-        const a = (i / n) * Math.PI * 2 + 0.6;
-        fr.push({ translate: `${(7.43 * Math.sin(a)).toFixed(3)}px -6.7px`, opacity: Math.cos(a) > 0 ? 1 : 0 });
-      }
-      A(q('.here'), fr, { duration: P, iterations: Infinity, delay: t0, easing: 'linear' });
     },
   },
   // the name's apricot dot, bouncing: a squash as it lands, a stretch as
@@ -353,8 +353,143 @@ const ART = {
       A(q('.plane > g'), [{ translate: '0 0' }, { translate: '0 -3px' }], { duration: 900, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: t0 + DUR });
     },
   },
+  // π, as it is: a wheel one tick wide rolls along a ruler and its rim
+  // peels off onto the line as it goes, so that when it has unrolled
+  // completely the line it leaves is a little over three of its widths,
+  // its end marked by the point on the rim it started from; and a π is
+  // drawn in above the line, in the middle of the block.
+  pi: {
+    takes: 1800, vb: 100,
+    size: (b) => { const d = Math.min(b.w * 0.9, b.h * 1.1); return { w: d, h: d }; },
+    R: 12, X0: 13, Y: 62,
+    get svg() {
+      const { R, X0, Y } = this, D = 2 * R, C = 2 * Math.PI * R, end = X0 + C, c = 50;
+      let ticks = '';
+      for (let k = 0; k <= 3; k++) ticks += `<path class="t${k}" d="M${X0 + k * D} ${Y + 4}V${Y + 8}"/>`;
+      return `<svg viewBox="0 0 100 100">
+        <path class="base" pathLength="1" d="M4 ${Y}H96" opacity=".28"/>${ticks}
+        <path class="laid" pathLength="1" d="M${X0} ${Y}H${end.toFixed(2)}"/>
+        <path class="sym" pathLength="1" d="M${c - 11} 31.5C${c - 5} 30 ${c + 5} 30 ${c + 11} 30.8M${c - 4.8} 31.2C${c - 4.8} 38.5 ${c - 6} 43.5 ${c - 8.6} 47.5M${c + 4.4} 31V44C${c + 4.4} 47 ${c + 7} 47.8 ${c + 9.6} 45.8"/>
+        <g class="wheel"><g class="spin"><path class="rim" pathLength="1" d="M0 ${R}A${R} ${R} 0 1 0 0 ${-R}A${R} ${R} 0 1 0 0 ${R}"/>
+          <circle class="pt" cx="0" cy="${R}" r="2.6" fill="currentColor" stroke="none"/></g></g></svg>`;
+    },
+    play(el, t0, q, tile) {
+      const { R, X0, Y } = this, C = 2 * Math.PI * R;
+      A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, delay: t0 });
+      // the drawing sits on its caret, a little right of the block's middle;
+      // the π is put in the block's middle exactly
+      const mid = parseFloat(el.style.left), w = parseFloat(el.style.width);
+      q('.sym').style.translate = `${((tile.x + tile.w / 2 - mid) * 100 / w).toFixed(3)}px 0`;
+      const draw = (c, delay, duration) => A(q(c), [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration, delay, easing: EASE.draw });
+      const pop = (c, delay) => A(q(c), [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay });
+      // the ruler: its line, and a tick at every width of the wheel
+      draw('.base', t0, 460);
+      for (let k = 0; k <= 3; k++) pop('.t' + k, t0 + 140 + k * 60);
+      // the wheel, set down at the start
+      const wheel = q('.wheel'), spin = q('.spin');
+      [wheel, spin].forEach((g) => { g.style.transformBox = 'view-box'; g.style.transformOrigin = '0 0'; });
+      A(spin, [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 + 60 });
+      // and rolled: as far along as it has turned, and its rim laid down
+      // behind it, the part it has rolled over gone from the wheel
+      const ROLL = 1300, at = t0 + 360, ease = bezier(0.45, 0, 0.3, 1), n = 90;
+      const go = [], turn = [], rim = [], laid = [];
+      for (let i = 0; i <= n; i++) {
+        const f = ease(i / n);
+        go.push({ translate: `${(X0 + f * C).toFixed(3)}px ${Y - R}px` });
+        turn.push({ rotate: `${(f * 360).toFixed(2)}deg` });
+        rim.push(f < 0.998 ? { strokeDasharray: `${(1 - f).toFixed(4)} ${f.toFixed(4)}`, strokeDashoffset: (-f).toFixed(4), opacity: 1 } : { strokeDasharray: '0 1', strokeDashoffset: -1, opacity: 0 });
+        laid.push({ strokeDasharray: '1 1', strokeDashoffset: (1 - f).toFixed(4) });
+      }
+      A(wheel, go, { duration: ROLL, delay: at, easing: 'linear' });
+      A(q('.rim'), rim, { duration: ROLL, delay: at, easing: 'linear' });
+      A(q('.laid'), laid, { duration: ROLL, delay: at, easing: 'linear' });
+      A(spin, turn, { duration: ROLL, delay: at, easing: 'linear' });
+      // and what it comes to: a little past three
+      draw('.sym', at + ROLL - 60, 520);
+    },
+  },
+  // a dot grid, as a canvas has, that smiles: the grid comes up faint from
+  // the middle outwards, seven of its dots swell into a face, ripples run
+  // out through the rest of the grid, and the face winks
+  face: {
+    takes: 1100, vb: 100,
+    size: (b) => { const d = Math.min(b.w, b.h) * 0.7; return { w: d, h: d }; },
+    // eyes, then the smile from left to right
+    shape: [[2, 2], [4, 2], [1, 4], [2, 5], [3, 5], [4, 5], [5, 4]],
+    get svg() {
+      let dots = '';
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) dots += `<circle class="c${c}-${r}" cx="${11 + c * 13}" cy="${11 + r * 13}" r="5.4"/>`;
+      return `<svg viewBox="0 0 100 100"><g fill="currentColor" stroke="none">${dots}</g></svg>`;
+    },
+    play(el, t0, q) {
+      A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, delay: t0 });
+      const face = new Map(this.shape.map(([c, r], i) => [`${c}-${r}`, i]));
+      const faint = { scale: 0.3, opacity: 0.28 }, P = 2400, ripple = t0 + 1000;
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+        const d = q(`.c${c}-${r}`), far = Math.hypot(c - 3, r - 3.4);
+        if (face.has(`${c}-${r}`)) {
+          // a dot of the face swells up out of the grid
+          A(d, [{ opacity: 0, scale: 0 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 + 360 + face.get(`${c}-${r}`) * 65 });
+          continue;
+        }
+        // the grid, from the middle out; and the ripples through it
+        A(d, [{ opacity: 0, scale: 0 }, faint], { duration: 460, delay: t0 + far * 50, easing: EASE.rise });
+        A(d, [{ ...faint, easing: 'ease-out' }, { scale: 0.46, opacity: 0.48, offset: 0.1, easing: 'ease-in-out' }, { ...faint, offset: 0.3 }, faint], { duration: P, iterations: Infinity, delay: ripple + far * 85, easing: 'linear', fill: 'none' });
+      }
+      // the wink: the right eye closes to a line and opens again
+      const blink = 'cubic-bezier(.4, 0, .2, 1)';
+      A(q('.c4-2'), [
+        { scale: '1 1' }, { scale: '1 1', offset: 0.3, easing: blink }, { scale: '1.3 0.18', offset: 0.36 },
+        { scale: '1.3 0.18', offset: 0.4, easing: blink }, { scale: '1 1', offset: 0.48 }, { scale: '1 1' },
+      ], { duration: P, iterations: Infinity, delay: t0 + 1250, easing: 'linear', fill: 'none' });
+    },
+  },
+  // the pen tool, drawing a curve: its nib runs along the path, setting
+  // down an anchor where it starts and another where it ends, and then
+  // the two handles pull out of the anchors, as a curve does once it is
+  // drawn. The pen steps off the last anchor and rests beside it.
+  pen: {
+    takes: 1500, vb: 100,
+    size: (b) => { const d = Math.min(b.w, b.h) * 0.66; return { w: d, h: d }; },
+    svg: `<svg viewBox="0 0 100 100">
+      <path class="h0" pathLength="1" d="M14 66L34 24" opacity=".5"/><path class="h1" pathLength="1" d="M86 44L62 92" opacity=".5"/>
+      <circle class="k0" cx="34" cy="24" r="2.6" fill="currentColor" stroke="none"/><circle class="k1" cx="62" cy="92" r="2.6" fill="currentColor" stroke="none"/>
+      <path class="curve" pathLength="1" d="M14 66C34 24 62 92 86 44"/>
+      <rect class="a0" x="10" y="62" width="8" height="8" fill="#fafafa"/><rect class="a1" x="82" y="40" width="8" height="8" fill="#fafafa"/>
+      <g class="pen"><g class="lift"><g style="transform-box: view-box; transform-origin: 0 0; scale: 1.15; translate: -2.6px -2.6px">
+        <path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" fill="#fafafa"/>
+        <path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" fill="#fafafa"/>
+        <path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></g></g></g></svg>`,
+    play(el, t0, q) {
+      A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, delay: t0 });
+      // the nib's place along the curve, read off the curve itself
+      const curve = q('.curve'), len = curve.getTotalLength(), DUR = 1000, draw = bezier(0.45, 0, 0.35, 1);
+      const fr = [];
+      for (let i = 0; i <= 60; i++) {
+        const a = curve.getPointAtLength(draw(i / 60) * len);
+        fr.push({ translate: `${a.x.toFixed(2)}px ${a.y.toFixed(2)}px` });
+      }
+      const pen = q('.pen');
+      pen.style.transformBox = 'view-box'; pen.style.transformOrigin = '0 0';
+      A(pen, fr, { duration: DUR, delay: t0, easing: 'linear', fill: 'both' });
+      A(curve, [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: DUR, delay: t0, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'backwards' });
+      // an anchor set down where it starts, and one where it ends
+      A(q('.a0'), [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 + 60 });
+      A(q('.a1'), [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: t0 + DUR - 20 });
+      // the handles pull out of the anchors, their knobs last
+      ['0', '1'].forEach((n, i) => {
+        const at = t0 + DUR + 140 + i * 90;
+        A(q('.h' + n), [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 360, delay: at, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'backwards' });
+        A(q('.k' + n), [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1 }], { ...SITE.pop, delay: at + 300 });
+      });
+      // the pen steps off the last anchor, and rests there, bobbing a little
+      const lift = q('.lift');
+      lift.style.transformBox = 'view-box'; lift.style.transformOrigin = '0 0';
+      A(lift, [{ translate: '0 0' }, { translate: '7px 9px' }], { duration: 420, delay: t0 + DUR + 40, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+      A(q('.lift > g'), [{ translate: '-2.6px -2.6px' }, { translate: '-2.6px -5.2px' }], { duration: 900, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: t0 + DUR + 460 });
+    },
+  },
 };
-
 
 /* ---- the Hello family ---- */
 
@@ -362,6 +497,7 @@ const ART = {
 // line each, hold blinking as one, erase it, and stream back home.
 //   erase: 'hold'   backspace held down, the key repeat taking it back
 //          'select' ⌘A, a flash of the site's blue, and one delete
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger = 62 } = {}) {
   const W = innerWidth, Ht = innerHeight;
   const fs = parseFloat(getComputedStyle(H.composer).fontSize);
@@ -398,10 +534,12 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
     let t = hold + j * stagger;
     v.hides = [];
     if (v.art) {
-      // the drawing is drawn back into the caret, and the caret is there again
+      // the drawing is drawn back into the caret, and the caret is there
+      // again. It gives way to the drawing softly as the drawing comes,
+      // and comes back softly as the drawing goes into it.
       v.gone = t;
       t += 300;
-      v.hides.push([v.arrive + 40, t]);
+      v.hides.push([v.arrive + 40, t, { out: 320, in: 180 }]);
     } else if (erase === 'select') {
       v.ev.push({ t, op: 'sel' });
       const s0 = t;
@@ -436,7 +574,11 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
     A(car.ox, [{ translate: `${dx}px 0` }, { translate: '0 0' }], { ...GLIDE, delay: v.depart });
     A(car.oy, [{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: GLIDE.duration * 0.62, delay: v.depart, easing: path });
     A(field, [{ scale: s }, { scale: 1 }], { ...SITE.settle, duration: GLIDE.duration * 0.7, delay: v.depart });
-    A(caret, [{ background: C.ink }, { background: v.ink }], { duration: 220, delay: v.depart + 20, easing: 'ease-out' });
+    // a block's caret goes out in its block's soft colour; a block with a
+    // word to type takes the word's ink as it lands, so the caret it
+    // types with is the colour of what it types
+    A(caret, [{ background: C.ink }, { background: v.tile ? v.tile.bg : v.ink }], { duration: 220, delay: v.depart + 20, easing: 'ease-out' });
+    if (v.tile && !v.art) A(caret, [{ background: v.tile.bg }, { background: v.ink }], { duration: 280, delay: v.arrive - 60, easing: 'ease-out', fill: 'forwards' });
 
     // A drawing, if the voice has one: centred on the caret, which gives
     // way to it as it comes, and takes it back into itself at the end.
@@ -449,7 +591,12 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
       el.innerHTML = v.art.svg;
       // one stroke weight on the page, whatever the drawing's own units
       el.firstChild.style.strokeWidth = 3.2 * k * v.art.vb / size.w;
-      v.art.play(el, v.arrive + 40, (c) => el.querySelector(c));
+      // (its block too, for a drawing that places something by the block)
+      v.art.play(el, v.arrive + 40, (c) => el.querySelector(c), v.tile);
+      // and as it fades, the caret draws in a little, the drawing growing
+      // out of it; it is its full size again by the time it is back
+      A(caret, [{ scale: 1 }, { scale: 0.45 }], { duration: 320, delay: v.arrive + 40, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+      A(caret, [{ scale: 0.45 }, { scale: 1 }], { duration: 180, delay: v.gone + 120, easing: 'cubic-bezier(.2, 0, .2, 1)', fill: 'forwards' });
       A(el, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.08 }], { duration: 300, easing: 'cubic-bezier(.55, 0, .8, .3)', delay: v.gone, fill: 'forwards' });
     }
 
@@ -463,15 +610,21 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
     A(car.ox, [{ translate: '0 0' }, { translate: `${dx}px 0` }], { ...GLIDE, delay: v.back, fill: 'forwards' });
     A(car.oy, [{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: GLIDE.duration * 0.62, delay: v.back, easing: path, fill: 'forwards' });
     A(field, [{ scale: 1 }, { scale: s }], { ...SITE.out, duration: GLIDE.duration * 0.75, delay: v.back, fill: 'forwards' });
-    // it keeps its colour in flight and gives it back on the final approach
-    A(caret, [{ background: v.ink }, { background: C.ink }], { duration: GLIDE.duration * 0.3, delay: v.back + GLIDE.duration * 0.4, easing: 'ease-in-out', fill: 'forwards' });
+    // A block folds into a caret of its own colour taken deep: the caret
+    // takes that shade as the block starts to close on it, and the block
+    // deepens to it as it gets small, so the two are one colour when they
+    // become one. It keeps its colour in flight and gives it back on the
+    // final approach.
+    const folded = v.tile && v.ink;
+    if (v.tile) A(caret, [{ background: v.ink }, { background: folded }], { duration: 200, delay: v.fold, easing: 'ease-out', fill: 'forwards' });
+    A(caret, [{ background: folded || v.ink }, { background: C.ink }], { duration: GLIDE.duration * 0.3, delay: v.back + GLIDE.duration * 0.4, easing: 'ease-in-out', fill: 'forwards' });
     hideAt(car.ox, v.home);
 
     // Its block of colour, if it has one: poured out of the caret as it
     // lands, the way the dot pours a colour over the page. At the end it
     // folds back into the caret. Its edges draw in on the caret, its
-    // corners tighten to the caret's square, and its wash deepens to the
-    // caret's own colour as it gets smaller, so the colour seems to
+    // corners tighten to the caret's square, and its colour deepens to
+    // the caret's as it gets smaller, so the colour seems to
     // gather into the caret rather than be wiped away. The block always
     // holds its caret: each edge closes in on the caret's matching edge,
     // and the caret sets off only once the block is nearly closed, so the
@@ -495,8 +648,7 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
       // the block's four edges, each as a distance out from the caret's own
       const rest = caretAt(v.fold);
       const gap = { l: rest.x - b.x, t: rest.y - b.y, r: b.x + b.w - (rest.x + rest.w), b: b.y + b.h - (rest.y + rest.h) };
-      const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-      const c0 = hex(b.bg), c1 = hex(v.ink), r0 = 22 * k;
+      const c0 = hex(b.bg), c1 = hex(folded), r0 = 22 * k;
       const frames = [];
       for (let t = 0; t <= M; t += 10) {
         // the edges close in on the caret, wherever it is, so the block
@@ -506,8 +658,8 @@ function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger 
         const w = c.w + (gap.l + gap.r) * o, hh = c.h + (gap.t + gap.b) * o;
         // the corners keep the block's shape until it is small, then square off
         const r = Math.min(r0 * Math.sqrt(Math.min(w / b.w, hh / b.h)), w / 2, hh / 2) * (1 - m * m);
-        // the wash deepens only as the block gets small, so it is never a
-        // large slab of the strong colour: by its size, not its time
+        // the colour deepens only as the block gets small: by its size,
+        // not its time
         const lin = Math.sqrt((w * hh) / (b.w * b.h));
         const q = deepen(clamp((0.42 - lin) / 0.38)), col = c0.map((x, i) => Math.round(x + (c1[i] - x) * q));
         frames.push({
@@ -705,32 +857,43 @@ const IDEAS = [
   {
     title: 'Blocks',
     play(H) {
-      // The page cut into blocks of the theme washes, the site's tile
-      // radius, its gutters at the sides and the masthead's top, and the
-      // composer's line left clear at the foot. Each block takes one voice,
-      // in that colour taken deep.
+      // The page cut into blocks, the site's tile radius, its gutters at
+      // the sides and the masthead's top, and the composer's line left
+      // clear at the foot. Each block has a pastel of its own: nine hues
+      // spaced evenly round the wheel, all at one lightness and one
+      // softness (OKLCH 0.93, 0.036), apricot kept where the theme has it,
+      // and the yellow a lemon cream of the menu square's (0.97, 0.045), as
+      // a yellow as dark as the rest reads as mustard.
+      // Its caret goes out in the soft colour and comes home in the deep
+      // one beside it, which is also the ink of a word typed in it.
       const W = innerWidth, Ht = innerHeight, k = u();
       const gap = 12 * k, x0 = 44 * k, x1 = W - 44 * k, y0 = 20 * k, y1 = Ht - 122 * k;
       const cw = (x1 - x0 - 4 * gap) / 5, rh = (y1 - y0 - 2 * gap) / 3;
-      const tile = (c, r, cs, rs, hue) => ({
-        x: x0 + c * (cw + gap), y: y0 + r * (rh + gap), w: cs * cw + (cs - 1) * gap, h: rs * rh + (rs - 1) * gap, bg: WASH[hue], hue,
+      const TONE = {
+        apricot: ['#f9e4cf', '#f08a45'], lemon: ['#fcf7d4', '#d9b23a'], green: ['#d9efda', '#6db573'],
+        aqua: ['#cef0eb', '#1db9ad'], sky: ['#d0edfb', '#37b0da'], periwinkle: ['#dde8ff', '#7e9fed'],
+        lilac: ['#eee2fc', '#b48ddd'], pink: ['#fbdfed', '#d782b1'], coral: ['#ffdfdb', '#e3827a'],
+      };
+      const tile = (c, r, cs, rs, tone) => ({
+        x: x0 + c * (cw + gap), y: y0 + r * (rh + gap), w: cs * cw + (cs - 1) * gap, h: rs * rh + (rs - 1) * gap, bg: TONE[tone][0], ink: TONE[tone][1],
       });
-      const deep = { apricot: '#f08a45', rose: '#e8739d', lilac: '#8f86ee', sky: '#4eaee0', sage: '#5bb782' };
-      // Five of the blocks hold a drawing instead of a word: a hand waving,
-      // a paper plane looping the loop, the globe turning, the name's dot
-      // bouncing, and a "hi" in longhand.
+      // All but one of the blocks hold a drawing instead of a word: a hand
+      // waving, a paper plane looping the loop, the globe turning, the pen
+      // tool drawing a curve, the name's dot bouncing, a "hi" in longhand,
+      // a wheel unrolling to π, and a dot grid that smiles. Only Hello is
+      // typed.
       const layout = [
         ['Hello', 2.6, tile(1, 0, 2, 2, 'apricot')],
         ['', 1.5, tile(0, 0, 1, 1, 'sky'), ART.wave],
         ['', 1.6, tile(3, 0, 2, 1, 'lilac'), ART.plane],
-        ['', 1.6, tile(0, 1, 1, 2, 'sage'), ART.globe],
-        ['Olá', 1.5, tile(3, 1, 1, 1, 'rose')],
-        ['', 1.4, tile(4, 1, 1, 1, 'sky'), ART.bounce],
-        ['', 1.4, tile(1, 2, 2, 1, 'rose'), ART.hand],
-        ['你好', 1.6, tile(3, 2, 1, 1, 'lilac')],
-        ['Привет', 1.3, tile(4, 2, 1, 1, 'sage')],
+        ['', 1.6, tile(0, 1, 1, 2, 'green'), ART.globe],
+        ['', 1.5, tile(3, 1, 1, 1, 'pink'), ART.pen],
+        ['', 1.4, tile(4, 1, 1, 1, 'aqua'), ART.bounce],
+        ['', 1.4, tile(1, 2, 2, 1, 'lemon'), ART.hand],
+        ['', 1.5, tile(3, 2, 1, 1, 'periwinkle'), ART.pi],
+        ['', 1.5, tile(4, 2, 1, 1, 'coral'), ART.face],
       ];
-      chorus(H, layout.map(([text, m, b, art]) => [text, (b.x + b.w / 2) / W, (b.y + b.h / 2) / Ht, m, deep[b.hue], b, art]), { seed: 5, stagger: 90 });
+      chorus(H, layout.map(([text, m, b, art]) => [text, (b.x + b.w / 2) / W, (b.y + b.h / 2) / Ht, m, b.ink, b, art]), { seed: 5, stagger: 90 });
     },
   },
 
