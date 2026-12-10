@@ -130,7 +130,7 @@
   --air-cap: calc(12 * var(--u));
   --air-stack: var(--gap);
   --air-work: calc(32 * var(--u));
-  --air-head: calc(28 * var(--u));
+  --air-head: calc(20 * var(--u));
   --air-part-head: calc(18 * var(--u));
   --air-part: calc(88 * var(--u));
   --air-chapter: calc(144 * var(--u));
@@ -333,8 +333,10 @@
   margin-bottom: var(--air-head);
 }
 /* a head that opens straight onto the work, with no words between, stands
-   as far off it as words would */
-:is(.cs-chapter, .cs-part) + :not(.cs-text, .cs-lead) { margin-top: var(--air-work); }
+   as close to it as words would, so the head and what it opens read as one
+   (it stood a step further off, at the work's own 32, with 28 under words;
+   the head floated over its first card) */
+:is(.cs-chapter, .cs-part) + :not(.cs-text, .cs-lead) { margin-top: var(--air-head); }
 .cs-chapter-top {
   display: flex;
   align-items: center;
@@ -376,7 +378,7 @@ html.rises .cs-chapter:not(.is-risen) .cs-chapter-rule { scale: 0 1; }
   text-wrap: balance;
 }
 .cs-chapter-deck {
-  margin-top: calc(10 * var(--u));
+  margin-top: calc(6 * var(--u));
   font-size: var(--t-deck);
   line-height: 1.25;
   letter-spacing: var(--track-lead);
@@ -4539,11 +4541,11 @@ html.rises .cs-hub:not(.is-risen) .cs-hub-flag { opacity: 0; }
 .cs-orbit-pill { position: relative; display: grid; justify-self: start; }
 .cs-orbit .cs-chapter-deck { text-wrap: nowrap; }
 .cs-orbit-ring {
-  --chip: calc(21 * var(--u));
+  --chip: calc(20 * var(--u));
   position: absolute;
   left: calc(100% + var(--orbit-gap));
-  top: calc(-12 * var(--u));
-  bottom: calc(-12 * var(--u));
+  top: calc(-8 * var(--u));
+  bottom: calc(-2 * var(--u));
   width: calc(100cqw - 100% - var(--orbit-gap));
 }
 .cs-orbit-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -7773,7 +7775,7 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
     /* the same steps, a phone's size */
     --air-cap: 10px;
     --air-work: 28px;
-    --air-head: 22px;
+    --air-head: 18px;
     --air-part-head: 16px;
     --air-part: 72px;
     --air-chapter: 120px;
@@ -7781,7 +7783,7 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   .cs-main { line-height: 1.55; }
   .cs-next .cs-hero-name { font-size: 32px; }
   .cs-chapter-top { margin-bottom: 20px; gap: 12px; }
-  .cs-chapter-deck { margin-top: 10px; }
+  .cs-chapter-deck { margin-top: 6px; }
   .cs-part-num { margin-bottom: 10px; }
   [data-case='pantrypal'] .cs-chapter-num { font-size: 40px; -webkit-text-stroke-width: 4px; }
   [data-case='pantrypal'] .cs-chapter-num.is-word { height: 36px; padding: 0 14px; font-size: 17px; }

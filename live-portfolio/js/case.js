@@ -997,7 +997,13 @@ for (const orbit of document.querySelectorAll('[data-orbit]')) {
     path.style.setProperty('--p', tool.style.getPropertyValue('--p'));
     path.style.setProperty('--k', tool.style.getPropertyValue('--k'));
     svg.append(path);
-    return { tool, port: pill.querySelector(`.cs-orbit-port[data-port="${tool.dataset.port}"]`), path };
+    // a card can ask for its wire to pass under a card before it: the wire
+    // comes down to a low point (--dip, in the card's heights below the
+    // card's own line; at --turn, the share of the way out) and curves back
+    // up into the card from there
+    const dip = parseFloat(tool.style.getPropertyValue('--dip')) || 0;
+    const turn = parseFloat(tool.style.getPropertyValue('--turn')) || 0.45;
+    return { tool, port: pill.querySelector(`.cs-orbit-port[data-port="${tool.dataset.port}"]`), path, dip, turn };
   });
   const draw = () => {
     if (!ring.offsetWidth || getComputedStyle(svg).display === 'none') return;
@@ -1009,9 +1015,19 @@ for (const orbit of document.querySelectorAll('[data-orbit]')) {
       const [cx, cy] = mid(w.tool.querySelector('i'));
       const x2 = w.tool.offsetLeft + cx;
       const y2 = w.tool.offsetTop + cy;
-      const dx = Math.max(16, (x2 - x1) * 0.5);
       const f = (n) => n.toFixed(1);
-      w.path.setAttribute('d', `M${f(x1)} ${f(y1)}C${f(x1 + dx)} ${f(y1)} ${f(x2 - dx)} ${f(y2)} ${f(x2)} ${f(y2)}`);
+      // one level run from a to b, leaving and arriving flat
+      const run = (xa, ya, xb, yb) => {
+        const dx = Math.max(16, (xb - xa) * 0.5);
+        return `C${f(xa + dx)} ${f(ya)} ${f(xb - dx)} ${f(yb)} ${f(xb)} ${f(yb)}`;
+      };
+      let d = `M${f(x1)} ${f(y1)}`;
+      if (w.dip) {
+        const xl = x1 + (x2 - x1) * w.turn;
+        const yl = y2 + w.dip * w.tool.offsetHeight;
+        d += run(x1, y1, xl, yl) + run(xl, yl, x2, y2);
+      } else d += run(x1, y1, x2, y2);
+      w.path.setAttribute('d', d);
     }
   };
   new ResizeObserver(draw).observe(orbit);
