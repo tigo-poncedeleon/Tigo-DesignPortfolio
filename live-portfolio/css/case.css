@@ -2460,6 +2460,40 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
    middle of whatever height that leaves it. Each tile is a container, so
    the board can be measured against its own width. */
 .cs-way { display: flex; flex-direction: column; container-type: inline-size; }
+/* The part's name is split over its two cards, each half standing above
+   its own in the head's type, so the cards carry only their pictures. The
+   head keeps just the part's number, and the halves stand as close under
+   it as a name does. */
+.cs-part.is-split { margin-bottom: 0; }
+.cs-sec > .cs-ways.is-split { margin-top: 0; }
+.cs-way-col { display: flex; flex-direction: column; gap: var(--air-part-head); min-width: 0; }
+.cs-way-col > .cs-way { flex: 1; }
+/* the "or" between the two halves, at the gap's middle and on their
+   line, in the quieter ink so the two names lead; where the cards stack
+   it goes, each name standing over its own card */
+.cs-ways.is-split { position: relative; }
+.cs-ways-or {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+@container lane (max-width: 500px) { .cs-ways-or { display: none; } }
+.cs-way-head {
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
 
 /* the agent's panel, after Canvas's own (Figma 140:511): a white sheet, a
    head with the agent's gradient spark and what it is doing, then the
@@ -2488,37 +2522,53 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   margin: 0 calc(-12 * var(--u));
   padding: 0 calc(10 * var(--u)) 0 calc(12 * var(--u));
   border-bottom: 1px solid rgb(15 23 42 / 0.07);
-  font-weight: 650;
+  font-size: max(12.5px, calc(13.5 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: #1d1d1f;
 }
+/* the agent's mark: one curved sparkle in the panel's own teal, on a wash
+   of the cyan its brief and badges wear, a shade deeper so it anchors the
+   head, with a hairline of the teal round its edge. (It was the agent's
+   violet, the one violet in a panel of cyan and teal, and the bar read as
+   two badges, the mark and the state, pulling either way off the name.) */
 .cs-copilot-mark {
   display: grid;
   place-items: center;
   flex: none;
   width: calc(24 * var(--u));
   height: calc(24 * var(--u));
-  border-radius: calc(8 * var(--u));
-  background: linear-gradient(to bottom right, #3b82f6, #8b5cf6);
-  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(139 92 246 / 0.4);
-  color: #fff;
+  border-radius: calc(7.5 * var(--u));
+  background: linear-gradient(135deg, #e8fcff, #d3f3f6);
+  box-shadow: inset 0 0 0 1px rgb(13 118 133 / 0.16);
+  color: #0d7685;
 }
-.cs-copilot-mark svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); fill: currentColor; }
-/* what the agent is doing, in the head's far corner: planning while it
-   works, ready once the plan is in (at rest, ready) */
-.cs-copilot-state { display: grid; margin-left: auto; font-size: max(11px, calc(11.5 * var(--u))); font-weight: 600; }
+.cs-copilot-mark svg { width: calc(16.5 * var(--u)); height: calc(16.5 * var(--u)); fill: currentColor; }
+/* what the agent is doing, in the head's far corner, said quietly: a
+   dot and a word in the panel's grey, with no chip round them, so the
+   corner answers the mark without matching it. Planning while it works,
+   the dot a soft grey breathing; ready once the plan is in, the dot the
+   teal, haloed (at rest, ready). */
+.cs-copilot-state { display: grid; margin-left: auto; font-size: max(11px, calc(11.5 * var(--u))); font-weight: 500; letter-spacing: 0; }
 .cs-copilot-state > span {
   grid-area: 1 / 1;
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: calc(6 * var(--u));
-  padding: calc(3 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u)) calc(8 * var(--u));
-  border-radius: 999px;
-  background: #e5fbff;
-  color: #0d7685;
+  gap: calc(7 * var(--u));
+  padding-right: calc(4 * var(--u));
+  color: #6b7075;
 }
-.cs-copilot-state > span::before { content: ''; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: currentColor; }
-.cs-copilot-state > span:first-child { visibility: hidden; background: #eef0fe; color: #5457d6; }
+.cs-copilot-state > span::before {
+  content: '';
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #14a3ad;
+  box-shadow: 0 0 0 calc(2.5 * var(--u)) rgb(20 163 173 / 0.16);
+}
+.cs-copilot-state > span:first-child { visibility: hidden; }
+.cs-copilot-state > span:first-child::before { background: #a9aeb4; box-shadow: 0 0 0 calc(2.5 * var(--u)) rgb(169 174 180 / 0.18); }
 /* the brief, as the panel sets a message of yours: on the right, in the
    board's cyan chip */
 .cs-copilot-ask {
@@ -4189,10 +4239,37 @@ html.rises .cs-hub:not(.is-risen) .cs-hub-flag { opacity: 0; }
   opacity: 0;
 }
 @keyframes cs-run { 0% { scale: 0 1; opacity: 1; } 85% { scale: 1 1; opacity: 1; } 100% { scale: 1 1; opacity: 0; } }
-.cs-replay { grid-column: 1 / -1; justify-self: center; margin-top: calc(4 * var(--u)); background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer; }
-@media (hover: hover) { .cs-replay:hover { background: var(--tint); } }
-.cs-replay svg { transition: rotate var(--t-pop) var(--spring-pop); }
-@media (hover: hover) { .cs-replay:hover svg { rotate: -120deg; translate: 0 0 !important; } }
+/* the replay is a quiet pill under the pair: a small turning arrow and
+   "replay" in the page's softer ink, in a hairline capsule with nothing
+   filling it, which takes the case's tint and darker ink, and turns its
+   arrow back, when pointed at */
+.cs-replay {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  margin-top: calc(2 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u));
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 99px;
+  background: none;
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, scale var(--t-pop) var(--spring-pop);
+}
+.cs-replay svg { width: 1em; height: 1em; transition: rotate var(--t-pop) var(--spring-pop); }
+@media (hover: hover) {
+  .cs-replay:hover { color: var(--ink); background: color-mix(in oklab, var(--tint) 55%, transparent); border-color: transparent; }
+  .cs-replay:hover svg { rotate: -120deg; }
+  html[data-theme='ink'] .cs-replay:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+}
+.cs-replay:active { scale: 0.96; transition-duration: 90ms; }
+.cs-replay:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---- Next Level: the interview, answered as the chat answers ----
    Choosing a question puts it up in blue at once; Sebastien's answer
@@ -7948,9 +8025,9 @@ html[data-theme='ink'] :where(.cs-tile, .cs-lit, .cs-hero-tile, .cs-next, .cs-st
    case's tint and its dark words, and pointed at, a capsule fills with the
    tint, as the back button and the contact links do; a chip that
    turned white for it on the paper turns a step lighter grey. */
-html[data-theme='ink'] :is(.cs-paper .cs-pill, .cs-paper .cs-chip:not([aria-selected='true']), .cs-replay) { color: var(--ink); }
+html[data-theme='ink'] :is(.cs-paper .cs-pill, .cs-paper .cs-chip:not([aria-selected='true'])) { color: var(--ink); }
 @media (hover: hover) {
-  html[data-theme='ink'] :is(.cs-paper .cs-pill, .cs-replay):hover { color: var(--pastel-ink); }
+  html[data-theme='ink'] .cs-paper .cs-pill:hover { color: var(--pastel-ink); }
   html[data-theme='ink'] .cs-paper button.cs-chip:not([aria-selected='true']):hover { background: #3a3a3e; }
 }
 /* the question's last words stay marked in the app's butter, in the
