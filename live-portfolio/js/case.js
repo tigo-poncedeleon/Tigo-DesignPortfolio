@@ -434,6 +434,185 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
   // .is-live, once the walk has started in view or a hand has taken over,
   // says someone is there to see the part shown at work (so the first
   // part's does not play out at the page's load, unseen)
+  // A stepper that is built (data-build, the anatomy's node) starts with
+  // none of its parts on: the card is an outline, each part a dashed place
+  // on it, and in its empty well the one thing to do, a button to have the
+  // agent build it. Pressed, the agent builds it at one even pace: each
+  // part in turn is named in the margin, its leader draws out to its place
+  // with a bead of light on its tip, the part prints in there and a ripple
+  // of its colour spreads off it; the sentence under the board gives only
+  // its lead while the build runs, so the words keep the pace too. With
+  // the parts on, the agent presses the run, the well fills, and the output
+  // hands the picture down its wire to the next card; then the node is
+  // lit once round, and the sentence is given whole. Whole, a name in the
+  // margin, pressed, reads its part again, and "replay" at the end of the
+  // row of steps takes the node apart and builds it again. (A reader once
+  // put the parts on by hand; the build is the agent's now, and watched.)
+  if (stepper.hasAttribute('data-build')) {
+    const node = stepper.querySelector('.cs-spec-node');
+    const board = stepper.querySelector('.cs-spec-board');
+    const notes = stepper.querySelector('.cs-spec-notes');
+    const go = stepper.querySelector('[data-build-auto]');
+    const again = stepper.querySelector('[data-build-again]');
+    const runner = stepper.querySelector('[data-node-run]');
+    // the beat: a part every STEP, landing LAND after it is named; the
+    // run's own length, as css paints it; and the hand-off and the last
+    // lap of light, before the sentence is given whole
+    const STEP = 1500;
+    const LAND = 640;
+    const RUN = 2400;
+    const HAND = 3000;
+    const built = new Set();
+    const all = [...marks, ...tabs];
+    const keyOf = (el) => el.dataset.mark ?? el.dataset.step;
+    const wait = (ms) => new Promise((r) => { setTimeout(r, reduced() ? Math.min(ms, 120) : ms); });
+    let ran = false;
+    let running = 0;
+    let busy = false;
+    const whole = () => built.size === keys.length && ran;
+    runner.tabIndex = -1;
+    runner.setAttribute('aria-hidden', 'true');
+    // each sentence's lead, in its strong, and the rest of it, set apart
+    // so the rest can wait while the build runs
+    for (const p of panels) {
+      const lead = p.querySelector('strong');
+      if (!lead || p.dataset.panel === 'hint') continue;
+      const rest = document.createElement('span');
+      rest.className = 'cs-spec-rest';
+      while (lead.nextSibling) rest.append(lead.nextSibling);
+      lead.after(rest);
+    }
+    // each leader gets a bead of light of its own, laid over it
+    for (const leader of stepper.querySelectorAll('.cs-spec-leader')) {
+      const bolt = leader.cloneNode();
+      bolt.setAttribute('class', 'cs-spec-bolt');
+      leader.after(bolt);
+      marks.push(bolt);
+      all.push(bolt);
+    }
+    // the sentences stand in one place, and the place is as tall as the
+    // one being read (not the longest of them), easing to it as it changes
+    function fit() {
+      const on = panels.find((p) => p.hasAttribute('data-on'));
+      if (on) notes.style.height = `${on.offsetHeight}px`;
+    }
+    function paint() {
+      for (const el of all) el.toggleAttribute('data-built', built.has(keyOf(el)));
+      stepper.classList.toggle('has-any', built.size > 0);
+      stepper.classList.toggle('is-ran', ran);
+      stepper.classList.toggle('is-running', running > 0);
+      stepper.classList.toggle('is-whole', whole());
+      stepper.classList.toggle('is-building', busy);
+      go.disabled = busy || built.size > 0;
+      again.disabled = busy || !whole();
+      fit();
+    }
+    // nothing read: the sentence is the invitation, and no name is chosen
+    function rest() {
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', 'false'); t.tabIndex = n ? -1 : 0; });
+      panels.forEach((p) => p.toggleAttribute('data-on', p.dataset.panel === 'hint'));
+      marks.forEach((m) => m.removeAttribute('data-on'));
+      fit();
+    }
+    // a ripple of the part's own colour spreads off it as it prints in,
+    // slowly, and is gone
+    function ripple(key) {
+      const box = board.getBoundingClientRect();
+      for (const el of node.querySelectorAll(`[data-mark="${key}"]:not(.cs-spec-bar)`)) {
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const ring = document.createElement('i');
+        ring.className = 'cs-spec-ripple';
+        ring.setAttribute('aria-hidden', 'true');
+        Object.assign(ring.style, {
+          left: `${r.left - box.left}px`, top: `${r.top - box.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+          borderRadius: getComputedStyle(el).borderRadius,
+          color: getComputedStyle(el).getPropertyValue('--p').trim() || '#49e0f5',
+        });
+        board.append(ring);
+        ring.animate([
+          { opacity: 0, scale: '1 1' },
+          { opacity: 0.7, scale: `${1 + 4 / r.width} ${1 + 4 / r.height}`, offset: 0.18 },
+          { opacity: 0, scale: `${1 + 28 / r.width} ${1 + 28 / r.height}` },
+        ], { duration: 1400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => ring.remove());
+      }
+    }
+    function put(key) {
+      built.add(key);
+      choose(keys.indexOf(key));
+      paint();
+      if (!reduced()) setTimeout(() => { if (built.has(key)) ripple(key); }, LAND);
+    }
+    function run() {
+      clearTimeout(running);
+      ran = false;
+      stepper.classList.remove('is-running');
+      void stepper.offsetWidth;
+      running = setTimeout(() => { running = 0; ran = true; paint(); }, reduced() ? 0 : RUN);
+      paint();
+    }
+    async function build() {
+      busy = true;
+      paint();
+      // a breath, as the button goes and the card firms up
+      await wait(450);
+      for (const k of keys) {
+        put(k);
+        await wait(k === 'out' ? HAND : STEP);
+        if (k === 'run') { run(); await wait(RUN + 800); }
+      }
+      busy = false;
+      paint();
+    }
+    async function apart() {
+      busy = true;
+      ran = false;
+      paint();
+      await wait(380);
+      // everything on the card fades off together, and the outline fades
+      // back in under it
+      stepper.classList.add('is-clearing');
+      await wait(560);
+      built.clear();
+      rest();
+      paint();
+      stepper.classList.add('is-reset');
+      void stepper.offsetWidth;
+      stepper.classList.remove('is-clearing');
+      await wait(700);
+      stepper.classList.remove('is-reset');
+    }
+    // once a part is on, its name (or the part itself) reads it again
+    const read = (key) => { if (!busy && built.has(key)) { choose(keys.indexOf(key)); fit(); } };
+    tabs.forEach((t, n) => {
+      t.addEventListener('click', () => read(keys[n]));
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const to = tabs[(n + step + tabs.length) % tabs.length];
+        tabs.forEach((x) => { x.tabIndex = x === to ? 0 : -1; });
+        to.focus();
+      });
+    });
+    node.addEventListener('click', (e) => {
+      const part = e.target.closest('[data-mark]');
+      if (part) read(part.dataset.mark);
+    });
+    go.addEventListener('click', () => { if (!busy && !built.size) build(); });
+    again.addEventListener('click', async () => {
+      if (busy || !whole()) return;
+      await apart();
+      await build();
+    });
+    addEventListener('resize', fit);
+    document.fonts?.ready.then(fit);
+    stepper.classList.add('is-build', 'is-live');
+    rest();
+    paint();
+    continue;
+  }
+
   function stop() { clearInterval(timer); stepper.classList.remove('is-walking'); }
   function takeOver() { handled = true; stop(); stepper.classList.add('is-live'); }
   tabs.forEach((t, n) => {
@@ -476,6 +655,7 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
       else stop();
     }, { threshold: 0.35 }).observe(stepper);
   }
+
   choose(index);
 }
 

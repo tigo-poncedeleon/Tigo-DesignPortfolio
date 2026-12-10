@@ -373,17 +373,18 @@
 
       <!-- 1.2 ANATOMY: one node, read a part at a time -->
       <section class="cs-sec is-part" data-title="Anatomy" data-chapter="canvas" aria-labelledby="h-anatomy">
-        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">1.2</span><h3 id="h-anatomy">Anatomy of a node</h3><p>one card, read closely</p>
-          <p class="cs-text">Every node is the same small promise: <strong>inputs on the left, the work in the middle, an output on the right</strong>. Learn this card and you’ve read them all.</p>
-        </header>
+        <header class="cs-part is-centered" data-rise><span class="cs-part-num" aria-hidden="true">1.2</span><h3 id="h-anatomy">Anatomy of a node</h3></header>
         <!-- The node is drawn, not shot: Canvas's Image card at its own
              proportions (320 wide, a 48 header, 10 by 28 ports), on a board
              wider than it, with each part's name out in the margin on a
-             leader. The part being read does what it does (the verb rolls,
-             the ports take their wires, the run runs), and its sentence is
-             set under the board, a step of six. -->
-        <div class="cs-anatomy cs-after-lg" data-stepper data-auto="4200" data-rise>
-          <div class="cs-tile cs-lit cs-spec">
+             leader. It starts as an outline, each part a dashed place on
+             it, and the pill in its empty well builds it (js/case.js,
+             data-build): a part at a time, each sent down its leader and
+             printed in, its sentence's lead set under the board; then the
+             run, which fills the well, and the output, which hands the
+             picture on to a Video node. -->
+        <div class="cs-anatomy cs-after-lg" data-stepper data-build data-rise>
+          <div class="cs-spec">
             <div class="cs-spec-board">
               <svg class="cs-spec-lines" viewBox="0 0 760 418" aria-hidden="true">
                 <path class="cs-spec-wire" data-mark="ports" style="--p: #9b9cf1" pathLength="1" d="M0 128H215" />
@@ -393,24 +394,28 @@
                 <path class="cs-spec-spark" data-mark="ports" style="--p: #8bd6d9" pathLength="1" d="M0 164H215" />
                 <path class="cs-spec-spark" data-mark="out" style="--p: #8bd6d9" pathLength="1" d="M545 128H760" />
               </svg>
-              <div class="cs-spec-node" role="img" aria-label="An Image node from Canvas: a header naming it Image, with the flux-2-pro model badge and a run button showing a check; two input ports on its left, purple for the prompt and teal for a reference picture; the generated picture of Eden Hazard filling the card; and one teal output port on its right">
+              <div class="cs-spec-node" role="group" aria-label="An Image node from Canvas, built a part at a time: a header naming it Image, with the flux-2-pro model badge and a run button; two input ports on its left, purple for the prompt and teal for a reference picture; the well, where a run puts its picture of Eden Hazard; and one teal output port on its right">
                 <span class="cs-spec-head">
-                  <span class="cs-spec-verb" data-mark="head"><span class="cs-spec-verbs">
+                  <span class="cs-spec-verb" data-mark="head" aria-hidden="true"><span class="cs-spec-verbs">
                     <span><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.6" /><circle cx="6" cy="6.6" r="1.2" /><path d="m2.5 11 3.9-3.2L9 10l2-1.6 2.5 2.2" /></svg>Image</span>
                     <span><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="8.5" height="9" rx="1.6" /><path d="m11 7 2.7-1.6v5.2L11 9" /></svg>Video</span>
                     <span><svg viewBox="0 0 16 16"><path d="M8 2.5 13 5.2v5.6l-5 2.7-5-2.7V5.2Z" /><path d="M8 2.5V8M3 5.2 8 8l5-2.8M8 8v5.5" /></svg>3D</span>
                     <span><svg viewBox="0 0 16 16"><path d="M2 7v2M5 4.5v7M8 2.5v11M11 5.5v5M14 7v2" /></svg>Audio</span>
                     <span><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.6" /><circle cx="6" cy="6.6" r="1.2" /><path d="m2.5 11 3.9-3.2L9 10l2-1.6 2.5 2.2" /></svg>Image</span>
                   </span></span>
-                  <span class="cs-spec-badge" data-mark="model">flux-2-pro<span class="cs-spec-menu"><span>flux-2-pro<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></span><span>gpt-image-2</span><span>ideogram-v3</span><span>recraft-v4</span></span></span>
-                  <span class="cs-spec-chip" data-mark="run"><svg viewBox="0 0 16 16"><path d="M5.2 3.6 12 8l-6.8 4.4Z" /></svg><i></i><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></span>
+                  <span class="cs-spec-badge" data-mark="model" aria-hidden="true">flux-2-pro<span class="cs-spec-menu"><span>flux-2-pro<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></span><span>gpt-image-2</span><span>ideogram-v3</span><span>recraft-v4</span></span></span>
+                  <button type="button" class="cs-spec-chip" data-mark="run" data-node-run aria-label="Run the node"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.6 12 8l-6.8 4.4Z" /></svg><i></i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></button>
                 </span>
-                <span class="cs-spec-well" data-mark="well"><img src="assets/case/vicino/canvas/vi-canvas-out-1.webp" width="700" height="529" alt="" loading="lazy" decoding="async" /></span>
-                <span class="cs-spec-bar" data-mark="run"><i></i></span>
-                <i class="cs-spec-port is-in" data-mark="ports" style="--p: #9b9cf1; --y: 64"><span>prompt</span></i>
-                <i class="cs-spec-port is-in" data-mark="ports" style="--p: #8bd6d9; --y: 100"><span>image</span></i>
-                <i class="cs-spec-port is-out" data-mark="out" style="--p: #8bd6d9; --y: 64"><span>image</span></i>
+                <span class="cs-spec-well" data-mark="well" aria-hidden="true"><span class="cs-spec-empty"><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.6" /><circle cx="6" cy="6.6" r="1.2" /><path d="m2.5 11 3.9-3.2L9 10l2-1.6 2.5 2.2" /></svg><span><span>Waiting on a run</span><span>Generating</span></span></span><img src="assets/case/vicino/canvas/vi-canvas-out-1.webp" width="700" height="529" alt="" loading="lazy" decoding="async" /></span>
+                <span class="cs-spec-bar" data-mark="run" aria-hidden="true"><i></i></span>
+                <i class="cs-spec-port is-in" data-mark="ports" aria-hidden="true" style="--p: #9b9cf1; --y: 64"><span>prompt</span></i>
+                <i class="cs-spec-port is-in" data-mark="ports" aria-hidden="true" style="--p: #8bd6d9; --y: 100"><span>image</span></i>
+                <i class="cs-spec-port is-out" data-mark="out" aria-hidden="true" style="--p: #8bd6d9; --y: 64"><span>image</span></i>
+                <button type="button" class="cs-spec-go" data-build-auto><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6C8.4 6.1 9.9 7.6 13.4 8 9.9 8.4 8.4 9.9 8 13.4 7.6 9.9 6.1 8.4 2.6 8 6.1 7.6 7.6 6.1 8 2.6Z" /></svg><span>Build it for me</span></button>
               </div>
+              <!-- the hand-off: the output's wire runs on into the next card,
+                   a Video node, which slides in to take it -->
+              <span class="cs-spec-next" data-mark="out" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="8.5" height="9" rx="1.6" /><path d="m11 7 2.7-1.6v5.2L11 9" /></svg>Video<em>veo3.1</em></span>
               <svg class="cs-spec-lines is-over" viewBox="0 0 760 418" aria-hidden="true">
                 <path class="cs-spec-leader" data-mark="head" pathLength="1" d="M160 88H222" />
                 <path class="cs-spec-leader" data-mark="ports" pathLength="1" d="M160 210H206Q220 210 220 196V184" />
@@ -426,7 +431,7 @@
                 <circle class="cs-spec-dot" data-mark="out" cx="540" cy="147" r="3.5" />
               </svg>
               <ol class="cs-spec-tabs" role="tablist" aria-label="Parts of a node">
-                <li class="is-left" style="--y: 88"><button type="button" role="tab" id="spec-tab-head" aria-controls="spec-head" data-step="head" aria-selected="true"><span>1</span>Header</button></li>
+                <li class="is-left" style="--y: 88"><button type="button" role="tab" id="spec-tab-head" aria-controls="spec-head" data-step="head" aria-selected="false"><span>1</span>Header</button></li>
                 <li class="is-left" style="--y: 210"><button type="button" role="tab" id="spec-tab-ports" aria-controls="spec-ports" data-step="ports"><span>2</span>Ports</button></li>
                 <li class="is-left" style="--y: 280"><button type="button" role="tab" id="spec-tab-well" aria-controls="spec-well" data-step="well"><span>3</span>Well</button></li>
                 <li style="--y: 30"><button type="button" role="tab" id="spec-tab-model" aria-controls="spec-model" data-step="model"><span>4</span>Model</button></li>
@@ -436,14 +441,18 @@
             </div>
           </div>
           <div class="cs-spec-caption">
-            <span class="cs-spec-steps" aria-hidden="true"><i data-mark="head"></i><i data-mark="ports"></i><i data-mark="well"></i><i data-mark="model"></i><i data-mark="run"></i><i data-mark="out"></i></span>
+            <div class="cs-spec-meter">
+              <span class="cs-spec-steps" aria-hidden="true"><i data-mark="head"></i><i data-mark="ports"></i><i data-mark="well"></i><i data-mark="model"></i><i data-mark="run"></i><i data-mark="out"></i></span>
+              <button type="button" class="cs-spec-again" data-build-again disabled><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>Replay</button>
+            </div>
             <div class="cs-spec-notes">
-              <p data-panel="head" data-on id="spec-head" role="tabpanel" aria-labelledby="spec-tab-head"><b>01</b><span><strong>The header names the verb.</strong> Image, Video, 3D, Audio: one card, one job, stated in a word.</span></p>
-              <p data-panel="ports" id="spec-ports" role="tabpanel" aria-labelledby="spec-tab-ports"><b>02</b><span><strong>Ports are coloured by cargo.</strong> Purple is text, teal is image, apricot is video, blue is 3D. This card takes a prompt and a reference picture, and you can read that from across the room.</span></p>
-              <p data-panel="well" id="spec-well" role="tabpanel" aria-labelledby="spec-tab-well"><b>03</b><span><strong>The well is the work.</strong> Results land full-bleed in the card itself. No preview button, no popup: the picture is the interface.</span></p>
-              <p data-panel="model" id="spec-model" role="tabpanel" aria-labelledby="spec-tab-model"><b>04</b><span><strong>The model is a visible choice.</strong> flux-2-pro sits on the face of the card, never buried in settings, printed where you can question it.</span></p>
-              <p data-panel="run" id="spec-run" role="tabpanel" aria-labelledby="spec-tab-run"><b>05</b><span><strong>Run lives on the node.</strong> Press play on the card, not in a global toolbar. Progress paints under the work, and a finished node earns its check.</span></p>
-              <p data-panel="out" id="spec-out" role="tabpanel" aria-labelledby="spec-tab-out"><b>06</b><span><strong>The output hands it on.</strong> Whatever this card makes becomes the next one’s input the moment a wire leaves this port. Small promises, chained into a pipeline.</span></p>
+              <p data-panel="hint" data-on><span><strong>Six parts make a node.</strong> The agent puts them on one at a time, then runs it.</span></p>
+              <p data-panel="head" id="spec-head" role="tabpanel" aria-labelledby="spec-tab-head"><span><strong>The header names the verb.</strong> Image, Video, 3D, Audio: one card, one job, stated in a word.</span></p>
+              <p data-panel="ports" id="spec-ports" role="tabpanel" aria-labelledby="spec-tab-ports"><span><strong>Ports are coloured by cargo.</strong> Purple is text, teal is image, apricot is video, blue is 3D. This card takes a prompt and a reference picture, and you can read that from across the room.</span></p>
+              <p data-panel="well" id="spec-well" role="tabpanel" aria-labelledby="spec-tab-well"><span><strong>The well is the work.</strong> Results land full-bleed in the card itself. No preview button, no popup: the picture is the interface.</span></p>
+              <p data-panel="model" id="spec-model" role="tabpanel" aria-labelledby="spec-tab-model"><span><strong>The model is a visible choice.</strong> flux-2-pro sits on the face of the card, never buried in settings, printed where you can question it.</span></p>
+              <p data-panel="run" id="spec-run" role="tabpanel" aria-labelledby="spec-tab-run"><span><strong>Run lives on the node.</strong> Press play on the card, not in a global toolbar. Progress paints under the work, and a finished node earns its check.</span></p>
+              <p data-panel="out" id="spec-out" role="tabpanel" aria-labelledby="spec-tab-out"><span><strong>The output hands it on.</strong> Whatever this card makes becomes the next one’s input the moment a wire leaves this port. Small promises, chained into a pipeline.</span></p>
             </div>
           </div>
         </div>

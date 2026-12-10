@@ -2465,6 +2465,14 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
    head keeps just the part's number, and the halves stand as close under
    it as a name does. */
 .cs-part.is-split { margin-bottom: 0; }
+/* a part head whose name is set on the column's middle, over a drawing
+   that stands there too; its number keeps to the column's left edge on
+   its hairline, as every part's does, so the divider runs down the page
+   in one line */
+.cs-part.is-centered > h3 { justify-self: center; margin-top: calc(28 * var(--u)); text-align: center; }
+/* the room the name comes down by is taken back from under the head, so
+   the name moves and the drawing stays where it stood */
+.cs-part.is-centered { margin-bottom: calc(-28 * var(--u)); }
 .cs-sec > .cs-ways.is-split { margin-top: 0; }
 .cs-way-col { display: flex; flex-direction: column; gap: var(--air-part-head); min-width: 0; }
 .cs-way-col > .cs-way { flex: 1; }
@@ -2879,20 +2887,15 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
    sentences as a list: the shot's own type was too small to read, and the
    wash took the life out of the picture the section is about.) */
 @property --nu { syntax: '<length>'; inherits: true; initial-value: 1px; }
-.cs-tile.cs-spec { display: grid; justify-items: center; padding: 0; container: spec / inline-size; }
+/* the board stands on the page itself, with no card round it: the node,
+   its wires and its parts' names, over a faint dot grid that fades out
+   well before the column's edges, so the drawing is the whole piece */
+.cs-spec { position: relative; isolation: isolate; display: grid; justify-items: center; container: spec / inline-size; }
 /* the leaders lie over the card, so the dot on a leader's end can sit on
    its part; the wires lie under it, into the ports */
 .cs-spec-lines.is-over { -webkit-mask: none; mask: none; }
-/* the board's own dot grid, faint, under everything */
-.cs-spec::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle, color-mix(in oklab, var(--deep) 20%, transparent) calc(1.1 * var(--u)), transparent calc(1.6 * var(--u))) 50% 50% / calc(22 * var(--u)) calc(22 * var(--u));
-  -webkit-mask: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent);
-  mask: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent);
-}
+/* (and lets a press through to the parts under it) */
+.cs-spec-lines { pointer-events: none; }
 /* the board is 760 by 418 of the node's own pixels: the node 320 wide in
    the middle, and 220 either side for its wires and its parts' names. Its
    unit is the page's, a little under it (at the page's own size the board
@@ -2903,7 +2906,21 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   position: relative;
   width: calc(760 * var(--nu));
   height: calc(418 * var(--nu));
-  margin: calc(18 * var(--nu)) 0 calc(10 * var(--nu));
+  margin: calc(6 * var(--nu)) 0 0;
+}
+/* the board's dot grid, in the node's own unit and laid to it: a dot
+   every 20, set so that the node's four corners each fall on one, as a
+   card snaps to the grid on Canvas's board. It fades out well inside the
+   column, so it reads as the board under the card and never as a box. */
+.cs-spec-board::before {
+  content: '';
+  position: absolute;
+  inset: calc(-36 * var(--nu)) calc(-100 * var(--nu));
+  z-index: -1;
+  background: radial-gradient(circle at 0 0, color-mix(in oklab, var(--deep) 22%, transparent) calc(1.1 * var(--nu)), transparent calc(1.6 * var(--nu))) 0 0 / calc(20 * var(--nu)) calc(20 * var(--nu));
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  pointer-events: none;
 }
 .cs-spec-lines {
   position: absolute;
@@ -2936,7 +2953,7 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   box-shadow:
     0 0 0 1px rgb(15 23 42 / 0.075),
     0 calc(2 * var(--nu)) calc(8 * var(--nu)) rgb(15 23 42 / 0.08),
-    0 calc(30 * var(--nu)) calc(50 * var(--nu)) calc(-26 * var(--nu)) color-mix(in oklab, var(--deep) 55%, transparent);
+    0 calc(24 * var(--nu)) calc(44 * var(--nu)) calc(-28 * var(--nu)) color-mix(in oklab, var(--deep) 40%, transparent);
   letter-spacing: 0;
   color: #1d1d1f;
 }
@@ -3089,7 +3106,7 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   font-size: max(12px, calc(14.5 * var(--nu)));
   line-height: 1.2;
   letter-spacing: -0.005em;
-  color: var(--tile-ink-2);
+  color: var(--ink-3);
   cursor: pointer;
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -3107,34 +3124,411 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 @media (hover: hover) {
-  .cs-spec-tabs button:not([aria-selected='true']):hover { background: rgb(255 255 255 / 0.45); color: var(--pastel-ink); }
+  .cs-spec-tabs button:not([aria-selected='true']):hover { color: var(--ink); }
 }
-.cs-spec-tabs button[aria-selected='true'] { background: #fff; color: var(--pastel-ink); box-shadow: 0 calc(6 * var(--nu)) calc(16 * var(--nu)) calc(-8 * var(--nu)) color-mix(in oklab, var(--deep) 45%, transparent); }
+/* the part being read is marked by its number alone, filled, and its
+   name in the page's ink: no capsule round it, as the board has no card */
+.cs-spec-tabs button[aria-selected='true'] { color: var(--ink); }
 .cs-spec-tabs button[aria-selected='true'] > span { background: var(--deep); box-shadow: none; color: #fff; }
 .cs-spec-tabs button:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+/* in ink, with no card under it, the board's hairlines and numbers take
+   the case's lit teal, so they read on the dark page as on the light */
+html[data-theme='ink'] .cs-spec { --deep: var(--deep-lit); }
+html[data-theme='ink'] .cs-spec-tabs button[aria-selected='true'] > span { color: #10292c; }
 
 /* the sentence, under the board: the six as a row of steps, the ones read
    filled and the one being read filling for as long as the stepper waits
    on it (data-auto, 4200, on the page), then the sentence itself, each
    stacked in one place so that the board never moves when it changes */
-.cs-spec-caption { display: grid; gap: calc(13 * var(--u)); margin-top: calc(14 * var(--u)); }
+/* ... set straight under the node, at the node's own width: the six
+   steps a hairline row across its foot, and the part's sentence under
+   them in a narrow column, so each reading hangs off the card it reads
+   (the board's unit, worked out again here, as the caption stands
+   outside the board) */
+.cs-spec-caption {
+  --nu: min(var(--u) * 0.94, 100cqw / 800);
+  display: grid;
+  gap: calc(16 * var(--nu));
+  width: calc(320 * var(--nu));
+  margin: calc(12 * var(--nu)) auto 0;
+}
 .cs-spec-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .cs-spec-steps i { position: relative; height: 3px; overflow: hidden; border-radius: 2px; background: rgb(var(--line) / 0.1); }
 .cs-spec-steps i::after { content: ''; position: absolute; inset: 0; background: var(--deep); transform-origin: 0 50%; scale: 0 1; transition: scale 0.3s ease; }
 .cs-spec-steps i:has(~ [data-on])::after, .cs-spec-steps i[data-on]::after { scale: 1 1; }
 .cs-anatomy.is-walking .cs-spec-steps i[data-on]::after { animation: cs-spec-step 4.2s linear both; }
 @keyframes cs-spec-step { from { scale: 0 1; } }
+/* the hand-off: the next card, a Video node, slid in from the right to
+   take the output's wire as the last part is read, its port taking the
+   wire's teal */
+.cs-spec-next {
+  position: absolute;
+  left: calc(640 * var(--nu));
+  top: calc(110 * var(--nu));
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--nu));
+  height: calc(36 * var(--nu));
+  padding: 0 calc(8 * var(--nu)) 0 calc(14 * var(--nu));
+  border-radius: calc(10 * var(--nu));
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.075),
+    0 calc(2 * var(--nu)) calc(8 * var(--nu)) rgb(15 23 42 / 0.08),
+    0 calc(14 * var(--nu)) calc(26 * var(--nu)) calc(-16 * var(--nu)) color-mix(in oklab, var(--deep) 45%, transparent);
+  font-size: calc(13.5 * var(--nu));
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #1d1d1f;
+  opacity: 0;
+  translate: calc(24 * var(--nu)) 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, translate 0.6s var(--spring-settle);
+}
+.cs-spec-next svg { width: calc(15 * var(--nu)); height: calc(15 * var(--nu)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cs-spec-next em { padding: calc(3 * var(--nu)) calc(7 * var(--nu)); border-radius: calc(6 * var(--nu)); background: #e5fbff; font-size: calc(11 * var(--nu)); font-style: normal; color: #0d7685; }
+.cs-spec-next i {
+  position: absolute;
+  left: calc(-4 * var(--nu));
+  top: calc(50% - 10 * var(--nu));
+  width: calc(7 * var(--nu));
+  height: calc(20 * var(--nu));
+  border-radius: calc(4 * var(--nu));
+  background: #8bd6d9;
+  box-shadow: 0 0 0 calc(2 * var(--nu)) #fff;
+  scale: 1 0.4;
+  transition: scale 0.4s var(--spring-pop) 0.5s, box-shadow 0.4s ease 0.5s;
+}
+.cs-spec-next[data-on] { opacity: 1; translate: 0 0; transition-delay: 0.25s; }
+.cs-spec-next[data-on] i { scale: 1; box-shadow: 0 0 0 calc(2 * var(--nu)) #fff, 0 0 calc(14 * var(--nu)) #8bd6d9; }
+
+/* ---- the anatomy, built by hand ----
+   The node starts as its own outline (js/case.js, data-build): the card a
+   dashed hairline over a whisper of white, and each of its parts a dashed
+   place of its own shape and size where it goes, the ports' in their
+   cargo's colours. A part put on snaps in, a touch large and settling to
+   size, its leader is drawn and its wires run in from the margin; the
+   next part to put on beckons, its place and its name breathing, and a
+   name pointed at lights its place, so the reader sees where a part goes
+   before they put it on. The run, once on, is a play button that waits
+   to be pressed; pressed, it paints its bar under the well, and only then
+   does the picture come up out of the blur into it. With the run done
+   and the output on, the picture is handed down the wire to a Video
+   node. (The node was walked a part at a time by the page's scroll, held
+   in the window while the page ran on under it, and before that on a
+   timer: either way the reader watched it, and the scroll was not theirs.) */
+.cs-anatomy.is-build {
+  --ghost: color-mix(in oklab, var(--deep) 50%, transparent);
+  --ghost-lit: var(--deep);
+  --ghost-fill: color-mix(in oklab, var(--deep) 8%, transparent);
+  --ghost-card: linear-gradient(color-mix(in oklab, var(--tint) 34%, transparent), color-mix(in oklab, var(--tint) 10%, transparent));
+}
+html[data-theme='ink'] .cs-anatomy.is-build { --ghost-card: linear-gradient(color-mix(in oklab, var(--deep) 14%, transparent), color-mix(in oklab, #fff 3%, transparent)); }
+.cs-anatomy.is-build .cs-spec-node { transition: background-color 0.8s ease, box-shadow 0.8s ease, outline-color 0.8s ease; outline: 1.25px dashed transparent; }
+.cs-anatomy.is-build.is-reset :is(.cs-spec-node [data-mark], .cs-spec-lines.is-over) { animation: cs-spec-rest-in 0.6s ease both; }
+.cs-anatomy.is-build:not(.has-any) .cs-spec-node { background: var(--ghost-card); box-shadow: none; outline-color: var(--ghost); }
+/* a part not on yet: its place, dashed, in its own shape, with nothing in it */
+.cs-anatomy.is-build .cs-spec-node [data-mark]:not([data-built], .cs-spec-bar) {
+  outline: calc(1.25 * var(--nu)) dashed var(--ghost);
+  outline-offset: 0;
+  background: transparent;
+  box-shadow: none;
+  color: transparent;
+  -webkit-mask: none;
+  mask: none;
+}
+.cs-anatomy.is-build .cs-spec-verb:not([data-built]) .cs-spec-verbs { visibility: hidden; }
+.cs-anatomy.is-build .cs-spec-chip:not([data-built]) > * { visibility: hidden !important; }
+.cs-anatomy.is-build .cs-spec-port:not([data-built]) { --ghost: color-mix(in srgb, var(--p) 90%, transparent); --ghost-lit: var(--p); --ghost-fill: color-mix(in srgb, var(--p) 22%, transparent); border-color: transparent; scale: 1; }
+/* put on, it is sent: a bead of the image's bright teal runs down its
+   leader from its name, easing out of the name and into the part, with a
+   soft glow (js/case.js lays one over each leader). As it arrives the
+   part prints in, swept on from its left edge with a little light on it
+   that fades as it settles, the leader's dot rings once, and a ripple of
+   the part's colour spreads slowly off it. One even beat, a part at a
+   time. (It ran at twice the pace, with sparks thrown off each landing
+   and the card knocked as it took the part; together they read as
+   erratic, not built.) */
+.cs-spec-bolt { display: none; }
+.cs-anatomy.is-build .cs-spec-bolt {
+  display: inline;
+  stroke: #49e0f5;
+  stroke-width: 3;
+  stroke-dasharray: 0.2 0.8;
+  stroke-dashoffset: 0.2;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #49e0f5) drop-shadow(0 0 7px rgb(73 224 245 / 0.55));
+}
+.cs-anatomy.is-build .cs-spec-bolt[data-built] { animation: cs-spec-bolt 0.75s cubic-bezier(0.45, 0, 0.25, 1) both; }
+/* the leader draws out from the name at the bead's pace, so the bead
+   rides the tip of the line it is drawing */
+.cs-anatomy.is-build .cs-spec-leader[data-on] { animation: cs-draw 0.75s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes cs-spec-bolt {
+  0% { stroke-dashoffset: 0.2; opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { stroke-dashoffset: -0.8; opacity: 0; }
+}
+.cs-anatomy.is-build .cs-spec-node [data-mark][data-built]:not(.cs-spec-bar) { animation: cs-spec-print 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.58s backwards; }
+@keyframes cs-spec-print {
+  0% { clip-path: inset(-20% 100% -20% -20%); opacity: 0.4; filter: brightness(1.12) drop-shadow(0 0 calc(6 * var(--nu)) rgb(73 224 245 / 0.7)); }
+  55% { clip-path: inset(-20% -20% -20% -20%); opacity: 1; filter: brightness(1.05) drop-shadow(0 0 calc(5 * var(--nu)) rgb(73 224 245 / 0.4)); }
+  100% { clip-path: inset(-20% -20% -20% -20%); opacity: 1; filter: brightness(1) drop-shadow(0 0 0 rgb(73 224 245 / 0)); }
+}
+/* the ripple off a part as it prints in (js/case.js) */
+.cs-spec-ripple { position: absolute; z-index: 4; box-sizing: border-box; border: 1.5px solid currentColor; box-shadow: 0 0 12px currentColor; pointer-events: none; }
+/* the finish: once the node is whole, the row of six under it glints
+   along, one after another, as the light makes its last lap */
+.cs-spec-steps i:nth-child(2) { --n: 1; }
+.cs-spec-steps i:nth-child(3) { --n: 2; }
+.cs-spec-steps i:nth-child(4) { --n: 3; }
+.cs-spec-steps i:nth-child(5) { --n: 4; }
+.cs-spec-steps i:nth-child(6) { --n: 5; }
+.cs-anatomy.is-build.is-whole .cs-spec-steps i::after { animation: cs-spec-glint 1.1s ease-in-out calc(1.8s + var(--n, 0) * 110ms) both; }
+@keyframes cs-spec-glint { 40% { background: #49e0f5; } }
+/* the leader's dot rings once as the bead arrives */
+.cs-anatomy.is-build .cs-spec-dot[data-built] { animation: cs-spec-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.6s backwards; }
+/* while the build runs, a part's own act stays put (the verb's roll, the
+   model's menu, the ports' names): the build is the act, and a menu
+   opening and shutting on every beat would break it */
+.cs-anatomy.is-building .cs-spec-verb[data-on] .cs-spec-verbs { animation: none; }
+.cs-anatomy.is-building .cs-spec-badge[data-on] .cs-spec-menu { opacity: 0; visibility: hidden; }
+.cs-anatomy.is-building .cs-spec-port[data-on] > span { opacity: 0; }
+.cs-anatomy.is-building .cs-spec-port[data-on] { scale: 1; }
+/* once the Video card is wired on, the wire says what leaves the port, so
+   the port's own name steps aside rather than sit under the wire */
+.cs-anatomy.is-build.is-ran .cs-spec-port.is-out > span { opacity: 0; }
+/* and the sentence gives its lead alone, the rest of it coming in once
+   the node is whole */
+.cs-anatomy.is-build .cs-spec-rest { animation: cs-spec-rest-in 0.8s ease 0.1s backwards; }
+@keyframes cs-spec-rest-in { from { opacity: 0; } }
+.cs-anatomy.is-building .cs-spec-rest { display: none; }
+.cs-anatomy.is-build .cs-spec-notes { position: relative; display: block; transition: height 0.6s var(--ease-rise); }
+.cs-anatomy.is-build .cs-spec-notes > p { position: absolute; inset: 0 0 auto; transition: opacity 0.45s ease, translate 0.7s var(--ease-rise), visibility 0s 0.45s; }
+/* a name in the margin reads its part again only once the part is on */
+.cs-anatomy.is-build .cs-spec-tabs button:not([data-built]) { cursor: default; }
+.cs-anatomy.is-build .cs-spec-tabs button:not([data-built]):hover { color: var(--ink-3); }
+.cs-anatomy.is-build .cs-spec-chip { pointer-events: none; }
+/* taken apart: everything on the card fades off together */
+.cs-anatomy.is-build.is-clearing :is(.cs-spec-node [data-mark], .cs-spec-wire, .cs-spec-spark, .cs-spec-lines.is-over, .cs-spec-node::before, .cs-spec-node::after) {
+  opacity: 0 !important;
+  transition: opacity 0.45s ease !important;
+  animation: none !important;
+}
+/* its wires run in from the margin (and the output's out to it), its
+   leader draws to it from its name, and the dots on the board stay faint
+   for a part not on yet */
+.cs-anatomy.is-build .cs-spec-wire { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.3s ease, stroke-width 0.3s ease; }
+.cs-anatomy.is-build .cs-spec-wire[data-built] { stroke-dashoffset: 0; transition-delay: 0.6s, 0s, 0s; }
+.cs-anatomy.is-build .cs-spec-spark:not([data-built]) { opacity: 0; }
+/* the cargo flows only once its wire is drawn */
+.cs-anatomy.is-build .cs-spec-spark[data-built] { transition: opacity 0.4s ease 1.5s; }
+.cs-anatomy.is-build .cs-spec-leader:not([data-built]) { opacity: 0.12; }
+.cs-anatomy.is-build .cs-spec-dot:not([data-built]) { opacity: 0.28; }
+/* the names in the margin: a part not on yet has its number in a dashed
+   ring, one on has it tinted, and the one being read has it filled; the
+   next to put on rings out, as the dot on a leader does */
+.cs-anatomy.is-build .cs-spec-tabs button:not([data-built]) > span { box-shadow: none; outline: calc(1.25 * var(--nu)) dashed color-mix(in oklab, var(--deep) 55%, transparent); outline-offset: calc(-1.25 * var(--nu)); }
+.cs-anatomy.is-build .cs-spec-tabs button[data-built]:not([aria-selected='true']) { color: var(--ink-2); }
+.cs-anatomy.is-build .cs-spec-tabs button[data-built]:not([aria-selected='true']) > span { background: color-mix(in oklab, var(--deep) 14%, transparent); box-shadow: none; }
+/* the row under the card counts the parts on, in whatever order they went */
+.cs-anatomy.is-build .cs-spec-steps i::after { scale: 0 1; transition: scale 0.45s var(--ease-rise); }
+.cs-anatomy.is-build .cs-spec-steps i[data-built]::after { scale: 1 1; }
+
+/* the run's light: while the node runs, a bead of the ports' purple and
+   the image's teal goes round the card's edge, with its own glow behind
+   the card; and once the node is whole (run, and its output on) it goes
+   round once more and is gone */
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.cs-anatomy.is-build .cs-spec-node::before, .cs-anatomy.is-build .cs-spec-node::after {
+  content: '';
+  position: absolute;
+  inset: calc(-2 * var(--nu));
+  border-radius: calc(18 * var(--nu));
+  background: conic-gradient(from var(--spin), transparent 0deg 190deg, #9b9cf1 285deg, #49e0f5 345deg, transparent 360deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.cs-anatomy.is-build .cs-spec-node::after {
+  z-index: 3;
+  padding: calc(2 * var(--nu));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cs-anatomy.is-build .cs-spec-node::before { z-index: -1; filter: blur(calc(18 * var(--nu))); }
+/* (the light turns all the while, and only shows and goes, so it never
+   jumps back to its start as it fades) */
+.cs-anatomy.is-build .cs-spec-node::after, .cs-anatomy.is-build .cs-spec-node::before { animation: cs-spec-spin 1.6s linear infinite; transition: opacity 0.7s ease; }
+.cs-anatomy.is-build.is-running .cs-spec-node::after { opacity: 1; }
+.cs-anatomy.is-build.is-running .cs-spec-node::before { opacity: 0.55; }
+/* and once the node is whole and its picture handed on, it shows once
+   more, for a lap, and goes */
+.cs-anatomy.is-build.is-whole .cs-spec-node::after { animation: cs-spec-spin 1.6s linear infinite, cs-spec-flare 1.9s ease-in-out 1.6s both; }
+.cs-anatomy.is-build.is-whole .cs-spec-node::before { animation: cs-spec-spin 1.6s linear infinite, cs-spec-flare 1.9s ease-in-out 1.6s both; --flare: 0.5; }
+@keyframes cs-spec-spin { from { --spin: 0deg; } to { --spin: 360deg; } }
+@keyframes cs-spec-flare { 0%, 100% { opacity: 0; } 25%, 70% { opacity: var(--flare, 1); } }
+/* asked for less motion, the parts simply fade on: no light runs round
+   the card, nothing prints in or rings */
+@media (prefers-reduced-motion: reduce) {
+  .cs-anatomy.is-build *, .cs-anatomy.is-build *::before, .cs-anatomy.is-build *::after { animation: none !important; }
+}
+
+/* the run, by hand: its acts on being read are the reader's to play, so
+   the card's own (the press, the dot, the bar, the dimmed work, the
+   picture's arrival) are held, and played from the run's own states */
+.cs-anatomy.is-build :is(.cs-spec-chip *, .cs-spec-bar i) { animation: none; }
+.cs-anatomy.is-build .cs-spec-node .cs-spec-chip > * { animation: none; }
+/* the check is the run's to earn: hidden until the node has run */
+.cs-anatomy.is-build .cs-spec-node .cs-spec-chip svg:last-child { visibility: hidden; }
+.cs-anatomy.is-build .cs-spec-node .cs-spec-well[data-mark] img, .cs-anatomy.is-build .cs-spec-well[data-mark]::after { animation: none; }
+.cs-anatomy.is-build .cs-spec-chip { padding: 0; border: 0; font: inherit; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, outline-color 0.3s ease, scale var(--t-pop) var(--spring-pop); }
+.cs-anatomy.is-build:not(.is-ran, .is-running) .cs-spec-chip[data-built] svg:first-child { visibility: visible; }
+.cs-anatomy.is-build.is-running .cs-spec-chip svg:first-child { visibility: hidden; }
+.cs-anatomy.is-build.is-running .cs-spec-chip i { visibility: visible; animation: cs-breathe 0.9s ease-in-out infinite; }
+.cs-anatomy.is-build.is-ran .cs-spec-chip[data-built] svg:last-child { visibility: visible; animation: cs-swap-in 0.35s var(--spring-pop) both; }
+/* the agent presses it: a small dip as the run starts */
+.cs-anatomy.is-build.is-running .cs-spec-node .cs-spec-chip[data-built] { animation: cs-spec-dip 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes cs-spec-dip { 35% { scale: 0.86; background-color: #d3f3f6; } }
+.cs-anatomy.is-build.is-running .cs-spec-bar i { animation: cs-run 2.2s cubic-bezier(0.45, 0, 0.3, 1) 0.15s both; }
+/* the well waits, empty, until the node has run */
+.cs-spec-empty { display: none; }
+.cs-anatomy.is-build .cs-spec-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(8 * var(--nu));
+  font-size: calc(11.5 * var(--nu));
+  font-weight: 500;
+  color: #9aa0a6;
+  transition: opacity 0.3s ease;
+}
+.cs-anatomy.is-build .cs-spec-empty svg { width: calc(26 * var(--nu)); height: calc(26 * var(--nu)); stroke-width: 1.25; }
+.cs-anatomy.is-build .cs-spec-well:not([data-built]) .cs-spec-empty { visibility: hidden; }
+.cs-anatomy.is-build.is-running .cs-spec-empty { animation: cs-breathe 1.2s ease-in-out infinite; }
+/* its words turn over to Generating while the run goes, the two lines
+   sharing one cell so the swap never moves the icon */
+.cs-anatomy.is-build .cs-spec-empty > span { display: grid; justify-items: center; }
+.cs-anatomy.is-build .cs-spec-empty > span > span { grid-area: 1 / 1; transition: opacity 0.4s ease, translate 0.5s var(--ease-rise); }
+.cs-anatomy.is-build .cs-spec-empty > span > span + span { opacity: 0; translate: 0 calc(4 * var(--nu)); }
+.cs-anatomy.is-build.is-running .cs-spec-empty > span > span:first-child { opacity: 0; translate: 0 calc(-4 * var(--nu)); }
+.cs-anatomy.is-build.is-running .cs-spec-empty > span > span + span { opacity: 1; translate: 0 0; }
+.cs-anatomy.is-build.is-ran .cs-spec-empty { opacity: 0; }
+.cs-anatomy.is-build .cs-spec-well img { opacity: 0; }
+.cs-anatomy.is-build.is-ran .cs-spec-well[data-built] img { opacity: 1; animation: cs-spec-resolve 1.2s var(--ease-rise) both; }
+.cs-anatomy.is-build.is-ran .cs-spec-well[data-built]::after { animation: cs-spec-sheen 1.1s ease 0.4s both; }
+/* the hand-off waits on a picture to hand on: the output's spark runs,
+   and the next card comes in to take it, only once the node has run */
+.cs-anatomy.is-build .cs-spec-next { opacity: 0; translate: calc(24 * var(--nu)) 0; transition-delay: 0s; }
+.cs-anatomy.is-build .cs-spec-next i { scale: 1 0.4; box-shadow: 0 0 0 calc(2 * var(--nu)) #fff; }
+.cs-anatomy.is-build.is-ran .cs-spec-next[data-built] { opacity: 1; translate: 0 0; transition-delay: 1.35s; }
+.cs-anatomy.is-build.is-ran .cs-spec-next[data-built] i { scale: 1; box-shadow: 0 0 0 calc(2 * var(--nu)) #fff, 0 0 calc(14 * var(--nu)) #8bd6d9; }
+.cs-anatomy.is-build:not(.is-ran) .cs-spec-spark[data-mark='out'] { opacity: 0; }
+.cs-anatomy.is-build.is-ran .cs-spec-spark[data-mark='out'][data-built] { opacity: 1; animation: cs-spec-flow 1.3s linear infinite; }
+/* the one thing to do, set where the work will be: in the empty well, a
+   white capsule as the node's own surface is, in a hairline ring of the
+   ports' purple and the image's teal that turns, slowly, the way the
+   run's light goes round the card; its spark in the case's ink, catching
+   now and then. Pointed at, it comes up a little and its ring turns
+   quicker; pressed, it goes, and the build begins where it stood. (It
+   was a pill under the sentence, a screen's height from the card.) */
+@property --ring { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.cs-spec-go { display: none; }
+.cs-anatomy.is-build .cs-spec-go {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(48 * var(--nu) + (100% - 62 * var(--nu)) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--nu));
+  padding: calc(11 * var(--nu)) calc(20 * var(--nu)) calc(11 * var(--nu)) calc(16 * var(--nu));
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--ring), #9b9cf1, #49e0f5, #8bd6d9, #c7c8f8, #9b9cf1) border-box;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 calc(12 * var(--nu)) calc(24 * var(--nu)) calc(-12 * var(--nu)) rgb(13 118 133 / 0.5);
+  font-size: max(13px, calc(15 * var(--nu)));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: #1d1d1f;
+  cursor: pointer;
+  translate: -50% -50%;
+  animation: cs-spec-ring-turn 7s linear infinite;
+  transition: opacity 0.35s ease, scale 0.5s var(--ease-rise), translate var(--t-pop) var(--spring-pop), box-shadow 0.25s ease, visibility 0s;
+}
+@keyframes cs-spec-ring-turn { to { --ring: 360deg; } }
+.cs-spec-go svg { flex: none; width: 1.05em; height: 1.05em; fill: currentColor; stroke: none; color: #0d7685; animation: cs-spec-twinkle 4.2s ease-in-out 1s infinite; }
+@keyframes cs-spec-twinkle { 0%, 78%, 100% { rotate: 0deg; scale: 1; } 86% { rotate: 90deg; scale: 1.22; } 93% { rotate: 90deg; scale: 1; } }
+@media (hover: hover) {
+  .cs-anatomy.is-build .cs-spec-go:not(:disabled):hover {
+    translate: -50% calc(-50% - 1.5 * var(--nu));
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 calc(16 * var(--nu)) calc(28 * var(--nu)) calc(-12 * var(--nu)) rgb(13 118 133 / 0.6);
+    animation-duration: 2.4s;
+  }
+  .cs-spec-go:hover svg { rotate: 90deg; }
+}
+.cs-anatomy.is-build .cs-spec-go:active { scale: 0.97; }
+.cs-anatomy.is-build .cs-spec-go:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.cs-anatomy.is-build:is(.has-any, .is-building) .cs-spec-go { opacity: 0; scale: 0.92; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.45s var(--ease-rise), visibility 0s 0.45s; }
+/* the row of steps under the card, and "replay" hung off its right end,
+   out in the board's own margin, there only once the node is whole */
+.cs-spec-meter { position: relative; }
+.cs-spec-again { display: none; }
+.cs-anatomy.is-build .cs-spec-again {
+  position: absolute;
+  left: calc(100% + 14 * var(--nu));
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 99px;
+  font-size: max(12px, calc(13 * var(--nu)));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-3);
+  translate: -4px -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, translate 0.6s var(--ease-rise), color 0.2s ease, background-color 0.2s ease, visibility 0s 0.5s;
+}
+.cs-spec-again svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--t-pop) var(--spring-pop); }
+.cs-anatomy.is-build.is-whole:not(.is-building) .cs-spec-again { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: 0.2s, 0.2s, 0s, 0s, 0s; }
+@media (hover: hover) {
+  .cs-spec-again:hover { color: var(--ink); background: color-mix(in oklab, var(--tint) 45%, transparent); }
+  .cs-spec-again:hover svg { rotate: -120deg; }
+  html[data-theme='ink'] .cs-spec-again:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+}
+.cs-spec-again:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+
+/* where the board stacks, the caption keeps to the stacked node's width */
+@container lane (max-width: 620px) {
+  .cs-spec-caption { --nu: min(var(--u), (100cqw - 40px) / 330); margin-top: 8px; }
+  /* no margin beside the bar on a phone, so Replay keeps a place at the
+     bar's end from the start, and the bar never shifts when it comes */
+  .cs-anatomy.is-build .cs-spec-meter { display: flex; align-items: center; gap: 6px; }
+  .cs-anatomy.is-build .cs-spec-steps { flex: 1; }
+  .cs-anatomy.is-build .cs-spec-again, .cs-anatomy.is-build.is-whole:not(.is-building) .cs-spec-again { position: static; margin-right: -8px; translate: none; }
+}
 .cs-spec-notes { display: grid; }
 .cs-spec-notes > p {
   grid-area: 1 / 1;
   display: grid;
-  grid-template-columns: calc(40 * var(--u)) minmax(0, 1fr);
-  column-gap: calc(12 * var(--u));
-  max-width: 44em;
-  font-size: var(--t-body);
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
+  align-content: start;
+  font-size: max(15px, calc(17 * var(--nu)));
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+  color: color-mix(in oklab, var(--ink) 86%, transparent);
   text-wrap: pretty;
   opacity: 0;
   visibility: hidden;
@@ -3142,8 +3536,7 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
   transition: opacity 0.25s ease, translate 0.45s var(--ease-rise), visibility 0s 0.25s;
 }
 .cs-spec-notes > p[data-on] { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0.08s, 0.08s, 0s; }
-.cs-spec-notes b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--accent); }
-.cs-spec-notes strong { font-weight: inherit; color: var(--ink); }
+.cs-spec-notes strong { font-weight: inherit; color: inherit; }
 
 /* what each part does while it is read, held at its first frame until
    the stepper is live (js/case.js), so the first part's does not play out
@@ -3204,8 +3597,8 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
 /* in a narrow board, no margin for leaders: the node alone, as big as the
    board lets it be, and the six names in a grid under it */
 @container spec (max-width: 620px) {
-  .cs-spec-board { --nu: min(var(--u), (100cqw - 40px) / 330); display: grid; justify-items: center; gap: 20px; width: calc(330 * var(--nu)); height: auto; margin: 24px 0; }
-  .cs-spec-lines { display: none; }
+  .cs-spec-board { --nu: min(var(--u), (100cqw - 40px) / 330); display: grid; justify-items: center; gap: 20px; width: calc(330 * var(--nu)); height: auto; margin: 24px 0 12px; }
+  .cs-spec-lines, .cs-spec-board::before, .cs-spec-next, .cs-spec-port.is-out > span { display: none; }
   .cs-spec-node { position: relative; left: auto; top: auto; }
   .cs-spec-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
   .cs-spec-tabs li, .cs-spec-tabs li.is-left { position: static; translate: none; }
