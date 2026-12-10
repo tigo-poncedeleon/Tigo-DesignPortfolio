@@ -4447,27 +4447,6 @@ html.rises .cs-hub:not(.is-risen) .cs-hub-flag { opacity: 0; }
   border-radius: 99px;
   background: color-mix(in oklab, var(--port, #8bd6d9) 70%, #fff);
 }
-/* the spark, running the wire once the chapter is in, and again and again */
-[data-case='vicino'] .cs-chapter-rule::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: calc(9 * var(--u));
-  height: calc(9 * var(--u));
-  translate: 0 -50%;
-  border-radius: 50%;
-  background: var(--port, #8bd6d9);
-  box-shadow: 0 0 0 calc(4 * var(--u)) color-mix(in oklab, var(--port, #8bd6d9) 25%, transparent);
-  opacity: 0;
-}
-[data-case='vicino'] .cs-chapter.is-risen .cs-chapter-rule::after { animation: cs-wire-spark 3.6s var(--ease-draw) 1.1s infinite; }
-@keyframes cs-wire-spark {
-  0% { left: 0; opacity: 0; }
-  6% { opacity: 1; }
-  52% { left: calc(100% - 9 * var(--u)); opacity: 1; }
-  60%, 100% { left: calc(100% - 9 * var(--u)); opacity: 0; }
-}
 /* the date is the input port of the next card along */
 [data-case='vicino'] .cs-chapter-when {
   display: inline-flex;
@@ -5610,14 +5589,12 @@ html[data-theme='ink'] .cs-food img { filter: drop-shadow(0 0 calc(10 * var(--u)
     inset 0 -1.5px 1px rgb(255 255 255 / 0.8),
     inset 0 0 calc(12 * var(--u)) rgb(255 255 255 / 0.7),
     inset 0 calc(14 * var(--u)) calc(22 * var(--u)) calc(-14 * var(--u)) rgb(255 255 255 / 0.85),
-    inset 0 calc(-18 * var(--u)) calc(28 * var(--u)) calc(-18 * var(--u)) rgb(255 170 92 / 0.14),
     0 0 0 1px rgb(255 255 255 / 0.8),
     0 0 0 1.5px rgb(15 23 42 / 0.1);
   --drop-fall:
     0 1px 2px rgb(15 23 42 / 0.06),
     0 calc(8 * var(--u)) calc(16 * var(--u)) calc(-8 * var(--u)) rgb(15 23 42 / 0.1),
-    0 calc(24 * var(--u)) calc(44 * var(--u)) calc(-24 * var(--u)) rgb(15 23 42 / 0.14),
-    0 calc(30 * var(--u)) calc(56 * var(--u)) calc(-30 * var(--u)) rgb(255 160 90 / 0.14);
+    0 calc(24 * var(--u)) calc(44 * var(--u)) calc(-24 * var(--u)) rgb(15 23 42 / 0.14);
   position: relative;
   width: min(100%, 380px);
   padding: 0 calc(12 * var(--u)) calc(12 * var(--u));
@@ -5626,18 +5603,20 @@ html[data-theme='ink'] .cs-food img { filter: drop-shadow(0 0 calc(10 * var(--u)
   text-align: left;
   background:
     radial-gradient(130% 80% at 12% 0%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 62%),
-    linear-gradient(165deg, rgb(255 255 255 / 0.6), rgb(240 243 255 / 0.4) 48%, rgb(255 242 228 / 0.55));
+    linear-gradient(165deg, rgb(255 255 255 / 0.6), rgb(240 243 255 / 0.4) 48%, rgb(255 255 255 / 0.55));
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   backdrop-filter: blur(24px) saturate(1.8);
   box-shadow: var(--drop-edge), var(--drop-fall);
   transition: translate var(--t-settle) var(--spring-settle), scale var(--t-pop) var(--spring-pop), box-shadow 0.45s ease;
 }
 /* its rim, clear glass with the faintest tint in it, as a film of water
-   has: the board's three node colours (a prompt's lavender, a picture's
-   teal, a video's orange) run round it under a wash of white, whitest
-   where the light strikes the top left and comes back at the foot. (The
-   colours stood at full strength, and with them a glow of orange and
-   lavender under the drop; together they were too much.) */
+   has: two of the board's node colours (a prompt's lavender, a picture's
+   teal) run round it under a wash of white, whitest where the light
+   strikes the top left and comes back at the foot. (The colours stood at
+   full strength, and with them a glow of orange and lavender under the
+   drop; together they were too much. Then the video's orange ran round
+   the rim too, and warmed the glass, its foot and its shadow; that went,
+   and the orange lives only in the glyph and the running time.) */
 .cs-intro-film.is-drop::before {
   content: '';
   position: absolute;
@@ -5647,7 +5626,7 @@ html[data-theme='ink'] .cs-food img { filter: drop-shadow(0 0 calc(10 * var(--u)
   padding: 2.5px;
   background:
     linear-gradient(150deg, rgb(255 255 255 / 1) 6%, rgb(255 255 255 / 0.2) 34%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.15) 70%, rgb(255 255 255 / 0.95) 96%),
-    conic-gradient(from 200deg, rgb(155 156 241 / 0.32), rgb(139 214 217 / 0.32), rgb(255 179 102 / 0.28), rgb(155 156 241 / 0.32)),
+    conic-gradient(from 200deg, rgb(155 156 241 / 0.32), rgb(139 214 217 / 0.32), rgb(155 156 241 / 0.32)),
     linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -5774,12 +5753,11 @@ html[data-theme='ink'] .cs-intro-film.is-drop {
     inset 0 -1.5px 1px rgb(255 255 255 / 0.18),
     inset 0 0 calc(12 * var(--u)) rgb(255 255 255 / 0.08),
     inset 0 calc(14 * var(--u)) calc(22 * var(--u)) calc(-14 * var(--u)) rgb(255 255 255 / 0.12),
-    inset 0 calc(-18 * var(--u)) calc(28 * var(--u)) calc(-18 * var(--u)) rgb(255 170 92 / 0.12),
     0 0 0 1px rgb(255 255 255 / 0.12),
     0 0 0 1.5px rgb(0 0 0 / 0.4);
   background:
     radial-gradient(130% 80% at 12% 0%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 62%),
-    linear-gradient(165deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 48%, rgb(255 190 130 / 0.08));
+    linear-gradient(165deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 48%, rgb(255 255 255 / 0.06));
 }
 html[data-theme='ink'] .cs-drop-head { color: #f5f5f7; }
 html[data-theme='ink'] .cs-drop-head em { background: rgb(255 179 102 / 0.16); color: #ffc28a; }
@@ -5826,8 +5804,7 @@ html[data-theme='ink'] .cs-drop-well { box-shadow: 0 0 0 1px rgb(255 255 255 / 0
     box-shadow: var(--drop-edge),
       0 1px 2px rgb(15 23 42 / 0.06),
       0 calc(12 * var(--u)) calc(22 * var(--u)) calc(-10 * var(--u)) rgb(15 23 42 / 0.12),
-      0 calc(32 * var(--u)) calc(52 * var(--u)) calc(-26 * var(--u)) rgb(15 23 42 / 0.17),
-      0 calc(40 * var(--u)) calc(68 * var(--u)) calc(-32 * var(--u)) rgb(255 160 90 / 0.16);
+      0 calc(32 * var(--u)) calc(52 * var(--u)) calc(-26 * var(--u)) rgb(15 23 42 / 0.17);
   }
   .cs-intro-film.is-drop:hover .cs-drop-well::before { translate: 36% 14%; opacity: 0.8; }
   .cs-intro-film.is-drop:hover .cs-drop-glint { translate: 18% 10%; }
@@ -7710,11 +7687,11 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
    belts are still, the sparks gone, the stamps down, the fan dealt, the
    counts drawn, the guides drawn, and nothing waits on a rise to show. */
 @media (prefers-reduced-motion: reduce) {
-  .cs-belt-row, .cs-pipe-steps::after, [data-case='vicino'] .cs-chapter-rule::after,
+  .cs-belt-row, .cs-pipe-steps::after,
   .cs-hub-lights i, .cs-hub-lights i::after, .cs-hub-n, .cs-hub-bulbs i::after, .cs-hub-flag,
   .cs-ship-reel .cs-reel-track.is-dealt li { animation: none !important; }
   .cs-belt-row { flex-wrap: nowrap; }
-  .cs-pipe-steps::after, [data-case='vicino'] .cs-chapter-rule::after { opacity: 0 !important; }
+  .cs-pipe-steps::after { opacity: 0 !important; }
   /* the question's mark is there as the words are */
   .cs-chapter-rule, .cs-pin-mark path, .cs-look-paint li, .cs-kitchen-chef, .cs-kitchen-food li,
   .cs-hmw-q mark, .cs-hub-dark,
