@@ -49,6 +49,8 @@
 //   the node map  [data-nodemap]: nodes wired by what they carry, a run
 //                 travelling the wires while it is in view, and a node
 //                 pointed at showing what feeds it and what it feeds
+//   the orbit     [data-orbit]: Canvas's head, four models beside its name,
+//                 each wired into the name's port for what it carries
 //   the colour    the one chosen on Home (js/theme.js), worn here too
 //   the way back  to Home: a step back where Home is behind you, as you left
 //                 it, and otherwise a link that opens it on the screen
@@ -976,6 +978,46 @@ for (const map of document.querySelectorAll('[data-nodemap]')) {
 
   if (reduced()) continue;
   new IntersectionObserver(([e]) => map.classList.toggle('is-running', e.isIntersecting), { threshold: 0.3 }).observe(map);
+}
+
+// ---- the orbit ----
+// Canvas's head: each model's card wired into the name's port for what it
+// carries, from the port on the card's left edge, drawn wherever the two
+// rest. The name's ports stand on its card and the models in the ring laid
+// beside it, so each place is read into the ring's frame. Places are read
+// with offsets, which leave out the cards' rise.
+for (const orbit of document.querySelectorAll('[data-orbit]')) {
+  const ring = orbit.querySelector('.cs-orbit-ring');
+  const pill = orbit.querySelector('.cs-orbit-pill');
+  const svg = ring.querySelector('.cs-orbit-wires');
+  const mid = (p) => [p.offsetLeft + p.offsetWidth / 2, p.offsetTop + p.offsetHeight / 2];
+  const wires = [...ring.querySelectorAll('.cs-tool')].map((tool) => {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('pathLength', '1');
+    path.style.setProperty('--p', tool.style.getPropertyValue('--p'));
+    path.style.setProperty('--k', tool.style.getPropertyValue('--k'));
+    svg.append(path);
+    return { tool, port: pill.querySelector(`.cs-orbit-port[data-port="${tool.dataset.port}"]`), path };
+  });
+  const draw = () => {
+    if (!ring.offsetWidth || getComputedStyle(svg).display === 'none') return;
+    svg.setAttribute('viewBox', `0 0 ${ring.offsetWidth} ${ring.offsetHeight}`);
+    for (const w of wires) {
+      const [px, py] = mid(w.port);
+      const x1 = pill.offsetLeft + px - ring.offsetLeft;
+      const y1 = pill.offsetTop + py - ring.offsetTop;
+      const [cx, cy] = mid(w.tool.querySelector('i'));
+      const x2 = w.tool.offsetLeft + cx;
+      const y2 = w.tool.offsetTop + cy;
+      const dx = Math.max(16, (x2 - x1) * 0.5);
+      const f = (n) => n.toFixed(1);
+      w.path.setAttribute('d', `M${f(x1)} ${f(y1)}C${f(x1 + dx)} ${f(y1)} ${f(x2 - dx)} ${f(y2)} ${f(x2)} ${f(y2)}`);
+    }
+  };
+  new ResizeObserver(draw).observe(orbit);
+  new ResizeObserver(draw).observe(ring);
+  document.fonts?.ready.then(draw);
+  draw();
 }
 
 // ---- zoom ----

@@ -252,19 +252,33 @@
       <section class="cs-sec" id="canvas" data-title="Canvas" data-chapter="canvas" aria-labelledby="h-canvas" style="--port: #8bd6d9">
         <header class="cs-chapter" data-rise>
           <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>01</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">first, the thing</span></div>
-          <h2 class="cs-chapter-title" id="h-canvas"><span class="sr-only">Chapter 1: </span>Canvas</h2>
-          <p class="cs-chapter-deck">a board where AI tools become nodes</p>
+          <!-- what the line says, drawn: four of the models Canvas runs, each
+               a slim node card, wired straight into the name, into its
+               port for what each carries (image, video, 3D) -->
+          <div class="cs-orbit" data-orbit>
+            <div class="cs-orbit-pill">
+              <h2 class="cs-chapter-title" id="h-canvas"><span class="sr-only">Chapter 1: </span>Canvas</h2>
+              <p class="cs-chapter-deck">AI tools become nodes</p>
+              <i class="cs-orbit-port" data-port="image" style="--dy: -15; --p: #8bd6d9" aria-hidden="true"></i>
+              <i class="cs-orbit-port" data-port="video" style="--dy: 0; --p: #ffb366" aria-hidden="true"></i>
+              <i class="cs-orbit-port" data-port="model3d" style="--dy: 15; --p: #7cc0e8" aria-hidden="true"></i>
+            </div>
+            <div class="cs-orbit-ring" aria-hidden="true">
+              <svg class="cs-orbit-wires"></svg>
+              <span class="cs-tool" data-port="image" style="--x: 56; --y: 0; --k: 0; --p: #8bd6d9"><i></i><b></b>flux-2-pro</span>
+              <span class="cs-tool" data-port="image" style="--x: 42; --y: 33.3; --k: 1; --p: #8bd6d9"><i></i><b></b>gpt-image-2</span>
+              <span class="cs-tool" data-port="video" style="--x: 54; --y: 66.7; --k: 2; --p: #ffb366"><i></i><b></b>veo3.1</span>
+              <span class="cs-tool" data-port="model3d" style="--x: 64; --y: 100; --k: 3; --p: #7cc0e8"><i></i><b></b>tripo-3.0</span>
+            </div>
+          </div>
         </header>
         <div class="cs-tile cs-lit cs-deck cs-after-lg" data-stepper data-auto="5200" data-rise style="--auto: 5200ms">
           <div class="cs-deck-head">
-            <div>
-              <p class="cs-tile-name">The sketchbook</p>
-              <p class="cs-tile-meta">three sheets, drawn before a single pixel</p>
-            </div>
+            <p class="cs-tile-name cs-deck-name">Wireframes<svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.2c14-2.1 30-2.9 47-2.4 19 .5 36 1.9 52 1.5 6-.2 11-.8 17-1.6" /></svg></p>
             <ol class="cs-deck-index" role="tablist" aria-label="Sheets">
-              <li><button type="button" role="tab" data-step="map" aria-selected="true"><b>01</b>the map<i aria-hidden="true"></i></button></li>
-              <li><button type="button" role="tab" data-step="ask"><b>02</b>just ask<i aria-hidden="true"></i></button></li>
-              <li><button type="button" role="tab" data-step="studio"><b>03</b>node = studio<i aria-hidden="true"></i></button></li>
+              <li><button type="button" role="tab" data-step="map" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="6" height="6" rx="1.6" /><rect x="15.5" y="3.5" width="6" height="6" rx="1.6" /><rect x="15.5" y="14.5" width="6" height="6" rx="1.6" /><path d="M8.5 12c3.6 0 3.4-5.5 7-5.5M8.5 12c3.6 0 3.4 5.5 7 5.5" /></svg>the map<i aria-hidden="true"></i></button></li>
+              <li><button type="button" role="tab" data-step="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.9 10.1 20.5 12 13.9 13.9 12 20.5 10.1 13.9 3.5 12 10.1 10.1Z" /></svg>just ask<i aria-hidden="true"></i></button></li>
+              <li><button type="button" role="tab" data-step="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h9M17.5 7h3M3.5 17h3M11.5 17h9" /><circle cx="15" cy="7" r="2.3" /><circle cx="9" cy="17" r="2.3" /></svg>node = studio<i aria-hidden="true"></i></button></li>
             </ol>
           </div>
           <div class="cs-deck-fan">
