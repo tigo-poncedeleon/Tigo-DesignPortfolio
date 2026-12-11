@@ -358,9 +358,34 @@ them saying where they go.
     app's repository.
   - Vicino's hero board runs when **Run the board** is pressed (the
     replica's own Run). The two ways to build play out as they come into
-    view. The brand book and the AI guide are the real pages, reading
-    themselves slowly (they hold still under the pointer), and the
-    component browser is the real one, to be used in place.
+    view. The System chapter reads Canvas for its rules, and numbers
+    none of them: a rule is pointed at where it stands and named. The
+    board is drawn again, large, with a handle for every wire as Canvas
+    draws them, and a cursor reads it a rule at a time, selecting each part
+    as a design tool does, with its token on the selection's corner. 2.1
+    is a selection of the rules, each its value as Canvas holds it beside
+    the token it became in code, each side labelled, and what it means; a
+    sticky camera holds a copy of the board and flies to each rule's part
+    as its row is read (it zooms by the board's own unit, so it draws sharp
+    at every size), a wire running across into the rule drawn as itself
+    beside it, and for the last row, "Even more", pulls back over the
+    whole board with every part of it marked. 2.2 wires the rules into
+    the three files the system is (tokens, components, the AI guide), a
+    handle for every wire on both ends, and the files' lines print in as
+    the wires land. Pointing at a rule, a
+    file, a line or a part of the board lights the rest of its chain in
+    all three (`css/vicino-system.css`, `js/vicino-system.js`, linked
+    from `vicino.html` alone). The Pulse chapter is the product built
+    from that system, running PRISMA's launch in a pane of glass tinted
+    with its spectrum: every page and tab of it works (Home, Strategy,
+    Calendar, Signal, Analytics, Campaigns, Vault and the approve queue),
+    a post can be scheduled, an asset used and a reply approved, and the
+    counts follow through every page. Beneath it, nine of the system's
+    rules can be picked to find every place each stands on the open page,
+    with its token on the selection; where a page holds none, the caption
+    names the page that does (`css/vicino-pulse.css`, `js/vicino-pulse.js`,
+    pictures in `assets/case/vicino/pulse/`). Pulse was drawn for the case
+    study from the real app, not copied from its code.
   - Next Level's interview answers as the chat does, after a beat. The
     nine versions of the mark are kept as a design tool keeps them, with
     Sebastien's two notes where he left them; the badge that shipped is
@@ -415,10 +440,11 @@ them saying where they go.
 - `vicino-ds/` is the Pulse design system's own documents (the brand book,
   the accent study, the home experiment, the component browser and
   library, the charts, the AI guide), copied unchanged from
-  `archive/v2-live-portfolio/vicino-ds/`. Every document window on `vicino.html`
-  opens its real file in a new tab, and three of them run it in place
-  (above). A few pictures inside them point outside the folder and are
-  missing, as they were on the old site.
+  `archive/v2-live-portfolio/vicino-ds/`. The System chapter's three
+  files open the brand book, the component browser and the guide, each in
+  a new tab, and the Pulse chapter's lip opens the brand book. A few
+  pictures inside them point outside the folder and are missing, as they
+  were on the old site.
 - `assets/case/` holds each case's pictures, copied from the old site's
   `Media/` and from the work's own repositories. PantryPal's phones are a
   layout sweep of the 1.3 build (October 2026) in the iPhone 16 Pro frame

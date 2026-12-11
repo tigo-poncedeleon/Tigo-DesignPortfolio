@@ -3850,32 +3850,11 @@ html[data-theme='ink'] .cs-spec-notes > [data-on] .cs-spec-n { color: #10292c; }
   .cs-spec-tabs button > span { width: 22px; height: 22px; font-size: 11px; }
 }
 
-/* ---- Vicino: the system, in one tile ---- */
-.cs-system { --ah: 380; }
 /* ---- Vicino: the library, a view at a time, running off the foot ---- */
 .cs-components { padding-bottom: 0; }
 .cs-components .cs-idea-head { margin-bottom: calc(24 * var(--u)); flex-wrap: wrap; }
 .cs-components-path { color: var(--tile-ink-2); text-align: right; }
-.cs-components-stage { height: calc(400 * var(--u)); margin-top: 0 !important; }
-.cs-components-stage .cs-window { align-self: start; }
 
-/* ---- Vicino: the two files the language was argued with, side by side,
-   so the two arguments are read against each other. (They stood one over
-   the other, each across the whole column so its numbers could be read,
-   which took two windows; each opens in its own tab for that.) ---- */
-.cs-decision-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* the two read row for row: each its name over its mark (the four accents,
-   the verdict), its line, its window and its file, every row level with
-   the other's, so the two dashboards stand side by side to be compared
-   (the verdict wrapped under one name and stood beside the other's
-   accents, and the second window stood 30 lower than the first) */
-.cs-decision-docs > .cs-tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
-.cs-decision-docs .cs-idea-head { flex-direction: column; align-items: flex-start; gap: calc(8 * var(--u)); }
-
-/* ---- Vicino: the guide, a window onto its top (the page itself reads on
-   down, js/case.js); its never list beside it is further on, "the guide,
-   and the list of what it must never do" ---- */
-.cs-guide-doc .cs-window { margin-top: 0 !important; aspect-ratio: 16 / 10; }
 .cs-review { --ah: 340; }
 
 
@@ -4285,10 +4264,6 @@ html:active-view-transition-type(case)::view-transition-old(case-nextlevel) {
    to one column, the words first, and the tiles that lay their work
    beside their words lay it under them instead. */
 @container lane (max-width: 500px) {
-  /* (the two decision files went on standing side by side, each a
-     phone's half, their paths broken over four lines and the pills that
-     open them cut off at the tile's edge) */
-  .cs-decision-docs { grid-template-columns: minmax(0, 1fr); }
   /* (the miniature board needs nothing here: it is drawn in its own
      unit, a 360th of its tile, so on a phone it is shrunk whole with the
      tile rather than squeezed) */
@@ -4297,7 +4272,6 @@ html:active-view-transition-type(case)::view-transition-old(case-nextlevel) {
   .cs-wide-words { padding: 0 28px 0 0; }
   .cs-wide-words > .cs-pill { margin-top: 20px; }
   .cs-tile > .cs-wide-art { margin-top: 24px; min-height: 0; height: 340px; }
-  .cs-components-stage { height: auto; }
   /* the browser's path takes its own line under the chips and reads from
      the left, its dot in the line (set to the right, it broke into a
      ragged block with its dot stranded at the far side) */
@@ -7996,124 +7970,6 @@ html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-nodes li { opacity: 0; scale: 
    pair and its replay still end inside a 1910 by 960 window */
 .cs-tile.cs-way > .cs-tile-name { margin-bottom: calc(16 * var(--u)); }
 
-/* ---- Vicino: the system's four principles, and its palette as a ramp ----
-   Both two to a row, beside the brand book: each principle a frosted chip
-   with its number before it, and the ten colours of the ramp in two runs
-   of five. (They stood four and ten across the whole column, over the
-   book, when the tile's words stood over its work.) */
-.cs-principles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(6 * var(--u));
-  margin-top: calc(18 * var(--u)) !important;
-  list-style: none;
-}
-.cs-principles li {
-  display: flex;
-  align-items: baseline;
-  gap: calc(10 * var(--u));
-  padding: calc(10 * var(--u)) calc(12 * var(--u));
-  border-radius: calc(12 * var(--u));
-  background: rgb(255 255 255 / 0.62);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
-  font-size: var(--t-small);
-  line-height: 1.3;
-  color: var(--pastel-ink);
-  text-wrap: balance;
-}
-.cs-principles b { font-weight: inherit; font-size: var(--t-micro); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; color: var(--accent); }
-.cs-system-label { margin-top: calc(22 * var(--u)) !important; margin-bottom: calc(10 * var(--u)); color: var(--tile-ink-2); }
-.cs-ramp {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: calc(12 * var(--u)) calc(3 * var(--u));
-  list-style: none;
-}
-.cs-ramp li { display: grid; gap: calc(3 * var(--u)); min-width: 0; font-size: max(10px, calc(11.5 * var(--u))); line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--tile-ink-2); }
-.cs-ramp i {
-  display: block;
-  height: calc(36 * var(--u));
-  margin-bottom: calc(6 * var(--u));
-  background: var(--c);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
-  transform-origin: 50% 100%;
-}
-/* each run of five is rounded at its own two ends */
-.cs-ramp li:nth-child(5n + 1) i { border-radius: calc(12 * var(--u)) 0 0 calc(12 * var(--u)); }
-.cs-ramp li:nth-child(5n) i { border-radius: 0 calc(12 * var(--u)) calc(12 * var(--u)) 0; }
-.cs-ramp b { font-weight: inherit; color: var(--pastel-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.rises .cs-system:not(.is-risen) .cs-ramp i { scale: 1 0; }
-.cs-system.is-risen .cs-ramp i { transition: scale 0.7s var(--ease-rise); }
-.cs-ramp li:nth-child(2) i { transition-delay: 40ms; } .cs-ramp li:nth-child(3) i { transition-delay: 80ms; }
-.cs-ramp li:nth-child(4) i { transition-delay: 120ms; } .cs-ramp li:nth-child(5) i { transition-delay: 160ms; }
-.cs-ramp li:nth-child(6) i { transition-delay: 200ms; } .cs-ramp li:nth-child(7) i { transition-delay: 240ms; }
-.cs-ramp li:nth-child(8) i { transition-delay: 280ms; } .cs-ramp li:nth-child(9) i { transition-delay: 320ms; }
-.cs-ramp li:nth-child(10) i { transition-delay: 360ms; }
-
-/* the accent study's four candidates, the winner ringed */
-.cs-accents { display: inline-flex; gap: calc(6 * var(--u)); }
-.cs-accents i { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
-.cs-accents i.is-won { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 0 0 calc(2.5 * var(--u)) #fff, 0 0 0 calc(4.5 * var(--u)) var(--deep); }
-
-/* ---- Vicino: the guide, and the list of what it must never do ----
-   The guide runs beside its never list, which is set as a check the
-   machine runs against itself: a dark editor's panel in the system's own
-   ink-800, every rule a red cross with its name and its reason, and the
-   conditions that fail the output at its foot, ticking in one by one as
-   the panel rises. */
-.cs-guide-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--gap);
-  align-items: stretch;
-}
-.cs-guide-pair .cs-guide-doc { display: flex; flex-direction: column; }
-.cs-guide-pair .cs-guide-doc .cs-window { flex: 1; aspect-ratio: auto; min-height: calc(320 * var(--u)); }
-.cs-tile.cs-lint {
-  padding: 0;
-  background: #1d1d1f;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 calc(40 * var(--u)) calc(60 * var(--u)) calc(-40 * var(--u)) rgb(0 0 0 / 0.55);
-  color: #e8eaed;
-}
-.cs-tile.cs-lint > * + * { margin-top: 0; }
-.cs-lint-head {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--u));
-  padding: calc(14 * var(--u)) calc(18 * var(--u));
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
-  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  font-size: var(--t-micro);
-  letter-spacing: 0;
-  color: #9aa3ad;
-}
-.cs-lint-head b { margin-left: auto; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #ffb366; }
-.cs-lint-lights { display: inline-flex; gap: calc(6 * var(--u)); }
-.cs-lint-lights i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: #3a3d43; }
-.cs-lint-lights i:first-child { background: #ff5f57; } .cs-lint-lights i:nth-child(2) { background: #febc2e; } .cs-lint-lights i:last-child { background: #28c840; }
-.cs-lint-list { padding: calc(4 * var(--u)) 0; list-style: none; }
-.cs-lint-list li {
-  display: grid;
-  grid-template-columns: calc(26 * var(--u)) minmax(0, 1fr);
-  column-gap: calc(6 * var(--u));
-  padding: calc(7 * var(--u)) calc(18 * var(--u));
-}
-.cs-lint-list li:nth-child(odd) { background: rgb(255 255 255 / 0.02); }
-.cs-lint-x { grid-row: 1 / 3; padding-top: calc(2 * var(--u)); font-size: var(--t-small); line-height: 1.2; color: #ff6b6b; }
-.cs-lint-list b { font-weight: 500; font-size: var(--t-small); line-height: 1.3; letter-spacing: 0; color: #f4f5f6; }
-.cs-lint-list span:last-child { font-size: var(--t-micro); line-height: 1.5; letter-spacing: 0.005em; color: #9aa3ad; text-wrap: pretty; }
-.cs-lint-fail {
-  padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u));
-  border-top: 1px dashed rgb(255 255 255 / 0.12);
-  font-size: var(--t-micro);
-  line-height: 1.55;
-  color: #9aa3ad;
-  text-wrap: pretty;
-}
-.cs-lint-fail b { font-weight: 400; color: #ffb366; }
-html.rises .cs-lint:not(.is-risen) .cs-lint-list li { opacity: 0; translate: calc(-8 * var(--u)) 0; }
-.cs-lint.is-risen .cs-lint-list li { transition: opacity 0.3s ease, translate 0.5s var(--ease-rise); transition-delay: calc(var(--i) * 110ms + 250ms); }
-
 /* ---- Vicino: ninety findings, on the severity ladder ----
    One bar, cut by severity in the system's own colours (its red for a
    blocker, amber for friction, cyan for polish), each part as wide as
@@ -8443,7 +8299,6 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   .cs-belt-stats { grid-template-columns: minmax(0, 1fr); padding: 0 28px; }
   .cs-belts { padding: 28px 0; }
   .cs-lessons.is-three { grid-template-columns: minmax(0, 1fr); }
-  .cs-guide-pair { grid-template-columns: minmax(0, 1fr); }
   .cs-stats.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-stats.is-five > *, .cs-stats.is-five > :nth-child(n + 4) { grid-column: auto; }
   .cs-stats.is-five > :last-child { grid-column: 1 / -1; }
@@ -8515,7 +8370,6 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   .cs-belt-stats dd { font-size: 44px; }
   .cs-reel-track .cs-phone { width: 210px; }
   .cs-reel-track { gap: 24px; padding: 8px 24px; }
-  .cs-ramp li { font-size: 10px; }
   /* on a phone the story map runs sideways out to the window's edges */
   .cs-storymap { margin-inline: calc(-1 * var(--gutter-l)); padding-inline: var(--gutter-l); scroll-padding-inline: var(--gutter-l); }
 }
@@ -8532,7 +8386,7 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   /* the question's mark is there as the words are */
   .cs-chapter-rule, .cs-pin-mark path, .cs-look-paint li, .cs-kitchen-chef, .cs-kitchen-food li,
   .cs-hmw-q mark, .cs-hub-dark,
-  .cs-plate img, .cs-split-bar i, .cs-nodemap-nodes li, .cs-nodemap-wire, .cs-deck-sheet, .cs-tool, .cs-orbit-wires path, .cs-orbit-port, .cs-ramp i, .cs-lint-list li, .cs-severity-bar i,
+  .cs-plate img, .cs-split-bar i, .cs-nodemap-nodes li, .cs-nodemap-wire, .cs-deck-sheet, .cs-tool, .cs-orbit-wires path, .cs-orbit-port, .cs-severity-bar i,
   .cs-construct-lines > *, .cs-construct-tag, .cs-pillars-row li, .cs-pin-arrow path,
   .cs-odo-d > span, .cs-storymap-pic, .cs-storymap-pic img, .cs-pin-paper, .cs-rail, .cs-rail a span {
     transition-duration: 0.01s !important;
@@ -8575,15 +8429,6 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
 }
 .cs[data-case='vicino'] .cs-tile.cs-sheet { background: var(--glass-sheen), var(--surface); }
 .cs[data-case='vicino'] :is(.cs-lit, .cs-storymap-pic, .cs-tile.cs-sheet, .cs-stat, .cs-intro-film:not(.is-drop)) { box-shadow: var(--glass-edge); }
-/* the lint is dark glass: its edge lit faintly, its sheen fainter still */
-.cs[data-case='vicino'] .cs-tile.cs-lint {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 18%, rgb(255 255 255 / 0) 82%, rgb(255 255 255 / 0.03)), #1d1d1f;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    inset 0 -1px 0 rgb(255 255 255 / 0.05),
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    0 0 0 1px rgb(0 0 0 / 0.2);
-}
 @media (hover: hover) {
   .cs[data-case='vicino'] :is(.cs-lift:hover, .cs-intro-film:not(.is-drop):hover),
   .cs[data-case='vicino'] .cs-storymap a:hover .cs-storymap-pic { box-shadow: var(--glass-edge); }

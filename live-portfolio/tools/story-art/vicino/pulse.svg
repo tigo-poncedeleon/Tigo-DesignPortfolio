@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640">
+  <!-- 03 Pulse: the system, built into the product, as one node holding
+       Pulse's queue, each post at its own step of the run and the signal
+       climbing under them, and the agent holding the ready pill's
+       selection by its corner, its token on a tag in its other hand, in
+       the chapter's orange -->
+  <style>
+    .p { stroke: #1d1d1f; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+    .q { stroke: #1d1d1f; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+    .q:not([fill]) { fill: none; }
+    .hand { font-family: 'Chalkboard SE', 'Noteworthy', cursive; fill: #1d1d1f; }
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+    .port { fill: #ffb366; stroke: #1d1d1f; stroke-width: 4.5; }
+    .sel { fill: none; stroke: #1c6f78; stroke-width: 4; stroke-linejoin: round; }
+    .grip { fill: #fff; stroke: #1c6f78; stroke-width: 3.5; }
+  </style>
+  <defs>
+    <filter id="hand" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="23" />
+      <feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="10" /></filter>
+  </defs>
+
+  <g fill="#1c6f78" opacity="0.18" filter="url(#lift)">
+    <rect x="76" y="148" width="404" height="364" rx="24" />
+    <rect x="566" y="226" width="100" height="90" rx="18" />
+  </g>
+
+  <g filter="url(#hand)">
+    <!-- the product -->
+    <rect x="70" y="132" width="404" height="364" rx="24" fill="#fff" class="p" />
+    <text x="98" y="176" class="hand" font-size="22" font-weight="700">PULSE</text>
+    <rect x="186" y="156" width="96" height="28" rx="14" fill="#ffe2c4" class="q" />
+    <text x="234" y="176" text-anchor="middle" class="hand" font-size="16">product</text>
+    <circle cx="70" cy="314" r="9" class="port" />
+    <circle cx="474" cy="314" r="9" class="port" />
+
+    <!-- its queue: a post ready, a post building, a post queued -->
+    <rect x="96" y="210" width="52" height="52" rx="11" fill="#ffe2c4" class="q" />
+    <path d="M122 222 L 137 249 H 107 Z" fill="#fff" class="q" />
+    <path d="M168 228 H 316" stroke="#1d1d1f" style="stroke-width:9" stroke-linecap="round" />
+    <path d="M168 250 H 266" class="q" />
+    <rect x="342" y="220" width="100" height="32" rx="16" fill="#d8f7fb" class="q" />
+    <path d="M356 236 l 6 6 l 11 -13" fill="none" stroke="#0d7685" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="408" y="243" text-anchor="middle" class="hand" font-size="16" style="fill:#0d7685">ready</text>
+
+    <rect x="96" y="282" width="52" height="52" rx="11" fill="#e6e6fc" class="q" />
+    <circle cx="122" cy="308" r="11" fill="#fff" class="q" />
+    <path d="M168 300 H 298" stroke="#1d1d1f" style="stroke-width:9" stroke-linecap="round" />
+    <path d="M168 322 H 316" stroke="#d6d6f8" style="stroke-width:7" stroke-linecap="round" />
+    <path d="M168 322 H 260" stroke="#9b9cf1" style="stroke-width:7" stroke-linecap="round" />
+    <rect x="342" y="292" width="100" height="32" rx="16" fill="#e6e6fc" class="q" />
+    <circle cx="362" cy="308" r="5" fill="#6366f1" />
+    <text x="404" y="315" text-anchor="middle" class="hand" font-size="16" style="fill:#4f46e5">62%</text>
+
+    <rect x="96" y="354" width="52" height="52" rx="11" fill="#eef3f3" class="q" />
+    <path d="M108 394 L 120 380 L 128 388 L 134 383 L 142 393" class="q" />
+    <path d="M168 372 H 288" stroke="#1d1d1f" style="stroke-width:9" stroke-linecap="round" />
+    <path d="M168 394 H 238" class="q" />
+    <rect x="342" y="364" width="100" height="32" rx="16" fill="#f1f3f4" class="q" />
+    <circle cx="360" cy="380" r="5" fill="#b9bec0" />
+    <text x="404" y="387" text-anchor="middle" class="hand" font-size="16" style="fill:#5f6369">queued</text>
+
+    <!-- and the signal under them, climbing -->
+    <path d="M98 466 C 126 464 142 454 166 457 S 206 444 232 446 S 276 432 302 434 S 356 418 438 410" fill="none" stroke="#49e0f5" stroke-width="6" stroke-linecap="round" />
+    <circle cx="440" cy="410" r="7" fill="#49e0f5" class="q" />
+
+    <!-- the rule, found: the ready pill selected where it stands -->
+    <rect x="332" y="210" width="120" height="52" class="sel" />
+    <rect x="327" y="205" width="10" height="10" class="grip" />
+    <rect x="447" y="205" width="10" height="10" class="grip" />
+    <rect x="327" y="257" width="10" height="10" class="grip" />
+    <rect x="447" y="257" width="10" height="10" class="grip" />
+
+    <!-- the agent, holding the selection by its corner, its token in the
+         other hand -->
+    <path d="M566 282 Q 516 270 462 216" class="q" />
+    <circle cx="458" cy="212" r="10" fill="#fff" class="q" />
+    <rect x="566" y="210" width="100" height="90" rx="18" fill="#fff" class="p" />
+    <circle cx="600" cy="248" r="6" fill="#1d1d1f" /><circle cx="634" cy="248" r="6" fill="#1d1d1f" />
+    <path d="M602 270 q15 10 30 0" class="q" />
+    <path d="M592 232 q8 -6 16 0 M626 232 q8 -6 16 0" class="q" />
+    <path d="M616 210 V 184" class="q" /><circle cx="616" cy="176" r="8" fill="#ffb366" class="q" />
+    <path d="M666 276 Q 694 300 690 340" class="q" />
+    <rect x="612" y="342" width="160" height="38" rx="10" fill="#1c6f78" class="q" />
+    <rect x="626" y="355" width="12" height="12" rx="3" fill="#49e0f5" stroke="#fff" stroke-width="2" />
+    <text x="648" y="368" class="mono" font-size="16" font-weight="700" fill="#fff">--cyan-700</text>
+
+    <path d="M520 150 h22 M531 139 v22 M600 520 h22 M611 509 v22" class="q" />
+  </g>
+</svg>

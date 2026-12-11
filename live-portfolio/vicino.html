@@ -40,8 +40,20 @@
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/nav.css" />
+  <!-- the Pulse chapter: Pulse's Home drawn in the page, and the rules
+       found in it (js/vicino-pulse.js); its stylesheet loads Manrope -->
+  <link rel="stylesheet" href="css/vicino-pulse.css" />
+  <script type="module" src="js/vicino-pulse.js"></script>
   <link rel="stylesheet" href="css/case.css" />
+  <!-- the System chapter: Canvas read for its rules, wired into the three
+       files (js/vicino-system.js). The board is drawn in Manrope, Canvas's
+       own face and the one its rules name, as canvas.html loads it. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&amp;display=swap" />
+  <link rel="stylesheet" href="css/vicino-system.css" />
   <script type="module" src="js/case.js"></script>
+  <script type="module" src="js/vicino-system.js"></script>
   <!-- Vercel Web Analytics, and ?va-ignore=1 to stop it counting you
        (index.html says how) -->
   <script>
@@ -180,7 +192,7 @@
         <ol class="cs-storymap is-wired" style="--n: 4" data-rise aria-label="The story, in four chapters">
           <li style="--port: #8bd6d9"><a href="#canvas"><span class="cs-storymap-pic"><img src="assets/case/vicino/story/canvas.webp" width="800" height="640" alt="" loading="lazy" /><span class="cs-chapter-num" aria-hidden="true">01</span></span><b>Canvas</b><span class="cs-storymap-when">first, the thing</span></a></li>
           <li style="--port: #9b9cf1"><a href="#system"><span class="cs-storymap-pic"><img src="assets/case/vicino/story/system.webp" width="800" height="640" alt="" loading="lazy" /><span class="cs-chapter-num" aria-hidden="true">02</span></span><b>System</b><span class="cs-storymap-when">then its language</span></a></li>
-          <li style="--port: #ffb366"><a href="#guide"><span class="cs-storymap-pic"><img src="assets/case/vicino/story/guide.webp" width="800" height="640" alt="" loading="lazy" /><span class="cs-chapter-num" aria-hidden="true">03</span></span><b>The AI guide</b><span class="cs-storymap-when">then the machines</span></a></li>
+          <li style="--port: #ffb366"><a href="#pulse"><span class="cs-storymap-pic"><img src="assets/case/vicino/story/pulse.webp" width="800" height="640" alt="" loading="lazy" /><span class="cs-chapter-num" aria-hidden="true">03</span></span><b>Pulse</b><span class="cs-storymap-when">then the product</span></a></li>
           <li style="--port: #7cc0e8"><a href="#at-work"><span class="cs-storymap-pic"><img src="assets/case/vicino/story/at-work.webp" width="800" height="640" alt="" loading="lazy" /><span class="cs-chapter-num" aria-hidden="true">04</span></span><b>At work</b><span class="cs-storymap-when">then the pen</span></a></li>
         </ol>
       </section>
@@ -459,115 +471,821 @@
         </div>
       </section>
 
-      <!-- 02 SYSTEM: the language behind Pulse, in one tile -->
+      <!-- 02 SYSTEM: the language behind Pulse, shown as where it came from,
+           in three moves (css/vicino-system.css, js/vicino-system.js).
+           The board: Canvas drawn again, large, as it opens (a prompt, the
+           picture it made, and that picture wired on, a handle to each wire
+           as Canvas draws them, into a video waiting on its Generate and a
+           3D model mid-run), then read by a cursor for the choices it had
+           already made, each selected where it stands and labelled with the
+           token it became. 2.1, the rules: a selection down one side, a
+           camera on the board beside them that flies to where each was taken
+           from as it is read, and a wire from the part to the rule. 2.2, the
+           files: the tokens, the components and the guide as nodes on
+           Canvas's own ground, every rule wired into the files that hold it,
+           each file's face holding the lines its rules became, and each a
+           way into the real one. Pointed at anywhere, a rule lights in all
+           three. (The chapter was a brand book in a window beside four
+           principles and a palette, then the accent study, the home
+           experiment and the component browser; Tigo found it word upon word
+           and file upon file and wanted the story the files tell, shown. A
+           first pass held all of it in one tile; a second set the rules in a
+           table of small zooming thumbnails, numbered, with coloured dots
+           for the files. Tigo wanted no numbering anywhere, and the
+           thumbnails sharper and the table livelier.) -->
       <section class="cs-sec" id="system" data-title="System" data-chapter="system" aria-labelledby="h-system" style="--port: #9b9cf1">
         <header class="cs-chapter" data-rise>
           <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>02</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">then its language</span></div>
           <h2 class="cs-chapter-title" id="h-system"><span class="sr-only">Chapter 2: </span>System</h2>
-          <p class="cs-chapter-deck">the design language behind Pulse</p>
-          <p class="cs-text">With my colleagues I helped create <strong>the design system behind Pulse</strong>, Vicino’s marketing-analytics side: <strong>356 tokens in one truth-source file</strong>, and a brand book that ships as a website, because the best handoff is the real thing.</p>
+          <p class="cs-chapter-deck">read off the canvas</p>
+          <p class="cs-text">With my colleagues I built <strong>Pulse’s design system</strong> on what Canvas had already decided: <strong>its rules read off the board</strong>, written into three files.</p>
         </header>
-        <div class="cs-tile cs-lit cs-wide cs-system cs-after-lg" data-rise>
-          <div class="cs-wide-words">
-            <p class="cs-eyebrow is-url"><span class="cs-live-dot" aria-hidden="true"></span>live · vicino-ds / brand.html</p>
-            <p class="cs-tile-name">Pulse / Post</p>
-            <ol class="cs-principles" role="list" aria-label="Four principles">
-              <li><b>01</b>command, not clutter</li>
-              <li><b>02</b>cyan earns attention</li>
-              <li><b>03</b>readable at speed</li>
-              <li><b>04</b>one strong anchor</li>
+        <div class="cs-tile cs-sys cs-sys-stage cs-after-lg" data-sys-board data-rise>
+          <div class="cs-sys-window">
+            <div class="cs-sys-board" role="img" aria-label="Canvas, drawn simply: a Text Prompt node wired into an Image node, which is selected and holds its picture; the Image wired on, from a handle for each, into a Video node waiting on its Generate button and a 3D Model node mid-run; with the board’s rail, its pills and its toolbar. A cursor reads some of its choices, selecting each where it stands and naming the token it became.">
+              <svg class="cs-sys-edges" viewBox="0 0 864 470" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M296 241C320 241 320 137 344 137" style="--e: #9b9cf1" />
+                <path d="M564 137C588 137 588 121 612 121" style="--e: #8bd6d9" />
+                <path d="M564 162.5C590 162.5 586 327 612 327" style="--e: #8bd6d9" />
+              </svg>
+              <span class="cs-sys-patch" data-mark="wash" data-lens="wash"></span>
+              <span class="cs-sys-brand" data-mark="face" data-lens="face"><svg viewBox="0 0 26 26"><path d="M4.5 20.5V13.5L11 17Z" /><path d="M21.5 5.5V12.5L15 9Z" /><path d="M4.5 13.5 21.5 5.5" /><path d="M4.5 20.5 21.5 12.5" /></svg><b>Test run</b><svg class="is-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" /></svg></span>
+              <span class="cs-sys-pills"><span><svg viewBox="0 0 16 16"><circle cx="4.5" cy="8" r="1.9" /><circle cx="11.5" cy="4" r="1.9" /><circle cx="11.5" cy="12" r="1.9" /><path d="M6.2 7.2 9.8 4.9M6.2 8.8l3.6 2.3" /></svg>Share</span><span><svg viewBox="0 0 16 16"><path d="M8 10.5V3M5.2 5.6 8 2.8l2.8 2.8M3 10.5V12a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 13 12v-1.5" /></svg>Publish</span><span><svg viewBox="0 0 16 16"><path d="M8.8 2.5 4.5 9h3l-.3 4.5L11.5 7h-3Z" /></svg>45</span><span class="is-run" data-mark="ice"><svg class="is-fill" viewBox="0 0 16 16"><path d="M5.2 3.6 12 8l-6.8 4.4Z" /></svg>Run again</span></span>
+              <span class="cs-sys-rail"><i class="is-add" data-mark="ink"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg></i><i class="is-agent"><svg viewBox="0 0 16 16"><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z" /></svg></i><i><svg viewBox="0 0 16 16"><path d="M8 2.25 13.25 5.1v5.8L8 13.75 2.75 10.9V5.1Z" /><path d="M2.9 5.2 8 8l5.1-2.8M8 8v5.6" /></svg></i><i><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" /><path d="M2.4 8h11.2M8 2.4c2.2 2 2.2 9.2 0 11.2M8 2.4c-2.2 2-2.2 9.2 0 11.2" /></svg></i><i><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.4" height="4.4" rx="1.2" /><rect x="2.5" y="9.1" width="4.4" height="4.4" rx="1.2" /><rect x="9.1" y="5.8" width="4.4" height="4.4" rx="1.2" /></svg></i><b>V</b></span>
+              <span class="cs-sys-node is-text" data-mark="depth" style="--x: 100; --y: 196; --w: 196">
+                <span class="cs-sys-head"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><path d="M2.75 4.25h7.5M6.5 4.25v8.5M5 12.75h3" /><path d="M12.75 7.25v5.5M11.9 7.25h1.7M11.9 12.75h1.7" /></svg></i><b data-mark="text">Text Prompt</b></span>
+                <span class="cs-sys-well is-words" data-mark="text" data-lens="text">Eden Hazard dribbling by defenders with remarkable ease and grace</span>
+                <i class="cs-sys-port is-out" style="--p: #9b9cf1; --py: 45"></i>
+                <i class="cs-sys-port is-out is-free" style="--p: #9b9cf1; --py: 70.5"></i>
+              </span>
+              <span class="cs-sys-node is-image is-sel" data-mark="cyan" data-lens="cyan" style="--x: 344; --y: 92; --w: 220">
+                <span class="cs-sys-head"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2.25" /><circle cx="5.9" cy="6.3" r="1.1" /><path d="m2.6 11.4 3.3-2.8a.9.9 0 0 1 1.15 0l1.75 1.5 1.3-1a.9.9 0 0 1 1.1.02l2.4 1.9" /></svg></i><b>Image</b><em data-mark="ice" data-lens="ice">flux-2-pro</em><i class="cs-sys-chip" data-mark="run"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></i></span>
+                <span class="cs-sys-well is-art"><img src="assets/case/vicino/canvas/vi-canvas-out-1.webp" width="700" height="529" alt="" loading="lazy" decoding="async" /></span>
+                <i class="cs-sys-port is-in" style="--p: #9b9cf1; --py: 45"></i>
+                <i class="cs-sys-port is-out" style="--p: #8bd6d9; --py: 45"></i>
+                <i class="cs-sys-port is-out" style="--p: #8bd6d9; --py: 70.5"></i>
+                <i class="cs-sys-port is-out is-free" style="--p: #8bd6d9; --py: 96"></i>
+              </span>
+              <span class="cs-sys-node is-video" data-mark="radius" data-lens="radius" style="--x: 612; --y: 76; --w: 220">
+                <span class="cs-sys-head"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><rect x="2.25" y="3.25" width="11.5" height="9.5" rx="2.25" /><path class="is-fill" d="M6.6 6.1v3.8l3.1-1.9Z" /></svg></i><b>Video</b><em>veo3.1</em><i class="cs-sys-chip"><svg class="is-fill" viewBox="0 0 16 16"><path d="M5.2 3.6 12 8l-6.8 4.4Z" /></svg></i></span>
+                <span class="cs-sys-well is-gen" data-mark="radius"><svg viewBox="0 0 16 16"><rect x="2.25" y="3.25" width="11.5" height="9.5" rx="2.25" /><path d="M6.6 6.1v3.8l3.1-1.9Z" /></svg><span class="cs-sys-gen" data-mark="ink" data-lens="ink"><svg class="is-fill" viewBox="0 0 16 16"><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z" /></svg>Generate</span></span>
+                <i class="cs-sys-port is-in" style="--p: #8bd6d9; --py: 45"></i>
+                <i class="cs-sys-port is-out is-free" style="--p: #ffb366; --py: 45"></i>
+              </span>
+              <span class="cs-sys-node is-model3d" data-lens="run" style="--x: 612; --y: 282; --w: 220">
+                <span class="cs-sys-head"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><path d="M8 2.25 13.25 5.1v5.8L8 13.75 2.75 10.9V5.1Z" /><path d="M2.9 5.2 8 8l5.1-2.8M8 8v5.6" /></svg></i><b>3D Model</b><em>tripo-3.0</em><i class="cs-sys-chip is-busy" data-mark="run"><i></i></i></span>
+                <span class="cs-sys-well is-wait"><b>Generating</b><span>0:07</span></span>
+                <span class="cs-sys-bar" data-mark="run"><i></i></span>
+                <i class="cs-sys-port is-in" style="--p: #8bd6d9; --py: 45"></i>
+                <i class="cs-sys-port is-out is-free" style="--p: #7cc0e8; --py: 45"></i>
+              </span>
+              <span class="cs-sys-tools" data-mark="depth" data-lens="depth"><i class="is-on" data-mark="ice"><svg viewBox="0 0 16 16"><path d="M4.2 2.4 12 8.2l-3.6.7 1.9 4-1.7.8-1.9-4-2.5 2.3Z" /></svg></i><i><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12M8 2 6.2 3.8M8 2l1.8 1.8M8 14l-1.8-1.8M8 14l1.8-1.8M2 8l1.8-1.8M2 8l1.8 1.8M14 8l-1.8-1.8M14 8l-1.8 1.8" /></svg></i><s></s><i><svg viewBox="0 0 16 16"><path d="M6.5 3.5 3 7l3.5 3.5M3 7h7a3 3 0 0 1 0 6H7.5" /></svg></i><i><svg viewBox="0 0 16 16"><path d="M9.5 3.5 13 7l-3.5 3.5M13 7H6a3 3 0 0 0 0 6h2.5" /></svg></i><s></s><b>49%</b><s></s><i><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4" /><path d="m10.3 10.3 3.3 3.3M5 7h4" /></svg></i><i><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4" /><path d="m10.3 10.3 3.3 3.3M5 7h4M7 5v4" /></svg></i><s></s><i><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9.2 6.8M6.5 13.5h-4v-4M2.5 13.5l4.3-4.3" /></svg></i></span>
+              <span class="cs-sys-marks" aria-hidden="true"><svg class="cs-sys-veil"><mask id="cs-sys-hole" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#fff" /><g fill="#000"></g></mask><rect width="100%" height="100%" mask="url(#cs-sys-hole)" /></svg><span class="cs-sys-cursor"><svg viewBox="0 0 16 16"><path d="M4.2 2.4 12 8.2l-3.6.7 1.9 4-1.7.8-1.9-4-2.5 2.3Z" /></svg></span></span>
+            </div>
+            <button type="button" class="cs-sys-replay" data-sys-replay aria-label="Read the board again"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.1 THE RULES: a selection of what was read off the board, down
+           one side, and beside them a camera on the board (the board itself
+           again, drawn by the script) that flies to where each was taken
+           from as it is read, the part selected and labelled as on the board
+           above, and a wire run from the part to its rule. Each rule: drawn
+           as itself, its name, its value as Canvas holds it beside the token
+           it became in code, each side labelled, and what it means. The last
+           row says these are only some: the camera pulls back over the whole
+           board and marks every part of it. data-tag is what the camera's
+           label says. (The rules once showed the replica's own variable beside
+           the token; and the drawing the wire runs into once had an input
+           handle on its edge, which Tigo did not want.) -->
+      <section class="cs-sec is-part" data-title="Example rules" data-chapter="system" aria-labelledby="h-rules">
+        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">2.1</span><h3 id="h-rules">Example rules</h3><p>a few of many, taken from the board</p></header>
+        <div class="cs-tile cs-sheet cs-sys cs-sys-ledger" data-sys-table data-rise>
+          <div class="cs-sys-cam" aria-hidden="true"><span class="cs-sys-lens"></span></div>
+          <div class="cs-sys-reel">
+            <ol class="cs-sys-steps">
+              <li data-rule="wash" data-tag="--stage #eef3f3">
+                <span aria-hidden="true" class="cs-sys-spec is-wash"></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Wash</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><i style="--c: #eef3f3"></i>#eef3f3</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--stage</code></span></p>
+                  <p>the ground under every page</p>
+                </div>
+              </li>
+              <li data-rule="ink" data-tag="--ink-800 #1d1d1f">
+                <span aria-hidden="true" class="cs-sys-spec is-ink"><i><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg></i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Ink</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><i style="--c: #1d1d1f"></i>#1d1d1f</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--ink-800</code></span></p>
+                  <p>one dark action to a surface</p>
+                </div>
+              </li>
+              <li data-rule="cyan" data-tag="--cyan-500 #49e0f5">
+                <span aria-hidden="true" class="cs-sys-spec is-cyan"><i></i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Cyan</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><i style="--c: #49e0f5"></i>#49e0f5</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--cyan-500</code></span></p>
+                  <p>focus and ready, never a fill</p>
+                </div>
+              </li>
+              <li data-rule="ice" data-tag="--cyan-700 #0d7685">
+                <span aria-hidden="true" class="cs-sys-spec is-ice"><i>flux-2</i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Ice</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><i class="is-on" style="--c: #0d7685; --o: #e5fbff"></i>#0d7685</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--cyan-700</code></span></p>
+                  <p>teal on ice means ready</p>
+                </div>
+              </li>
+              <li data-rule="text" data-tag="--text-*">
+                <span aria-hidden="true" class="cs-sys-spec is-text"><i>A</i><i>A</i><i>A</i><i>A</i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Greys</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><i class="is-ramp"></i>four greys</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--text-*</code></span></p>
+                  <p>tone before a border</p>
+                </div>
+              </li>
+              <li data-rule="radius" data-tag="--radius-lg · --radius-md">
+                <span aria-hidden="true" class="cs-sys-spec is-radius"><i><i></i></i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Radii</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span>16px · 12px</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--radius-*</code></span></p>
+                  <p>never the same twice in a stack</p>
+                </div>
+              </li>
+              <li data-rule="face" data-tag="--font-sans Manrope">
+                <span aria-hidden="true" class="cs-sys-spec is-face"><i>Aa</i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Face</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span><span class="is-face">Manrope</span></span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--font-sans</code></span></p>
+                  <p>one face for every word</p>
+                </div>
+              </li>
+              <li data-rule="depth" data-tag="--shadow-*">
+                <span aria-hidden="true" class="cs-sys-spec is-depth"><i></i><i></i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>Depth</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span>card · toolbar</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--shadow-*</code></span></p>
+                  <p>shadow follows height</p>
+                </div>
+              </li>
+              <li data-rule="run" data-tag="--state-*">
+                <span aria-hidden="true" class="cs-sys-spec is-run"><i></i><i></i><i></i><i><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></i></span>
+                <div class="cs-sys-rule">
+                  <p><button type="button" aria-pressed="false"><b>States</b></button></p>
+                  <p class="cs-sys-swap"><span class="is-canvas"><small>Canvas</small><span>Generating</span></span><svg class="cs-sys-to" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15.5 1.5 19 5l-3.5 3.5" /></svg><span class="sr-only">becomes</span><span class="is-code"><small>CSS token</small><code>--state-*</code></span></p>
+                  <p>a run’s states, one ladder</p>
+                </div>
+              </li>
+              <li class="cs-sys-more" data-more>
+                <span aria-hidden="true" class="cs-sys-spec is-more"><i style="--c: #1d1d1f"></i><i style="--c: #49e0f5"></i><i style="--c: #e5fbff"></i><i style="--c: #9b9cf1"></i><i style="--c: #8a8e95"></i><i style="--c: #ffb366"></i><i style="--c: #0d7685"></i><i style="--c: #eef3f3"></i><i style="--c: #7cc0e8"></i><i style="--c: #6366f1"></i><i style="--c: #f19a08"></i><i style="--c: #b9bec0"></i></span>
+                <div class="cs-sys-rule">
+                  <p><b>Even more</b></p>
+                  <p>this is just a selection of what was taken</p>
+                </div>
+              </li>
             </ol>
-            <p class="cs-eyebrow cs-system-label">the palette, straight from tokens.css</p>
-            <ul class="cs-ramp" role="list">
-              <li style="--c: #eef3f3"><i></i><b>stage</b>#eef3f3</li>
-              <li style="--c: #ffffff"><i></i><b>surface</b>#ffffff</li>
-              <li style="--c: #1d1d1f"><i></i><b>ink-800</b>#1d1d1f</li>
-              <li style="--c: #49e0f5"><i></i><b>cyan-500</b>#49e0f5</li>
-              <li style="--c: #0d7685"><i></i><b>cyan-700</b>#0d7685</li>
-              <li style="--c: #43ba51"><i></i><b>green</b>#43ba51</li>
-              <li style="--c: #3987f3"><i></i><b>blue</b>#3987f3</li>
-              <li style="--c: #f19a08"><i></i><b>amber</b>#f19a08</li>
-              <li style="--c: #ef4444"><i></i><b>red</b>#ef4444</li>
-              <li style="--c: #6366f1"><i></i><b>purple</b>#6366f1</li>
-            </ul>
           </div>
-          <a class="cs-window cs-doc cs-live-doc cs-wide-art" href="vicino-ds/brand.html" target="_blank" rel="noopener" data-live="vicino-ds/brand.html" data-live-w="1180" data-live-scroll><img src="assets/case/vicino/vi-brand-book.webp" width="1188" height="1244" alt="The Pulse / Post design system’s brand book, a web page of brand foundations" loading="lazy" decoding="async" /><span class="cs-doc-open" aria-hidden="true">open the brand book<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span><span class="sr-only"> (opens the real file in a new tab)</span></a>
+          <svg class="cs-sys-thread" aria-hidden="true"><path class="cs-sys-wire" /><circle r="4" /></svg>
         </div>
       </section>
 
-      <!-- 2.1 DECISIONS: the two real files the language was argued with -->
-      <section class="cs-sec is-part" data-title="Decisions" data-chapter="system" aria-labelledby="h-decisions">
-        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">2.1</span><h3 id="h-decisions">Decisions, shown</h3><p>how the language got chosen</p>
-          <p class="cs-text">Design systems are <strong>arguments settled with evidence</strong>: four candidate accents on identical dashboards, where cyan won, and one whole screen pushed to the edge of too much cyan.</p>
-        </header>
-        <div class="cs-grid cs-decision-docs cs-after-lg">
-          <figure class="cs-tile cs-lit" data-rise>
-            <div class="cs-idea-head"><p class="cs-tile-name">Accent study</p><span class="cs-accents" aria-label="The four candidates; cyan won"><i style="--c: #49e0f5" class="is-won"></i><i style="--c: #75fb90"></i><i style="--c: #ead025"></i><i style="--c: #6648f6"></i></span></div>
-            <p class="cs-tile-meta">four accents, one dashboard</p>
-            <a class="cs-window cs-doc" href="vicino-ds/accent-study.html" target="_blank" rel="noopener"><img src="assets/case/vicino/vi-accent-study.webp" width="1512" height="900" alt="The accent study: identical dashboards in cyan, green, yellow and violet" loading="lazy" decoding="async" /><span class="cs-doc-open" aria-hidden="true">open the accent study<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span><span class="sr-only"> (opens the real file in a new tab)</span></a>
-            <figcaption class="cs-cap">design-system / comparisons / <span class="cs-nw">dashboard-accent-comparison.html</span></figcaption>
-          </figure>
-          <figure class="cs-tile cs-lit" data-rise>
-            <div class="cs-idea-head"><p class="cs-tile-name">Home experiment</p><span class="cs-verdict">how far the cyan can go</span></div>
-            <p class="cs-tile-meta">one whole screen, at the edge of too much</p>
-            <a class="cs-window cs-doc" href="vicino-ds/home-experiment.html" target="_blank" rel="noopener"><img src="assets/case/vicino/vi-home-experiment.webp" width="1512" height="900" alt="The home cyan experiment: a whole home screen testing how far the accent can go" loading="lazy" decoding="async" /><span class="cs-doc-open" aria-hidden="true">open the experiment<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span><span class="sr-only"> (opens the real file in a new tab)</span></a>
-            <figcaption class="cs-cap">design-system / experiments / <span class="cs-nw">home-cyan-experiment.html</span></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- 2.2 COMPONENTS: the library, a view at a time -->
-      <section class="cs-sec is-part" data-title="Components" data-chapter="system" aria-labelledby="h-components">
-        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">2.2</span><h3 id="h-components">Components</h3><p>62 components, one truth source</p>
-          <p class="cs-text">Each one <strong>a plain HTML and CSS pair</strong> behind the same 356 tokens, with its states, and <strong>drift-checked in CI</strong>. The browser below is the real one: pick any component.</p>
-        </header>
-        <div class="cs-tile cs-lit cs-components cs-after-lg" data-stepper data-rise>
-          <div class="cs-idea-head">
-            <div class="cs-chips" role="tablist" aria-label="Views of the library">
-              <button type="button" class="cs-chip" role="tab" data-step="browser" aria-selected="true">browser</button>
-              <button type="button" class="cs-chip" role="tab" data-step="specimens">specimens</button>
+      <!-- 2.2 THE FILES: the three the rules were written into, as nodes on
+           Canvas's own ground, wired from the rules as Canvas wires: a handle
+           for every wire, on both ends, and a free one under a node's last
+           (drawn by the script, from the lines each file holds) -->
+      <section class="cs-sec is-part" data-title="Three files" data-chapter="system" aria-labelledby="h-files">
+        <header class="cs-part" data-rise><span class="cs-part-num" aria-hidden="true">2.2</span><h3 id="h-files">Three files</h3><p>one for values, one for parts, one for agents</p></header>
+        <div class="cs-tile cs-sys cs-sys-bench" data-sys-files data-rise>
+          <div class="cs-sys-flow">
+            <ol class="cs-sys-manifold" aria-hidden="true">
+              <li data-rule="wash"><b>Wash</b></li><li data-rule="ink"><b>Ink</b></li><li data-rule="cyan"><b>Cyan</b></li><li data-rule="ice"><b>Ice</b></li><li data-rule="text"><b>Greys</b></li><li data-rule="radius"><b>Radii</b></li><li data-rule="face"><b>Face</b></li><li data-rule="depth"><b>Depth</b></li><li data-rule="run"><b>States</b></li>
+            </ol>
+            <svg class="cs-sys-wires" aria-hidden="true"></svg>
+            <!-- each file's face holds the very lines its rules became
+                 (data-from): the tokens as an editor shows them, the
+                 components drawn as they are, the guide as an agent reads it -->
+            <div class="cs-sys-files">
+              <a class="cs-sys-file" data-file="tokens" href="vicino-ds/brand.html" target="_blank" rel="noopener" aria-label="tokens.css, 356 tokens, every rule among them: open the brand book drawn from them, in a new tab">
+                <span class="cs-sys-fhead"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><path d="M8 2.3c2.4 2.8 4 4.9 4 7.1a4 4 0 0 1-8 0c0-2.2 1.6-4.3 4-7.1Z" /></svg></i><b>tokens.css</b><em>356 tokens</em><svg class="cs-sys-go" viewBox="-2 -2 28 28"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+                <span class="cs-sys-fwell is-code">
+                  <span class="is-c"><s>1</s>/* Pulse tokens · truth source */</span>
+                  <span><s>2</s>:root {</span>
+                  <span data-from="wash"><s>3</s>  <var>--stage</var>: <i style="--c: #eef3f3"></i>#eef3f3;</span>
+                  <span data-from="ink"><s>4</s>  <var>--ink-800</var>: <i style="--c: #1d1d1f"></i>#1d1d1f;</span>
+                  <span data-from="cyan"><s>5</s>  <var>--cyan-500</var>: <i style="--c: #49e0f5"></i>#49e0f5;</span>
+                  <span data-from="ice"><s>6</s>  <var>--cyan-100</var>: <i style="--c: #e5fbff"></i>#e5fbff;</span>
+                  <span data-from="ice"><s>7</s>  <var>--cyan-700</var>: <i style="--c: #0d7685"></i>#0d7685;</span>
+                  <span data-from="text"><s>8</s>  <var>--text-1</var>: var(--ink-800);</span>
+                  <span data-from="text"><s>9</s>  <var>--text-4</var>: <i style="--c: #8a8e95"></i>#8a8e95;</span>
+                  <span data-from="radius"><s>10</s>  <var>--radius-lg</var>: 16px;</span>
+                  <span data-from="radius"><s>11</s>  <var>--radius-md</var>: 12px;</span>
+                  <span data-from="face"><s>12</s>  <var>--font-sans</var>: 'Manrope';</span>
+                  <span data-from="depth"><s>13</s>  <var>--shadow-2</var>: 0 4px 10px rgb(15 23 42 / .04);</span>
+                  <span data-from="run"><s>14</s>  <var>--state-building</var>: var(--indigo-500);</span>
+                  <span><s>15</s>}</span>
+                </span>
+              </a>
+              <a class="cs-sys-file" data-file="components" href="vicino-ds/components/html-component-preview.html" target="_blank" rel="noopener" aria-label="components, 62 of them, each an HTML and CSS pair: open the live component browser, in a new tab">
+                <span class="cs-sys-fhead"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx="1.3" /><rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1.3" /><rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1.3" /><rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1.3" /></svg></i><b>components/</b><em>62 components</em><svg class="cs-sys-go" viewBox="-2 -2 28 28"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+                <span class="cs-sys-fwell is-parts">
+                  <span class="cs-sys-part" data-from="ink"><span class="cs-sys-art"><span class="cs-sys-btn">Publish</span><span class="cs-sys-btn is-ghost">Cancel</span></span><code>ButtonPrimary</code></span>
+                  <span class="cs-sys-part" data-from="ice run"><span class="cs-sys-art is-pills"><span class="cs-sys-pill is-queued">Queued</span><span class="cs-sys-pill is-building">Building</span><span class="cs-sys-pill is-ready">Ready</span><span class="cs-sys-pill is-hold">On hold</span></span><code>StatusPill</code></span>
+                  <span class="cs-sys-part" data-from="radius"><span class="cs-sys-art"><span class="cs-sys-card"><span><b>128.6k</b><svg viewBox="0 0 120 32" preserveAspectRatio="none"><path d="M2 26C14 24 20 15 32 17s18 8 30 1 18-14 30-12 16 6 26 3" /></svg></span></span></span><code>MetricCard</code></span>
+                  <span class="cs-sys-part" data-from="run"><span class="cs-sys-art"><svg class="cs-sys-dag" viewBox="0 0 150 56"><path class="is-w1" d="M44 28h18" /><path class="is-w2" d="M106 28h-18" /><rect x="4" y="15" width="40" height="26" rx="7" /><rect x="62" y="15" width="44" height="26" rx="7" /><rect x="106" y="15" width="40" height="26" rx="7" /><circle class="is-done" cx="15" cy="28" r="3.2" /><circle class="is-run" cx="74" cy="28" r="3.2" /><circle class="is-wait" cx="117" cy="28" r="3.2" /><path class="is-line" d="M22 28h14M81 28h17M124 28h14" /></svg></span><code>NodeGenerationMap</code></span>
+                </span>
+              </a>
+              <a class="cs-sys-file" data-file="guide" href="vicino-ds/guide.html" target="_blank" rel="noopener" aria-label="ai-generation-guide.md, the rules written down for an agent to load: open the guide, in a new tab">
+                <span class="cs-sys-fhead"><i class="cs-sys-type"><svg viewBox="0 0 16 16"><path d="M9.5 2.5H4.8a1.3 1.3 0 0 0-1.3 1.3v8.4a1.3 1.3 0 0 0 1.3 1.3h6.4a1.3 1.3 0 0 0 1.3-1.3V5.5Z" /><path d="M9.5 2.5v3h3M5.8 8.5h4.4M5.8 11h3" /></svg></i><b>ai-generation-guide.md</b><em>skill</em><svg class="cs-sys-go" viewBox="-2 -2 28 28"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+                <span class="cs-sys-fwell is-md">
+                  <span class="is-fm">---</span>
+                  <span class="is-fm"><var>name</var>: pulse-design-system</span>
+                  <span class="is-fm"><var>description</var>: Generation contract for the Pulse/Post visual system</span>
+                  <span class="is-fm">---</span>
+                  <span class="is-h"><s>#</s> Pulse / Post AI Generation Guide</span>
+                  <span data-from="ink"><s>-</s> <b>Ink</b> one action to a surface</span>
+                  <span data-from="cyan"><s>-</s> <b>Cyan</b> ready, never ambient</span>
+                  <span data-from="text"><s>-</s> <b>Greys</b> before borders</span>
+                  <span data-from="radius"><s>-</s> <b>16 · 14 · 12</b> never twice</span>
+                  <span data-from="face"><s>-</s> <b>Manrope</b> the one face</span>
+                  <span data-from="depth"><s>-</s> <b>Shadow</b> follows elevation</span>
+                  <span data-from="run"><s>-</s> <b>Status</b> queued → ready</span>
+                </span>
+              </a>
             </div>
-            <div class="cs-stage cs-small cs-components-path">
-              <a data-panel="browser" data-on href="vicino-ds/components/html-component-preview.html" target="_blank" rel="noopener"><span class="cs-live-dot" aria-hidden="true"></span>live, pick any one · <span class="cs-nw">html-component-preview.html</span><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (opens the component browser in a new tab)</span></a>
-              <span data-panel="specimens">vicino-ds / library.html</span>
-            </div>
-          </div>
-          <div class="cs-stage cs-components-stage">
-            <div class="cs-window cs-doc cs-live-doc" data-panel="browser" data-on data-live="vicino-ds/components/html-component-preview.html" data-live-w="1512" data-live-use data-live-title="The component browser: pick any of the 62 components to see it live"><img src="assets/case/vicino/vi-components-browser.webp" width="1512" height="801" alt="The component browser, listing 62 components with live specimens" loading="lazy" decoding="async" /></div>
-            <a class="cs-window cs-doc" data-panel="specimens" href="vicino-ds/library.html" target="_blank" rel="noopener"><img src="assets/case/vicino/vi-figma-library.webp" width="1512" height="801" alt="The Figma component library’s specimen board" loading="lazy" decoding="async" /><span class="cs-doc-open" aria-hidden="true">open the specimens<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span><span class="sr-only"> (opens the real file in a new tab)</span></a>
           </div>
         </div>
       </section>
 
-      <!-- 03 THE AI GUIDE: the system, written for machines, and the list of
-           what they must never do -->
-      <section class="cs-sec" id="guide" data-title="The AI guide" data-chapter="guide" aria-labelledby="h-guide" style="--port: #ffb366">
+      <!-- 03 PULSE: the product, built from the design system
+           (css/vicino-pulse.css, js/vicino-pulse.js). Pulse stands in the
+           page as a working copy, in a pane of the page's glass whose lip
+           links the brand book it was built from, running PRISMA's launch
+           with the pictures Canvas made for it. All eight of its pages
+           work, each with its tabs, filters and its one dark action: a
+           draft can be scheduled into the free day, a Vault picture sent to
+           a draft, the Approve queue worked through to empty, and what one
+           page does shows on the others. Under the frame, the nine rules as
+           2.1 draws them, each a way to find itself in the product: pressed,
+           the window is veiled but for every place the rule stands on the
+           page open, each selected and labelled with its token, as the board
+           in 02 was read; it stays pressed from page to page, and pressed
+           again, or a click outside, the window is whole. (The chapter was
+           the AI guide and the list of what it must never do; the System
+           chapter holds the guide now, as one of its three files. Pulse was
+           first a picture of its Home on Canvas's dotted ground; Tigo wanted
+           it to live, and every page of it to work.) -->
+      <section class="cs-sec" id="pulse" data-title="Pulse" data-chapter="pulse" aria-labelledby="h-pulse" style="--port: #ffb366">
         <header class="cs-chapter" data-rise>
-          <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>03</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">then teach the machines</span></div>
-          <h2 class="cs-chapter-title" id="h-guide"><span class="sr-only">Chapter 3: </span>The AI guide</h2>
-          <p class="cs-chapter-deck">a design system machines can read</p>
-          <div class="cs-text">
-            <p>A design system starts to drift the moment a machine starts drawing. So we wrote it down as <strong>a generation contract</strong>: a skill an AI agent loads before it touches a screen. Reuse before inventing, one truth source, and <strong>a list of things it must never do</strong>.</p>
-          </div>
+          <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>03</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">then the product</span></div>
+          <h2 class="cs-chapter-title" id="h-pulse"><span class="sr-only">Chapter 3: </span>Pulse</h2>
+          <p class="cs-chapter-deck">built from the system</p>
+          <p class="cs-text">Then we built <strong>Pulse</strong>, Vicino’s live brand brief, <strong>entirely from that design system</strong>: every colour, corner, shadow and word in it is one of its tokens. Here it runs PRISMA’s launch, and every page works: open one, then pick a rule to find where it stands.</p>
         </header>
-        <div class="cs-guide-pair cs-after-lg">
-          <figure class="cs-tile cs-lit cs-guide-doc" data-rise>
-            <a class="cs-window cs-doc cs-live-doc" href="vicino-ds/guide.html" target="_blank" rel="noopener" data-live="vicino-ds/guide.html" data-live-w="1040" data-live-scroll><img src="assets/case/vicino/vi-guide.webp" width="1140" height="1080" alt="The AI generation guide, rendered as a document" loading="lazy" decoding="async" /><span class="cs-doc-open" aria-hidden="true">open the guide<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span><span class="sr-only"> (opens the real file in a new tab)</span></a>
-            <figcaption class="cs-cap"><span class="cs-live-dot" aria-hidden="true"></span>live · design-system / <span class="cs-nw">ai-generation-guide.md</span></figcaption>
-          </figure>
-          <figure class="cs-tile cs-lint" data-rise>
-            <figcaption class="cs-lint-head"><span class="cs-lint-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="cs-nw">ai-generation-guide.md</span><b>never</b></figcaption>
-            <ol class="cs-lint-list" role="list">
-              <li style="--i: 0"><span class="cs-lint-x" aria-hidden="true">✕</span><b>No painted-on cyan</b><span>The brand lives in the page’s wash; it goes flat the moment a second card does it.</span></li>
-              <li style="--i: 1"><span class="cs-lint-x" aria-hidden="true">✕</span><b>No fake premium</b><span>No neon shadows, no mystery blobs, no generic purple AI styling.</span></li>
-              <li style="--i: 2"><span class="cs-lint-x" aria-hidden="true">✕</span><b>One layer of glass</b><span>The outer bento is glass, the content inside is solid: never glass on glass.</span></li>
-              <li style="--i: 3"><span class="cs-lint-x" aria-hidden="true">✕</span><b>One action surface</b><span>Zero or one saturated action card. Two means the page lost its anchor.</span></li>
-              <li style="--i: 4"><span class="cs-lint-x" aria-hidden="true">✕</span><b>No border scaffolding</b><span>Structure comes from tone and spacing, not boxes drawn around boxes.</span></li>
-              <li style="--i: 5"><span class="cs-lint-x" aria-hidden="true">✕</span><b>No heavy type</b><span>Hierarchy by size, spacing and colour, never bold body copy.</span></li>
-            </ol>
-            <p class="cs-lint-fail"><b>fail the output if</b> text clips, colours don’t explain state, card shadows form square artifacts, cards nest, or you can’t tell the next action</p>
-          </figure>
-        </div>
+        <figure class="cs-pulse cs-after-lg" data-pulse data-rise>
+          <div class="cs-pulse-frame">
+            <div class="cs-pulse-lip">
+              <span class="cs-pulse-lip-hint"><i aria-hidden="true"></i>Live · every page works</span>
+              <a class="cs-pulse-made" href="vicino-ds/brand.html" target="_blank" rel="noopener"><span>Built with <b>Pulse’s design system</b></span><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (opens the brand book in a new tab)</span></a>
+            </div>
+            <div class="cs-pulse-win">
+              <div class="cs-pulse-app" role="group" aria-label="Pulse, running PRISMA’s launch: a working copy, every page and tab of it live">
+                <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><linearGradient id="cs-pulse-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#49e0f5" stop-opacity="0.24" /><stop offset="1" stop-color="#49e0f5" stop-opacity="0" /></linearGradient></defs></svg>
+                <div class="cs-pulse-side" data-surface data-in style="--d: 0">
+                  <span class="cs-pulse-brand"><i class="cs-pulse-mark">P</i><b>Pulse</b></span>
+                  <span class="cs-pulse-ws"><i class="cs-pulse-prism"></i><b>PRISMA</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5" /></svg></span>
+                  <span class="cs-pulse-label">Workspace</span>
+                  <nav class="cs-pulse-nav" aria-label="Pulse">
+                    <button type="button" data-go="home" aria-current="page" data-r-ink="--ink-800 #1d1d1f"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 7.2 8 2.75l5.25 4.45V13a.75.75 0 0 1-.75.75H9.75v-3.5h-3.5v3.5H3.5a.75.75 0 0 1-.75-.75Z" /></svg><span>Home</span></button>
+                    <button type="button" data-go="strategy"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.25" /><circle cx="8" cy="8" r="2" /></svg><span>Strategy</span></button>
+                    <button type="button" data-go="calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.75" y="3.5" width="10.5" height="9.75" rx="1.75" /><path d="M2.75 6.75h10.5M5.5 2.25v2.5M10.5 2.25v2.5" /></svg><span>Calendar</span><em>4</em></button>
+                    <button type="button" data-go="signal"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8Z" /><circle cx="8" cy="8" r="1.9" /></svg><span>Signal</span><em class="is-due">2</em></button>
+                    <button type="button" data-go="analytics"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13V9M8 13V4M12.5 13V7" /></svg><span>Analytics</span></button>
+                    <button type="button" data-go="campaigns"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 6.5v3h2l5 3V3.5l-5 3Z" /><path d="M12.25 6.25a2.5 2.5 0 0 1 0 3.5" /></svg><span>Campaigns</span><em>1</em></button>
+                    <button type="button" data-go="vault"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="3.25" rx="1" /><path d="M3.25 6.25v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1v-6M6.5 9h3" /></svg><span>Vault</span></button>
+                    <button type="button" data-go="approve"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 9.25h3l1 1.75h2.5l1-1.75h3" /><path d="M2.75 9.25 4.5 3.75h7l1.75 5.5v3.25a.75.75 0 0 1-.75.75h-9a.75.75 0 0 1-.75-.75Z" /></svg><span>Approve queue</span><em data-pulse-count>3</em></button>
+                  </nav>
+                  <span class="cs-pulse-me"><i>MR</i><span><b>Maya R.</b><small>Brand lead</small></span></span>
+                </div>
+                <div class="cs-pulse-main" data-r-wash="--stage #eef3f3">
+                  <div class="cs-pulse-top" data-surface data-in style="--d: 0">
+                    <span class="cs-pulse-brand"><i class="cs-pulse-mark">P</i><b>Pulse</b></span>
+                    <span class="cs-pulse-ws"><i class="cs-pulse-prism"></i><b>PRISMA</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5" /></svg></span><i>MR</i>
+                    <nav class="cs-pulse-strip" aria-label="Pulse, on a phone">
+                      <button type="button" data-go="home" aria-current="page" data-r-ink="--ink-800 #1d1d1f">Home</button>
+                      <button type="button" data-go="strategy">Strategy</button>
+                      <button type="button" data-go="calendar">Calendar</button>
+                      <button type="button" data-go="signal">Signal</button>
+                      <button type="button" data-go="analytics">Analytics</button>
+                      <button type="button" data-go="campaigns">Campaigns</button>
+                      <button type="button" data-go="vault">Vault</button>
+                      <button type="button" data-go="approve">Approve queue</button>
+                    </nav>
+                  </div>
+                  <div class="cs-pulse-view">
+                    <div class="cs-pulse-page" data-page="home">
+                      <div class="cs-pulse-head" data-in style="--d: 1"><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Home</b><span class="cs-pulse-sub">Your live brand brief, what needs you today.</span></div>
+                      <div class="cs-pulse-live" data-surface data-in style="--d: 2" data-r-depth="--shadow-1">
+                        <span class="cs-pulse-sync" data-r-text="--text-2 #44464a"><i class="cs-pulse-dot" data-r-cyan="--cyan-500 #49e0f5"></i>Live · synced just now<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.75 8a4.75 4.75 0 1 1-1.4-3.36" /><path d="M12.75 2.75v2.5h-2.5" /></svg></span>
+                        <span class="cs-pulse-seg" role="tablist" aria-label="Home" data-tabs="home">
+                          <button type="button" role="tab" aria-selected="true" data-tab="actions">Actions</button>
+                          <button type="button" role="tab" aria-selected="false" data-tab="report">Report</button>
+                          <button type="button" role="tab" aria-selected="false" data-tab="trends">Trends</button>
+                          <button type="button" role="tab" aria-selected="false" data-tab="campaigns">Campaigns</button>
+                        </span>
+                      </div>
+                      <div class="cs-pulse-hero" data-surface data-in style="--d: 3" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2">
+                        <div class="cs-pulse-lede"><b data-r-face="Manrope 500 · 18px" data-pulse-lede>The launch wave is live. One reply is due before the 4 PM window.</b>
+                          <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-go="approve" data-pick="reply" data-pulse-review>Review the reply<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                        </div>
+                        <div class="cs-pulse-tiles">
+                          <span class="cs-pulse-tile" data-r-radius="--radius-md 12px"><b>1</b><small>Active campaign</small></span>
+                          <span class="cs-pulse-tile is-ice" data-r-ice="--cyan-100 #e5fbff"><b>420K</b><small>Projected reach</small></span>
+                          <span class="cs-pulse-tile is-up"><b>+12%</b><small>Ticket-page lift</small></span>
+                          <span class="cs-pulse-tile is-due"><b data-pulse-due>1</b><small>Decision due today</small></span>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="home:actions">
+                        <div class="cs-pulse-row">
+                          <div class="cs-pulse-card cs-pulse-queue" data-surface data-in style="--d: 4">
+                            <div class="cs-pulse-card-head"><b>Content queue</b><span class="cs-pulse-count is-ready" data-r-ice="--cyan-700 #0d7685">Ready 1</span><span class="cs-pulse-count">Building 1</span></div>
+                            <div class="cs-pulse-items">
+                              <button type="button" class="cs-pulse-item" data-go="calendar"><img class="cs-pulse-thumb" src="assets/case/vicino/pulse/q-poster.webp" width="160" height="160" alt="" loading="lazy" decoding="async" data-r-radius="--radius-sm 8px" />
+                                <span class="cs-pulse-what"><small data-r-text="--text-4 #8a8e95"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>Instagram · Thu 9:00 AM</small><b>The lineup poster</b></span><span class="cs-pulse-pill is-ready" data-r-run="--state-ready #0d7685" data-r-ice="--cyan-700 #0d7685">Ready</span>
+                              </button>
+                              <button type="button" class="cs-pulse-item" data-go="calendar"><img class="cs-pulse-thumb" src="assets/case/vicino/pulse/q-drop.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+                                <span class="cs-pulse-what"><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok · Fri 12:00 PM</small><b>The merch drop ad</b><span class="cs-pulse-bar"><i data-pulse-bar></i></span></span><span class="cs-pulse-pill is-building" data-r-run="--state-building #6366f1">Building <span data-pulse-pct>62%</span></span>
+                              </button>
+                              <button type="button" class="cs-pulse-item" data-go="calendar"><img class="cs-pulse-thumb" src="assets/case/vicino/pulse/q-gate.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+                                <span class="cs-pulse-what"><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" /><path d="M2.75 5.75h10.5M6 2.75l1.5 3M9.5 2.75l1.5 3" /><path d="m7 8.25 2.6 1.5L7 11.25Z" /></svg>Reels · Sat 6:00 PM</small><b>At the gate, tapping in</b></span><span class="cs-pulse-pill is-queued" data-r-run="--state-queued #b9bec0">Queued</span>
+                              </button>
+                              <button type="button" class="cs-pulse-item" data-go="calendar"><img class="cs-pulse-thumb" src="assets/case/vicino/pulse/q-mirror.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+                                <span class="cs-pulse-what"><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>Instagram · Sun 8:00 PM</small><b>LAGUNA, the second stage</b></span><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">On hold</span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="cs-pulse-card cs-pulse-signals" data-surface data-in style="--d: 5">
+                            <div class="cs-pulse-card-head"><b data-r-face="Manrope 500 · 20px">Signals</b></div><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">Amber needs action, blue routes, green is momentum.</span>
+                            <button type="button" class="cs-pulse-signal is-due" data-go="signal"><b>Ticket-tier questions need a calm reply</b><span class="cs-pulse-meta is-due"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.25" /><path d="M8 5.25V8l1.9 1.2" /></svg>Due today · 38 comments</span></button>
+                            <button type="button" class="cs-pulse-signal is-route" data-go="signal" data-pick="trends"><b>Equinox searches are climbing</b><svg class="cs-pulse-spark" viewBox="0 0 240 32" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 26.4C6.5 26.3 17.2 26.2 24.3 25.9C31.4 25.5 38.5 24.5 45.5 24.3C52.6 24.1 59.7 25.3 66.8 24.8C73.9 24.4 81.0 22.3 88.1 21.7C95.2 21.1 102.3 21.8 109.4 21.2C116.5 20.6 123.5 18.5 130.6 18.1C137.7 17.6 144.8 19.2 151.9 18.6C159.0 18.0 166.1 15.6 173.2 14.7C180.3 13.8 187.4 14.2 194.5 13.4C201.5 12.6 208.6 11.1 215.7 9.8C222.8 8.5 233.5 6.3 237.0 5.6V32H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 26.4C6.5 26.3 17.2 26.2 24.3 25.9C31.4 25.5 38.5 24.5 45.5 24.3C52.6 24.1 59.7 25.3 66.8 24.8C73.9 24.4 81.0 22.3 88.1 21.7C95.2 21.1 102.3 21.8 109.4 21.2C116.5 20.6 123.5 18.5 130.6 18.1C137.7 17.6 144.8 19.2 151.9 18.6C159.0 18.0 166.1 15.6 173.2 14.7C180.3 13.8 187.4 14.2 194.5 13.4C201.5 12.6 208.6 11.1 215.7 9.8C222.8 8.5 233.5 6.3 237.0 5.6" /></svg><span class="cs-pulse-meta"><b>+64%</b> this week, in search</span></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="home:report" hidden>
+                        <div class="cs-pulse-card cs-pulse-report" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Daily report</b>
+                            <button type="button" class="cs-pulse-ghost is-small" data-say="Shared with the team"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="8" r="1.9" /><circle cx="11.5" cy="4" r="1.9" /><circle cx="11.5" cy="12" r="1.9" /><path d="M6.2 7.2 9.8 4.9M6.2 8.8l3.6 2.3" /></svg>Share</button>
+                          </div><span class="cs-pulse-meta"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.25" /><path d="M8 5.25V8l1.9 1.2" /></svg>Generated 8:00 AM · 47 signals · 12.4M reach</span>
+                          <p class="cs-pulse-prose">Sentiment is <b>net positive at +74%</b>, steady across platforms. A thread asking what the ticket tiers include is growing with no reply yet <span class="cs-pulse-hl is-due">Risk · 38 comments</span>. Equinox searches are up 64% since the lineup went out <span class="cs-pulse-hl is-route">Search · 12 sources</span>, and the wristband clip is the week’s best post <span class="cs-pulse-hl is-up">TikTok · 2.4× saves</span>.</p>
+                          <div class="cs-pulse-trio">
+                            <span class="cs-pulse-tile is-due"><b>2</b><small>Risks to answer</small></span>
+                            <span class="cs-pulse-tile"><b>4</b><small>Actions advised</small></span>
+                            <span class="cs-pulse-tile is-up"><b>7</b><small>Rising signals</small></span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="home:trends" hidden>
+                        <div class="cs-pulse-card cs-pulse-trends" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Rising around PRISMA</b><span class="cs-pulse-count">Last 7 days</span></div>
+                          <div class="cs-pulse-trend-rows">
+                            <span class="cs-pulse-trend"><span><b>#equinoxweekend</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok</small></span><span class="cs-pulse-vol">24K<small>a week</small></span><span class="cs-pulse-up">+64%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 23.2C5.3 23.2 12.3 22.8 17.0 22.8C21.7 22.8 26.3 23.1 31.0 23.0C35.7 22.9 40.3 22.2 45.0 22.1C49.7 22.0 54.3 22.5 59.0 22.4C63.7 22.2 68.3 21.8 73.0 21.0C77.7 20.2 82.3 19.0 87.0 17.5C91.7 16.1 96.3 13.9 101.0 12.2C105.7 10.6 110.3 8.4 115.0 7.8C119.7 7.3 124.3 9.5 129.0 9.2C133.7 8.8 138.3 6.5 143.0 5.6C147.7 4.8 154.7 4.4 157.0 4.1V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 23.2C5.3 23.2 12.3 22.8 17.0 22.8C21.7 22.8 26.3 23.1 31.0 23.0C35.7 22.9 40.3 22.2 45.0 22.1C49.7 22.0 54.3 22.5 59.0 22.4C63.7 22.2 68.3 21.8 73.0 21.0C77.7 20.2 82.3 19.0 87.0 17.5C91.7 16.1 96.3 13.9 101.0 12.2C105.7 10.6 110.3 8.4 115.0 7.8C119.7 7.3 124.3 9.5 129.0 9.2C133.7 8.8 138.3 6.5 143.0 5.6C147.7 4.8 154.7 4.4 157.0 4.1" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>salar de atacama</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25" /><path d="m10.25 10.25 3 3" /></svg>Search</small></span><span class="cs-pulse-vol">18K<small>a week</small></span><span class="cs-pulse-up">+31%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 20.6C5.3 20.5 12.3 20.5 17.0 20.2C21.7 19.8 26.3 18.6 31.0 18.4C35.7 18.2 40.3 19.0 45.0 18.8C49.7 18.7 54.3 17.5 59.0 17.3C63.7 17.1 68.3 18.1 73.0 17.7C77.7 17.4 82.3 15.8 87.0 15.1C91.7 14.4 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 20.6C5.3 20.5 12.3 20.5 17.0 20.2C21.7 19.8 26.3 18.6 31.0 18.4C35.7 18.2 40.3 19.0 45.0 18.8C49.7 18.7 54.3 17.5 59.0 17.3C63.7 17.1 68.3 18.1 73.0 17.7C77.7 17.4 82.3 15.8 87.0 15.1C91.7 14.4 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>LAGUNA stage</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>Instagram</small></span><span class="cs-pulse-vol">9.2K<small>a week</small></span><span class="cs-pulse-up">+22%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 16.2C5.3 16.1 12.3 15.4 17.0 15.3C21.7 15.2 26.3 16.0 31.0 15.8C35.7 15.5 40.3 14.2 45.0 14.0C49.7 13.8 54.3 14.6 59.0 14.4C63.7 14.3 68.3 13.0 73.0 12.9C77.7 12.8 82.3 13.7 87.0 13.6C91.7 13.4 96.3 12.0 101.0 11.8C105.7 11.6 110.3 12.4 115.0 12.2C119.7 12.1 124.3 11.1 129.0 10.9C133.7 10.8 138.3 11.6 143.0 11.4C147.7 11.1 154.7 9.9 157.0 9.6V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 16.2C5.3 16.1 12.3 15.4 17.0 15.3C21.7 15.2 26.3 16.0 31.0 15.8C35.7 15.5 40.3 14.2 45.0 14.0C49.7 13.8 54.3 14.6 59.0 14.4C63.7 14.3 68.3 13.0 73.0 12.9C77.7 12.8 82.3 13.7 87.0 13.6C91.7 13.4 96.3 12.0 101.0 11.8C105.7 11.6 110.3 12.4 115.0 12.2C119.7 12.1 124.3 11.1 129.0 10.9C133.7 10.8 138.3 11.6 143.0 11.4C147.7 11.1 154.7 9.9 157.0 9.6" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>festival wristband</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok</small></span><span class="cs-pulse-vol">6.1K<small>a week</small></span><span class="cs-pulse-up">+140%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 21.7C5.3 21.6 12.3 21.1 17.0 21.0C21.7 21.0 26.3 21.7 31.0 21.5C35.7 21.2 40.3 20.0 45.0 19.5C49.7 19.0 54.3 18.5 59.0 18.4C63.7 18.3 68.3 19.3 73.0 18.8C77.7 18.4 82.3 16.6 87.0 15.8C91.7 15.0 96.3 14.2 101.0 14.0C105.7 13.8 110.3 15.1 115.0 14.7C119.7 14.2 124.3 12.2 129.0 11.4C133.7 10.5 138.3 10.5 143.0 9.6C147.7 8.7 154.7 6.7 157.0 6.1V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 21.7C5.3 21.6 12.3 21.1 17.0 21.0C21.7 21.0 26.3 21.7 31.0 21.5C35.7 21.2 40.3 20.0 45.0 19.5C49.7 19.0 54.3 18.5 59.0 18.4C63.7 18.3 68.3 19.3 73.0 18.8C77.7 18.4 82.3 16.6 87.0 15.8C91.7 15.0 96.3 14.2 101.0 14.0C105.7 13.8 110.3 15.1 115.0 14.7C119.7 14.2 124.3 12.2 129.0 11.4C133.7 10.5 138.3 10.5 143.0 9.6C147.7 8.7 154.7 6.7 157.0 6.1" /></svg></span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="home:campaigns" hidden>
+                        <div class="cs-pulse-card cs-pulse-camplist" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Campaigns</b><span class="cs-pulse-count">3 of 4</span></div>
+                          <div class="cs-pulse-crows">
+                            <button type="button" class="cs-pulse-crow" data-go="campaigns"><img src="assets/case/vicino/pulse/w-key-a.webp" width="520" height="184" alt="" loading="lazy" decoding="async" /><span><b>The launch wave</b><small>Dec 1 – 21 · 9 posts</small></span><span class="cs-pulse-pill is-building" data-r-run="--state-building #6366f1">Live</span></button>
+                            <button type="button" class="cs-pulse-crow" data-go="campaigns"><img src="assets/case/vicino/pulse/w-wall.webp" width="520" height="184" alt="" loading="lazy" decoding="async" /><span><b>The lineup reveal</b><small>Nov 10 – 30 · 7 posts</small></span><span class="cs-pulse-pill is-ready" data-r-run="--state-ready #0d7685">Wrapped</span></button>
+                            <button type="button" class="cs-pulse-crow" data-go="campaigns"><img src="assets/case/vicino/pulse/w-mirror.webp" width="520" height="184" alt="" loading="lazy" decoding="async" /><span><b>LAGUNA, the second stage</b><small>Jan 5 – 19 · 6 posts</small></span><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">Needs sign-off</span></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="strategy" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Strategy</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">What PRISMA stands for, and how it speaks.</span></div>
+                        <div class="cs-pulse-tools"><span class="cs-pulse-count is-ready" data-r-ice="--cyan-700 #0d7685"><i class="cs-pulse-dot" data-r-cyan="--cyan-500 #49e0f5"></i>In sync with the brand book</span>
+                          <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-go="calendar">Plan the next wave<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-strat">
+                        <div class="cs-pulse-card cs-pulse-pos" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2"><span class="cs-pulse-kicker">Positioning</span>
+                          <p class="cs-pulse-state" data-r-face="Manrope 500 · 22px">One beam of white light, split into every colour on the salt: four nights for the people who stay until the sun clears the Andes.</p><span class="cs-pulse-kicker">Pillars, by share of posts</span>
+                          <div class="cs-pulse-pillars">
+                            <span class="cs-pulse-pillar"><span><b>The light</b><small data-r-text="--text-4 #8a8e95">Every piece starts from the beam.</small></span><span class="cs-pulse-share" style="--v: 40"><i></i></span><em>40%</em></span>
+                            <span class="cs-pulse-pillar"><span><b>The desert</b><small>Salt, altitude and the long night.</small></span><span class="cs-pulse-share" style="--v: 35"><i></i></span><em>35%</em></span>
+                            <span class="cs-pulse-pillar"><span><b>The people</b><small>The crowd, and the morning after.</small></span><span class="cs-pulse-share" style="--v: 25"><i></i></span><em>25%</em></span>
+                          </div>
+                        </div>
+                        <div class="cs-pulse-stack">
+                          <div class="cs-pulse-card"><span class="cs-pulse-kicker">Voice</span><b class="cs-pulse-words">Luminous · Unhurried · Exact</b>
+                            <div class="cs-pulse-dodont"><span data-r-radius="--radius-md 12px"><small>Say</small>first light<br />the salt<br />the lineup</span><span><small>Leave out</small>hype<br />countdowns<br />“epic”</span></div>
+                          </div>
+                          <div class="cs-pulse-card"><span class="cs-pulse-kicker">Audience</span>
+                            <span class="cs-pulse-tags"><i>Night owls, 18–30</i><i>Travel for music</i><i>Design-literate</i></span><span class="cs-pulse-meta"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.25" /><path d="M8 5.25V8l1.9 1.2" /></svg>Most active 10 PM – 2 AM, in Santiago, Lima and São Paulo</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="calendar" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Calendar</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">PRISMA’s launch, a week at a time.</span></div>
+                        <div class="cs-pulse-tools">
+                          <span class="cs-pulse-seg" role="tablist" aria-label="Calendar" data-tabs="cal">
+                            <button type="button" role="tab" aria-selected="true" data-tab="week">Week</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="month">Month</button>
+                          </span>
+                          <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-schedule="next">Schedule a draft<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="cal:week">
+                        <div class="cs-pulse-card cs-pulse-weekcard" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Dec 7 – 13</b><span class="cs-pulse-count">This week</span></div>
+                          <div class="cs-pulse-week">
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname" data-r-text="--text-4 #8a8e95">Mon <b>7</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-key-a.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" /><path d="M2.75 5.75h10.5M6 2.75l1.5 3M9.5 2.75l1.5 3" /><path d="m7 8.25 2.6 1.5L7 11.25Z" /></svg>7:00 PM</small><b>The beam, switching on</b><span class="cs-pulse-pill is-done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Out</span></span>
+                            </span>
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname">Tue <b>8</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-band.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>6:30 PM</small><b>The wristband, turning</b><span class="cs-pulse-pill is-done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Out</span></span>
+                            </span>
+                            <span class="cs-pulse-day is-today"><span class="cs-pulse-dayname">Wed <b data-r-cyan="--cyan-500 #49e0f5">9</b></span><span class="cs-pulse-free" data-pulse-slot><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Nothing planned today</span></span></span>
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname">Thu <b>10</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-poster.webp" width="180" height="320" alt="" loading="lazy" decoding="async" data-r-radius="--radius-sm 8px" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>9:00 AM</small><b>The lineup poster</b><span class="cs-pulse-pill is-ready" data-r-run="--state-ready #0d7685" data-r-ice="--cyan-700 #0d7685">Ready</span></span>
+                            </span>
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname">Fri <b>11</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-drop.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>12:00 PM</small><b>The merch drop ad</b><span class="cs-pulse-pill is-building" data-r-run="--state-building #6366f1">Building</span></span>
+                            </span>
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname">Sat <b>12</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-gate.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" /><path d="M2.75 5.75h10.5M6 2.75l1.5 3M9.5 2.75l1.5 3" /><path d="m7 8.25 2.6 1.5L7 11.25Z" /></svg>6:00 PM</small><b>At the gate, tapping in</b><span class="cs-pulse-pill is-queued" data-r-run="--state-queued #b9bec0">Queued</span></span>
+                            </span>
+                            <span class="cs-pulse-day"><span class="cs-pulse-dayname">Sun <b>13</b></span>
+                              <span class="cs-pulse-post"><img src="assets/case/vicino/pulse/c-mirror.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>8:00 PM</small><b>LAGUNA, the second stage</b><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">On hold</span></span>
+                            </span>
+                          </div>
+                        </div>
+                        <div class="cs-pulse-card cs-pulse-drafts">
+                          <div class="cs-pulse-card-head"><b>Not yet scheduled</b><span class="cs-pulse-count" data-pulse-drafts>2 drafts</span></div>
+                          <div class="cs-pulse-draftrow">
+                            <span class="cs-pulse-draft" data-draft="morning" data-img="assets/case/vicino/pulse/c-sunrise.webp" data-title="The last morning"><img src="assets/case/vicino/pulse/v-sunrise.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><span><b>The last morning</b><small>Instagram · draft</small></span>
+                              <button type="button" class="cs-pulse-ghost is-small" data-schedule="morning">Schedule</button>
+                            </span>
+                            <span class="cs-pulse-draft" data-draft="drones" data-img="assets/case/vicino/pulse/c-key-a.webp" data-title="Three thousand drones"><img src="assets/case/vicino/pulse/v-drones.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><span><b>Three thousand drones</b><small>Reels · draft</small></span>
+                              <button type="button" class="cs-pulse-ghost is-small" data-schedule="drones">Schedule</button>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="cal:month" hidden>
+                        <div class="cs-pulse-card cs-pulse-monthcard" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>December</b><span class="cs-pulse-count">11 posts</span></div>
+                          <div class="cs-pulse-month">
+                            <span class="cs-pulse-mnames"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></span>
+                            <span class="cs-pulse-cell is-off"><small>30</small></span>
+                            <span class="cs-pulse-cell"><small>1</small></span>
+                            <span class="cs-pulse-cell"><small>2</small><img src="assets/case/vicino/pulse/c-key-a.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>3</small></span>
+                            <span class="cs-pulse-cell"><small>4</small><img src="assets/case/vicino/pulse/c-band.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>5</small></span>
+                            <span class="cs-pulse-cell"><small>6</small></span>
+                            <span class="cs-pulse-cell"><small>7</small><img src="assets/case/vicino/pulse/c-key-a.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>8</small><img src="assets/case/vicino/pulse/c-band.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell is-today"><small data-r-cyan="--cyan-500 #49e0f5">9</small></span>
+                            <span class="cs-pulse-cell"><small>10</small><img src="assets/case/vicino/pulse/c-poster.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>11</small><img src="assets/case/vicino/pulse/c-drop.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>12</small><img src="assets/case/vicino/pulse/c-gate.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>13</small><img src="assets/case/vicino/pulse/c-mirror.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>14</small></span>
+                            <span class="cs-pulse-cell"><small>15</small></span>
+                            <span class="cs-pulse-cell"><small>16</small><img src="assets/case/vicino/pulse/c-poster.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>17</small></span>
+                            <span class="cs-pulse-cell"><small>18</small><img src="assets/case/vicino/pulse/c-drop.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>19</small></span>
+                            <span class="cs-pulse-cell"><small>20</small><img src="assets/case/vicino/pulse/c-gate.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /></span>
+                            <span class="cs-pulse-cell"><small>21</small></span>
+                            <span class="cs-pulse-cell"><small>22</small></span>
+                            <span class="cs-pulse-cell"><small>23</small></span>
+                            <span class="cs-pulse-cell"><small>24</small></span>
+                            <span class="cs-pulse-cell"><small>25</small></span>
+                            <span class="cs-pulse-cell"><small>26</small></span>
+                            <span class="cs-pulse-cell"><small>27</small></span>
+                            <span class="cs-pulse-cell"><small>28</small></span>
+                            <span class="cs-pulse-cell"><small>29</small></span>
+                            <span class="cs-pulse-cell"><small>30</small></span>
+                            <span class="cs-pulse-cell"><small>31</small></span>
+                            <span class="cs-pulse-cell is-off"><small>1</small></span>
+                            <span class="cs-pulse-cell is-off"><small>2</small></span>
+                            <span class="cs-pulse-cell is-off"><small>3</small></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="signal" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Signal</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">What people say about PRISMA, sorted by what needs you.</span></div>
+                        <div class="cs-pulse-tools">
+                          <span class="cs-pulse-seg" role="tablist" aria-label="Signal" data-tabs="sig">
+                            <button type="button" role="tab" aria-selected="true" data-tab="signals">Signals</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="report">Daily report</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="trends">Trends</button>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="sig:signals">
+                        <div class="cs-pulse-sigs">
+                          <div class="cs-pulse-sig is-due" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2">
+                            <div class="cs-pulse-sig-words">
+                              <span class="cs-pulse-sig-top"><i>Needs action</i><small>3h ago</small></span><b>Ticket-tier questions need a calm reply</b><span class="cs-pulse-sig-body">38 comments in three hours ask what Salt and Altitude include. A clear answer keeps the 4 PM drop calm.</span>
+                              <span class="cs-pulse-sig-foot">
+                                <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-go="approve" data-pick="reply" data-pulse-review>Review the reply<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button><span class="cs-pulse-pill is-ready" data-r-run="--state-ready #0d7685" data-r-ice="--cyan-700 #0d7685">Reply drafted</span>
+                              </span>
+                            </div>
+                            <div class="cs-pulse-sig-num"><b data-r-face="Manrope 500 · 28px">38</b><small>comments</small><svg class="cs-pulse-spark" viewBox="0 0 160 34" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 28.8C5.3 28.7 12.3 28.2 17.0 28.2C21.7 28.2 26.3 28.6 31.0 28.5C35.7 28.3 40.3 27.5 45.0 27.4C49.7 27.2 54.3 27.9 59.0 27.6C63.7 27.4 68.3 27.0 73.0 26.0C77.7 24.9 82.3 23.3 87.0 21.5C91.7 19.6 96.3 16.8 101.0 14.8C105.7 12.7 110.3 9.8 115.0 9.2C119.7 8.5 124.3 11.3 129.0 10.8C133.7 10.4 138.3 7.4 143.0 6.4C147.7 5.3 154.7 4.7 157.0 4.4V34H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 28.8C5.3 28.7 12.3 28.2 17.0 28.2C21.7 28.2 26.3 28.6 31.0 28.5C35.7 28.3 40.3 27.5 45.0 27.4C49.7 27.2 54.3 27.9 59.0 27.6C63.7 27.4 68.3 27.0 73.0 26.0C77.7 24.9 82.3 23.3 87.0 21.5C91.7 19.6 96.3 16.8 101.0 14.8C105.7 12.7 110.3 9.8 115.0 9.2C119.7 8.5 124.3 11.3 129.0 10.8C133.7 10.4 138.3 7.4 143.0 6.4C147.7 5.3 154.7 4.7 157.0 4.4" /></svg></div>
+                          </div>
+                          <div class="cs-pulse-sig is-route">
+                            <div class="cs-pulse-sig-words">
+                              <span class="cs-pulse-sig-top"><i>Routes</i><small>1h ago</small></span><b>Equinox searches are climbing</b><span class="cs-pulse-sig-body" data-r-text="--text-3 #5f6369">Searches for the equinox weekend are up 64% since the lineup went out; the travel guide answers most of them.</span>
+                              <span class="cs-pulse-sig-foot">
+                                <button type="button" class="cs-pulse-ghost" data-go="strategy">Open strategy<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                              </span>
+                            </div>
+                            <div class="cs-pulse-sig-num"><b>+64%</b><small>searches</small><svg class="cs-pulse-spark" viewBox="0 0 160 34" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 25.4C5.3 25.3 12.3 25.3 17.0 24.8C21.7 24.4 26.3 22.9 31.0 22.6C35.7 22.3 40.3 23.4 45.0 23.2C49.7 22.9 54.3 21.4 59.0 21.2C63.7 21.0 68.3 22.2 73.0 21.8C77.7 21.3 82.3 19.3 87.0 18.4C91.7 17.5 96.3 17.1 101.0 16.4C105.7 15.7 110.3 14.5 115.0 14.2C119.7 13.9 124.3 15.3 129.0 14.8C133.7 14.2 138.3 11.9 143.0 10.8C147.7 9.8 154.7 9.0 157.0 8.6V34H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 25.4C5.3 25.3 12.3 25.3 17.0 24.8C21.7 24.4 26.3 22.9 31.0 22.6C35.7 22.3 40.3 23.4 45.0 23.2C49.7 22.9 54.3 21.4 59.0 21.2C63.7 21.0 68.3 22.2 73.0 21.8C77.7 21.3 82.3 19.3 87.0 18.4C91.7 17.5 96.3 17.1 101.0 16.4C105.7 15.7 110.3 14.5 115.0 14.2C119.7 13.9 124.3 15.3 129.0 14.8C133.7 14.2 138.3 11.9 143.0 10.8C147.7 9.8 154.7 9.0 157.0 8.6" /></svg></div>
+                          </div>
+                          <div class="cs-pulse-sig is-up">
+                            <div class="cs-pulse-sig-words">
+                              <span class="cs-pulse-sig-top"><i>Momentum</i><small>2h ago</small></span><b>The wristband clip is outpacing the key visual</b><span class="cs-pulse-sig-body">The six-second spin is pulling 2.4× the saves of the still. A second cut would ride it.</span>
+                              <span class="cs-pulse-sig-foot">
+                                <button type="button" class="cs-pulse-ghost" data-go="analytics">Open analytics<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                              </span>
+                            </div>
+                            <div class="cs-pulse-sig-num"><b>2.4×</b><small>saves</small><svg class="cs-pulse-spark" viewBox="0 0 160 34" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 26.8C5.3 26.7 12.3 26.0 17.0 26.0C21.7 25.9 26.3 26.8 31.0 26.5C35.7 26.2 40.3 24.7 45.0 24.0C49.7 23.3 54.3 22.7 59.0 22.6C63.7 22.5 68.3 23.7 73.0 23.2C77.7 22.6 82.3 20.3 87.0 19.2C91.7 18.2 96.3 17.2 101.0 17.0C105.7 16.8 110.3 18.4 115.0 17.8C119.7 17.3 124.3 14.7 129.0 13.6C133.7 12.6 138.3 12.5 143.0 11.4C147.7 10.3 154.7 7.7 157.0 6.9V34H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 26.8C5.3 26.7 12.3 26.0 17.0 26.0C21.7 25.9 26.3 26.8 31.0 26.5C35.7 26.2 40.3 24.7 45.0 24.0C49.7 23.3 54.3 22.7 59.0 22.6C63.7 22.5 68.3 23.7 73.0 23.2C77.7 22.6 82.3 20.3 87.0 19.2C91.7 18.2 96.3 17.2 101.0 17.0C105.7 16.8 110.3 18.4 115.0 17.8C119.7 17.3 124.3 14.7 129.0 13.6C133.7 12.6 138.3 12.5 143.0 11.4C147.7 10.3 154.7 7.7 157.0 6.9" /></svg></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="sig:report" hidden>
+                        <div class="cs-pulse-card cs-pulse-report is-full" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Daily report</b>
+                            <button type="button" class="cs-pulse-ghost is-small" data-say="Shared with the team"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="8" r="1.9" /><circle cx="11.5" cy="4" r="1.9" /><circle cx="11.5" cy="12" r="1.9" /><path d="M6.2 7.2 9.8 4.9M6.2 8.8l3.6 2.3" /></svg>Share</button>
+                          </div><span class="cs-pulse-meta"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.25" /><path d="M8 5.25V8l1.9 1.2" /></svg>Generated 8:00 AM · 47 signals · 12.4M reach</span>
+                          <p class="cs-pulse-prose">Sentiment is <b>net positive at +74%</b>, steady across platforms. A thread asking what the ticket tiers include is growing with no reply yet <span class="cs-pulse-hl is-due">Risk · 38 comments</span>. Equinox searches are up 64% since the lineup went out <span class="cs-pulse-hl is-route">Search · 12 sources</span>, and the wristband clip is the week’s best post <span class="cs-pulse-hl is-up">TikTok · 2.4× saves</span>.</p>
+                          <div class="cs-pulse-trio">
+                            <span class="cs-pulse-tile is-due"><b>2</b><small>Risks to answer</small></span>
+                            <span class="cs-pulse-tile"><b>4</b><small>Actions advised</small></span>
+                            <span class="cs-pulse-tile is-up"><b>7</b><small>Rising signals</small></span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-panel" role="tabpanel" data-panel="sig:trends" hidden>
+                        <div class="cs-pulse-card cs-pulse-trends is-full" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Rising around PRISMA</b><span class="cs-pulse-count">Last 7 days</span></div>
+                          <div class="cs-pulse-trend-rows">
+                            <span class="cs-pulse-trend"><span><b>#equinoxweekend</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok</small></span><span class="cs-pulse-vol">24K<small>a week</small></span><span class="cs-pulse-up">+64%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 23.2C5.3 23.2 12.3 22.8 17.0 22.8C21.7 22.8 26.3 23.1 31.0 23.0C35.7 22.9 40.3 22.2 45.0 22.1C49.7 22.0 54.3 22.5 59.0 22.4C63.7 22.2 68.3 21.8 73.0 21.0C77.7 20.2 82.3 19.0 87.0 17.5C91.7 16.1 96.3 13.9 101.0 12.2C105.7 10.6 110.3 8.4 115.0 7.8C119.7 7.3 124.3 9.5 129.0 9.2C133.7 8.8 138.3 6.5 143.0 5.6C147.7 4.8 154.7 4.4 157.0 4.1V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 23.2C5.3 23.2 12.3 22.8 17.0 22.8C21.7 22.8 26.3 23.1 31.0 23.0C35.7 22.9 40.3 22.2 45.0 22.1C49.7 22.0 54.3 22.5 59.0 22.4C63.7 22.2 68.3 21.8 73.0 21.0C77.7 20.2 82.3 19.0 87.0 17.5C91.7 16.1 96.3 13.9 101.0 12.2C105.7 10.6 110.3 8.4 115.0 7.8C119.7 7.3 124.3 9.5 129.0 9.2C133.7 8.8 138.3 6.5 143.0 5.6C147.7 4.8 154.7 4.4 157.0 4.1" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>salar de atacama</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25" /><path d="m10.25 10.25 3 3" /></svg>Search</small></span><span class="cs-pulse-vol">18K<small>a week</small></span><span class="cs-pulse-up">+31%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 20.6C5.3 20.5 12.3 20.5 17.0 20.2C21.7 19.8 26.3 18.6 31.0 18.4C35.7 18.2 40.3 19.0 45.0 18.8C49.7 18.7 54.3 17.5 59.0 17.3C63.7 17.1 68.3 18.1 73.0 17.7C77.7 17.4 82.3 15.8 87.0 15.1C91.7 14.4 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 20.6C5.3 20.5 12.3 20.5 17.0 20.2C21.7 19.8 26.3 18.6 31.0 18.4C35.7 18.2 40.3 19.0 45.0 18.8C49.7 18.7 54.3 17.5 59.0 17.3C63.7 17.1 68.3 18.1 73.0 17.7C77.7 17.4 82.3 15.8 87.0 15.1C91.7 14.4 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>LAGUNA stage</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>Instagram</small></span><span class="cs-pulse-vol">9.2K<small>a week</small></span><span class="cs-pulse-up">+22%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 16.2C5.3 16.1 12.3 15.4 17.0 15.3C21.7 15.2 26.3 16.0 31.0 15.8C35.7 15.5 40.3 14.2 45.0 14.0C49.7 13.8 54.3 14.6 59.0 14.4C63.7 14.3 68.3 13.0 73.0 12.9C77.7 12.8 82.3 13.7 87.0 13.6C91.7 13.4 96.3 12.0 101.0 11.8C105.7 11.6 110.3 12.4 115.0 12.2C119.7 12.1 124.3 11.1 129.0 10.9C133.7 10.8 138.3 11.6 143.0 11.4C147.7 11.1 154.7 9.9 157.0 9.6V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 16.2C5.3 16.1 12.3 15.4 17.0 15.3C21.7 15.2 26.3 16.0 31.0 15.8C35.7 15.5 40.3 14.2 45.0 14.0C49.7 13.8 54.3 14.6 59.0 14.4C63.7 14.3 68.3 13.0 73.0 12.9C77.7 12.8 82.3 13.7 87.0 13.6C91.7 13.4 96.3 12.0 101.0 11.8C105.7 11.6 110.3 12.4 115.0 12.2C119.7 12.1 124.3 11.1 129.0 10.9C133.7 10.8 138.3 11.6 143.0 11.4C147.7 11.1 154.7 9.9 157.0 9.6" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>festival wristband</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok</small></span><span class="cs-pulse-vol">6.1K<small>a week</small></span><span class="cs-pulse-up">+140%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 21.7C5.3 21.6 12.3 21.1 17.0 21.0C21.7 21.0 26.3 21.7 31.0 21.5C35.7 21.2 40.3 20.0 45.0 19.5C49.7 19.0 54.3 18.5 59.0 18.4C63.7 18.3 68.3 19.3 73.0 18.8C77.7 18.4 82.3 16.6 87.0 15.8C91.7 15.0 96.3 14.2 101.0 14.0C105.7 13.8 110.3 15.1 115.0 14.7C119.7 14.2 124.3 12.2 129.0 11.4C133.7 10.5 138.3 10.5 143.0 9.6C147.7 8.7 154.7 6.7 157.0 6.1V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 21.7C5.3 21.6 12.3 21.1 17.0 21.0C21.7 21.0 26.3 21.7 31.0 21.5C35.7 21.2 40.3 20.0 45.0 19.5C49.7 19.0 54.3 18.5 59.0 18.4C63.7 18.3 68.3 19.3 73.0 18.8C77.7 18.4 82.3 16.6 87.0 15.8C91.7 15.0 96.3 14.2 101.0 14.0C105.7 13.8 110.3 15.1 115.0 14.7C119.7 14.2 124.3 12.2 129.0 11.4C133.7 10.5 138.3 10.5 143.0 9.6C147.7 8.7 154.7 6.7 157.0 6.1" /></svg></span>
+                            <span class="cs-pulse-trend"><span><b>night bus to San Pedro</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.75" r="2.25" /><path d="M2.5 13c.4-2.2 1.8-3.5 3.5-3.5s3.1 1.3 3.5 3.5" /><circle cx="11" cy="6.25" r="1.75" /><path d="M10.6 9.6c1.6.1 2.6 1.2 2.9 3.4" /></svg>Reddit</small></span><span class="cs-pulse-vol">2.4K<small>a week</small></span><span class="cs-pulse-up">+12%</span><svg class="cs-pulse-spark" viewBox="0 0 160 28" aria-hidden="true"><path class="is-area" d="M3.0 7.4C5.3 7.7 12.3 8.4 17.0 9.2C21.7 10.0 26.3 11.8 31.0 12.2C35.7 12.7 40.3 11.6 45.0 11.8C49.7 12.0 54.3 13.0 59.0 13.6C63.7 14.1 68.3 14.8 73.0 15.1C77.7 15.4 82.3 15.4 87.0 15.1C91.7 14.8 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4V28H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 7.4C5.3 7.7 12.3 8.4 17.0 9.2C21.7 10.0 26.3 11.8 31.0 12.2C35.7 12.7 40.3 11.6 45.0 11.8C49.7 12.0 54.3 13.0 59.0 13.6C63.7 14.1 68.3 14.8 73.0 15.1C77.7 15.4 82.3 15.4 87.0 15.1C91.7 14.8 96.3 14.1 101.0 13.6C105.7 13.0 110.3 12.0 115.0 11.8C119.7 11.6 124.3 12.7 129.0 12.2C133.7 11.8 138.3 10.0 143.0 9.2C147.7 8.4 154.7 7.7 157.0 7.4" /></svg></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="analytics" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Analytics</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">How the launch is landing, week on week.</span></div>
+                        <div class="cs-pulse-tools">
+                          <span class="cs-pulse-seg" role="tablist" aria-label="Range" data-tabs="range">
+                            <button type="button" role="tab" aria-selected="true" data-tab="0">7 days</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="1">30 days</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="2">90 days</button>
+                          </span>
+                          <button type="button" class="cs-pulse-ghost" data-say="Exported as a PDF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.75v7.5M5.2 7.6 8 10.4l2.8-2.8M3 10.5V12a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 13 12v-1.5" /></svg>Export</button>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-metrics" data-range-scope>
+                        <div class="cs-pulse-metric" data-r-radius="--radius-md 12px"><small>Impressions</small><b data-range-v="248K|1.1M|3.4M" data-r-face="Manrope 500 · 28px">248K</b><span class="cs-pulse-delta" data-range-d="+18.4%|+12.0%|+41%" data-range-k="up">+18.4%<small data-range-v=" vs last week| vs last month| vs last quarter"> vs last week</small></span><svg class="cs-pulse-spark" viewBox="0 0 200 40" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 31.9C5.9 31.7 14.8 30.9 20.6 30.9C26.5 30.8 32.4 32.0 38.3 31.6C44.2 31.2 50.0 29.3 55.9 28.5C61.8 27.7 67.7 27.0 73.5 26.8C79.4 26.6 85.3 28.2 91.2 27.5C97.1 26.8 102.9 24.0 108.8 22.7C114.7 21.5 120.6 20.3 126.5 20.0C132.3 19.7 138.2 21.7 144.1 21.0C150.0 20.3 155.8 17.2 161.7 15.9C167.6 14.6 173.5 14.6 179.4 13.2C185.2 11.8 194.1 8.7 197.0 7.8V40H3.0Z" data-range-p="M3.0 31.9C5.9 31.7 14.8 30.9 20.6 30.9C26.5 30.8 32.4 32.0 38.3 31.6C44.2 31.2 50.0 29.3 55.9 28.5C61.8 27.7 67.7 27.0 73.5 26.8C79.4 26.6 85.3 28.2 91.2 27.5C97.1 26.8 102.9 24.0 108.8 22.7C114.7 21.5 120.6 20.3 126.5 20.0C132.3 19.7 138.2 21.7 144.1 21.0C150.0 20.3 155.8 17.2 161.7 15.9C167.6 14.6 173.5 14.6 179.4 13.2C185.2 11.8 194.1 8.7 197.0 7.8V40H3.0Z|M3.0 35.3C5.9 34.9 14.8 33.6 20.6 33.1C26.5 32.7 32.4 33.5 38.3 32.7C44.2 31.9 50.0 29.7 55.9 28.5C61.8 27.3 67.7 26.2 73.5 25.7C79.4 25.1 85.3 26.3 91.2 25.2C97.1 24.2 102.9 19.7 108.8 19.3C114.7 18.9 120.6 22.3 126.5 22.8C132.3 23.4 138.2 23.8 144.1 22.7C150.0 21.7 155.8 18.2 161.7 16.5C167.6 14.8 173.5 14.4 179.4 12.6C185.2 10.9 194.1 7.2 197.0 6.1V40H3.0Z|M3.0 35.3C5.9 35.3 14.8 35.5 20.6 35.3C26.5 35.1 32.4 35.0 38.3 33.8C44.2 32.7 50.0 30.0 55.9 28.5C61.8 27.0 67.7 25.5 73.5 24.5C79.4 23.6 85.3 24.4 91.2 22.9C97.1 21.5 102.9 15.5 108.8 15.9C114.7 16.4 120.6 24.2 126.5 25.7C132.3 27.1 138.2 25.9 144.1 24.4C150.0 23.0 155.8 19.1 161.7 17.1C167.6 15.0 173.5 14.2 179.4 12.1C185.2 10.0 194.1 5.6 197.0 4.4V40H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 31.9C5.9 31.7 14.8 30.9 20.6 30.9C26.5 30.8 32.4 32.0 38.3 31.6C44.2 31.2 50.0 29.3 55.9 28.5C61.8 27.7 67.7 27.0 73.5 26.8C79.4 26.6 85.3 28.2 91.2 27.5C97.1 26.8 102.9 24.0 108.8 22.7C114.7 21.5 120.6 20.3 126.5 20.0C132.3 19.7 138.2 21.7 144.1 21.0C150.0 20.3 155.8 17.2 161.7 15.9C167.6 14.6 173.5 14.6 179.4 13.2C185.2 11.8 194.1 8.7 197.0 7.8" data-range-p="M3.0 31.9C5.9 31.7 14.8 30.9 20.6 30.9C26.5 30.8 32.4 32.0 38.3 31.6C44.2 31.2 50.0 29.3 55.9 28.5C61.8 27.7 67.7 27.0 73.5 26.8C79.4 26.6 85.3 28.2 91.2 27.5C97.1 26.8 102.9 24.0 108.8 22.7C114.7 21.5 120.6 20.3 126.5 20.0C132.3 19.7 138.2 21.7 144.1 21.0C150.0 20.3 155.8 17.2 161.7 15.9C167.6 14.6 173.5 14.6 179.4 13.2C185.2 11.8 194.1 8.7 197.0 7.8|M3.0 35.3C5.9 34.9 14.8 33.6 20.6 33.1C26.5 32.7 32.4 33.5 38.3 32.7C44.2 31.9 50.0 29.7 55.9 28.5C61.8 27.3 67.7 26.2 73.5 25.7C79.4 25.1 85.3 26.3 91.2 25.2C97.1 24.2 102.9 19.7 108.8 19.3C114.7 18.9 120.6 22.3 126.5 22.8C132.3 23.4 138.2 23.8 144.1 22.7C150.0 21.7 155.8 18.2 161.7 16.5C167.6 14.8 173.5 14.4 179.4 12.6C185.2 10.9 194.1 7.2 197.0 6.1|M3.0 35.3C5.9 35.3 14.8 35.5 20.6 35.3C26.5 35.1 32.4 35.0 38.3 33.8C44.2 32.7 50.0 30.0 55.9 28.5C61.8 27.0 67.7 25.5 73.5 24.5C79.4 23.6 85.3 24.4 91.2 22.9C97.1 21.5 102.9 15.5 108.8 15.9C114.7 16.4 120.6 24.2 126.5 25.7C132.3 27.1 138.2 25.9 144.1 24.4C150.0 23.0 155.8 19.1 161.7 17.1C167.6 15.0 173.5 14.2 179.4 12.1C185.2 10.0 194.1 5.6 197.0 4.4" /></svg></div>
+                        <div class="cs-pulse-metric"><small>Engagement</small><b data-range-v="5.4%|5.1%|4.6%">5.4%</b><span class="cs-pulse-delta is-down" data-range-d="−0.8 pts|+0.3 pts|+1.2 pts" data-range-k="mixed">−0.8 pts<small data-range-v=" vs last week| vs last month| vs last quarter"> vs last week</small></span><svg class="cs-pulse-spark" viewBox="0 0 200 40" aria-hidden="true"><path class="is-area" d="M3.0 13.2C5.9 13.3 14.8 14.0 20.6 13.9C26.5 13.8 32.4 12.1 38.3 12.5C44.2 13.0 50.0 16.0 55.9 16.6C61.8 17.2 67.7 15.6 73.5 15.9C79.4 16.2 85.3 18.1 91.2 18.3C97.1 18.5 102.9 17.0 108.8 17.3C114.7 17.6 120.6 19.4 126.5 20.0C132.3 20.6 138.2 20.8 144.1 20.7C150.0 20.6 155.8 19.1 161.7 19.3C167.6 19.5 173.5 21.1 179.4 21.7C185.2 22.3 194.1 22.5 197.0 22.7V40H3.0Z" data-range-p="M3.0 13.2C5.9 13.3 14.8 14.0 20.6 13.9C26.5 13.8 32.4 12.1 38.3 12.5C44.2 13.0 50.0 16.0 55.9 16.6C61.8 17.2 67.7 15.6 73.5 15.9C79.4 16.2 85.3 18.1 91.2 18.3C97.1 18.5 102.9 17.0 108.8 17.3C114.7 17.6 120.6 19.4 126.5 20.0C132.3 20.6 138.2 20.8 144.1 20.7C150.0 20.6 155.8 19.1 161.7 19.3C167.6 19.5 173.5 21.1 179.4 21.7C185.2 22.3 194.1 22.5 197.0 22.7V40H3.0Z|M3.0 16.6C5.9 16.5 14.8 16.6 20.6 16.1C26.5 15.7 32.4 13.6 38.3 13.7C44.2 13.7 50.0 16.4 55.9 16.6C61.8 16.8 67.7 14.9 73.5 14.8C79.4 14.7 85.3 16.2 91.2 16.0C97.1 15.9 102.9 12.7 108.8 13.9C114.7 15.0 120.6 21.4 126.5 22.8C132.3 24.2 138.2 22.9 144.1 22.4C150.0 21.9 155.8 20.1 161.7 19.9C167.6 19.7 173.5 20.9 179.4 21.1C185.2 21.3 194.1 21.0 197.0 21.0V40H3.0Z|M3.0 20.0C5.9 19.7 14.8 19.3 20.6 18.4C26.5 17.5 32.4 15.1 38.3 14.8C44.2 14.5 50.0 16.8 55.9 16.6C61.8 16.4 67.7 14.1 73.5 13.7C79.4 13.2 85.3 14.3 91.2 13.8C97.1 13.2 102.9 8.5 108.8 10.5C114.7 12.5 120.6 23.4 126.5 25.7C132.3 27.9 138.2 24.9 144.1 24.1C150.0 23.2 155.8 21.0 161.7 20.5C167.6 19.9 173.5 20.8 179.4 20.6C185.2 20.4 194.1 19.5 197.0 19.3V40H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 13.2C5.9 13.3 14.8 14.0 20.6 13.9C26.5 13.8 32.4 12.1 38.3 12.5C44.2 13.0 50.0 16.0 55.9 16.6C61.8 17.2 67.7 15.6 73.5 15.9C79.4 16.2 85.3 18.1 91.2 18.3C97.1 18.5 102.9 17.0 108.8 17.3C114.7 17.6 120.6 19.4 126.5 20.0C132.3 20.6 138.2 20.8 144.1 20.7C150.0 20.6 155.8 19.1 161.7 19.3C167.6 19.5 173.5 21.1 179.4 21.7C185.2 22.3 194.1 22.5 197.0 22.7" data-range-p="M3.0 13.2C5.9 13.3 14.8 14.0 20.6 13.9C26.5 13.8 32.4 12.1 38.3 12.5C44.2 13.0 50.0 16.0 55.9 16.6C61.8 17.2 67.7 15.6 73.5 15.9C79.4 16.2 85.3 18.1 91.2 18.3C97.1 18.5 102.9 17.0 108.8 17.3C114.7 17.6 120.6 19.4 126.5 20.0C132.3 20.6 138.2 20.8 144.1 20.7C150.0 20.6 155.8 19.1 161.7 19.3C167.6 19.5 173.5 21.1 179.4 21.7C185.2 22.3 194.1 22.5 197.0 22.7|M3.0 16.6C5.9 16.5 14.8 16.6 20.6 16.1C26.5 15.7 32.4 13.6 38.3 13.7C44.2 13.7 50.0 16.4 55.9 16.6C61.8 16.8 67.7 14.9 73.5 14.8C79.4 14.7 85.3 16.2 91.2 16.0C97.1 15.9 102.9 12.7 108.8 13.9C114.7 15.0 120.6 21.4 126.5 22.8C132.3 24.2 138.2 22.9 144.1 22.4C150.0 21.9 155.8 20.1 161.7 19.9C167.6 19.7 173.5 20.9 179.4 21.1C185.2 21.3 194.1 21.0 197.0 21.0|M3.0 20.0C5.9 19.7 14.8 19.3 20.6 18.4C26.5 17.5 32.4 15.1 38.3 14.8C44.2 14.5 50.0 16.8 55.9 16.6C61.8 16.4 67.7 14.1 73.5 13.7C79.4 13.2 85.3 14.3 91.2 13.8C97.1 13.2 102.9 8.5 108.8 10.5C114.7 12.5 120.6 23.4 126.5 25.7C132.3 27.9 138.2 24.9 144.1 24.1C150.0 23.2 155.8 21.0 161.7 20.5C167.6 19.9 173.5 20.8 179.4 20.6C185.2 20.4 194.1 19.5 197.0 19.3" /></svg></div>
+                        <div class="cs-pulse-metric"><small>Reach</small><b data-range-v="198K|820K|2.3M">198K</b><span class="cs-pulse-delta" data-range-d="+12.1%|+9.4%|+36%" data-range-k="up">+12.1%<small data-range-v=" vs last week| vs last month| vs last quarter"> vs last week</small></span><svg class="cs-pulse-spark" viewBox="0 0 200 40" aria-hidden="true"><path class="is-area" d="M3.0 30.2C5.9 30.1 14.8 30.1 20.6 29.5C26.5 29.0 32.4 27.1 38.3 26.8C44.2 26.5 50.0 27.8 55.9 27.5C61.8 27.2 67.7 25.4 73.5 25.1C79.4 24.8 85.3 26.3 91.2 25.8C97.1 25.2 102.9 22.8 108.8 21.7C114.7 20.6 120.6 20.2 126.5 19.3C132.3 18.5 138.2 16.9 144.1 16.6C150.0 16.3 155.8 18.0 161.7 17.3C167.6 16.6 173.5 13.8 179.4 12.5C185.2 11.3 194.1 10.3 197.0 9.8V40H3.0Z" data-range-p="M3.0 30.2C5.9 30.1 14.8 30.1 20.6 29.5C26.5 29.0 32.4 27.1 38.3 26.8C44.2 26.5 50.0 27.8 55.9 27.5C61.8 27.2 67.7 25.4 73.5 25.1C79.4 24.8 85.3 26.3 91.2 25.8C97.1 25.2 102.9 22.8 108.8 21.7C114.7 20.6 120.6 20.2 126.5 19.3C132.3 18.5 138.2 16.9 144.1 16.6C150.0 16.3 155.8 18.0 161.7 17.3C167.6 16.6 173.5 13.8 179.4 12.5C185.2 11.3 194.1 10.3 197.0 9.8V40H3.0Z|M3.0 33.6C5.9 33.3 14.8 32.7 20.6 31.8C26.5 30.8 32.4 28.7 38.3 27.9C44.2 27.2 50.0 28.1 55.9 27.5C61.8 26.8 67.7 24.6 73.5 24.0C79.4 23.3 85.3 24.5 91.2 23.5C97.1 22.6 102.9 18.5 108.8 18.3C114.7 18.1 120.6 22.2 126.5 22.2C132.3 22.2 138.2 19.0 144.1 18.3C150.0 17.6 155.8 18.9 161.7 17.8C167.6 16.8 173.5 13.6 179.4 12.0C185.2 10.3 194.1 8.7 197.0 8.1V40H3.0Z|M3.0 35.3C5.9 35.1 14.8 35.1 20.6 34.1C26.5 33.0 32.4 30.2 38.3 29.1C44.2 28.0 50.0 28.5 55.9 27.5C61.8 26.4 67.7 23.9 73.5 22.8C79.4 21.8 85.3 22.6 91.2 21.2C97.1 19.9 102.9 14.3 108.8 14.9C114.7 15.5 120.6 24.1 126.5 25.0C132.3 25.8 138.2 21.1 144.1 20.0C150.0 18.9 155.8 19.8 161.7 18.4C167.6 17.0 173.5 13.4 179.4 11.4C185.2 9.4 194.1 7.2 197.0 6.4V40H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 30.2C5.9 30.1 14.8 30.1 20.6 29.5C26.5 29.0 32.4 27.1 38.3 26.8C44.2 26.5 50.0 27.8 55.9 27.5C61.8 27.2 67.7 25.4 73.5 25.1C79.4 24.8 85.3 26.3 91.2 25.8C97.1 25.2 102.9 22.8 108.8 21.7C114.7 20.6 120.6 20.2 126.5 19.3C132.3 18.5 138.2 16.9 144.1 16.6C150.0 16.3 155.8 18.0 161.7 17.3C167.6 16.6 173.5 13.8 179.4 12.5C185.2 11.3 194.1 10.3 197.0 9.8" data-range-p="M3.0 30.2C5.9 30.1 14.8 30.1 20.6 29.5C26.5 29.0 32.4 27.1 38.3 26.8C44.2 26.5 50.0 27.8 55.9 27.5C61.8 27.2 67.7 25.4 73.5 25.1C79.4 24.8 85.3 26.3 91.2 25.8C97.1 25.2 102.9 22.8 108.8 21.7C114.7 20.6 120.6 20.2 126.5 19.3C132.3 18.5 138.2 16.9 144.1 16.6C150.0 16.3 155.8 18.0 161.7 17.3C167.6 16.6 173.5 13.8 179.4 12.5C185.2 11.3 194.1 10.3 197.0 9.8|M3.0 33.6C5.9 33.3 14.8 32.7 20.6 31.8C26.5 30.8 32.4 28.7 38.3 27.9C44.2 27.2 50.0 28.1 55.9 27.5C61.8 26.8 67.7 24.6 73.5 24.0C79.4 23.3 85.3 24.5 91.2 23.5C97.1 22.6 102.9 18.5 108.8 18.3C114.7 18.1 120.6 22.2 126.5 22.2C132.3 22.2 138.2 19.0 144.1 18.3C150.0 17.6 155.8 18.9 161.7 17.8C167.6 16.8 173.5 13.6 179.4 12.0C185.2 10.3 194.1 8.7 197.0 8.1|M3.0 35.3C5.9 35.1 14.8 35.1 20.6 34.1C26.5 33.0 32.4 30.2 38.3 29.1C44.2 28.0 50.0 28.5 55.9 27.5C61.8 26.4 67.7 23.9 73.5 22.8C79.4 21.8 85.3 22.6 91.2 21.2C97.1 19.9 102.9 14.3 108.8 14.9C114.7 15.5 120.6 24.1 126.5 25.0C132.3 25.8 138.2 21.1 144.1 20.0C150.0 18.9 155.8 19.8 161.7 18.4C167.6 17.0 173.5 13.4 179.4 11.4C185.2 9.4 194.1 7.2 197.0 6.4" /></svg></div>
+                        <div class="cs-pulse-metric"><small>Cost per 1K</small><b data-range-v="$0.47|$0.52|$0.61">$0.47</b><span class="cs-pulse-delta" data-range-d="−20%|−11%|−6%" data-range-k="good">−20%<small data-range-v=" vs last week| vs last month| vs last quarter"> vs last week</small></span><svg class="cs-pulse-spark" viewBox="0 0 200 40" aria-hidden="true"><path class="is-area" d="M3.0 7.8C5.9 8.1 14.8 9.3 20.6 9.8C26.5 10.3 32.4 9.9 38.3 10.5C44.2 11.0 50.0 12.9 55.9 13.2C61.8 13.5 67.7 12.0 73.5 12.5C79.4 13.1 85.3 15.6 91.2 16.6C97.1 17.6 102.9 17.7 108.8 18.3C114.7 18.9 120.6 19.5 126.5 20.0C132.3 20.5 138.2 20.8 144.1 21.4C150.0 21.9 155.8 22.8 161.7 23.4C167.6 24.0 173.5 24.2 179.4 24.8C185.2 25.3 194.1 26.5 197.0 26.8V40H3.0Z" data-range-p="M3.0 7.8C5.9 8.1 14.8 9.3 20.6 9.8C26.5 10.3 32.4 9.9 38.3 10.5C44.2 11.0 50.0 12.9 55.9 13.2C61.8 13.5 67.7 12.0 73.5 12.5C79.4 13.1 85.3 15.6 91.2 16.6C97.1 17.6 102.9 17.7 108.8 18.3C114.7 18.9 120.6 19.5 126.5 20.0C132.3 20.5 138.2 20.8 144.1 21.4C150.0 21.9 155.8 22.8 161.7 23.4C167.6 24.0 173.5 24.2 179.4 24.8C185.2 25.3 194.1 26.5 197.0 26.8V40H3.0Z|M3.0 11.2C5.9 11.3 14.8 12.0 20.6 12.1C26.5 12.1 32.4 11.4 38.3 11.6C44.2 11.8 50.0 13.2 55.9 13.2C61.8 13.2 67.7 11.2 73.5 11.4C79.4 11.6 85.3 13.7 91.2 14.3C97.1 14.9 102.9 13.5 108.8 14.9C114.7 16.3 120.6 21.5 126.5 22.8C132.3 24.2 138.2 22.9 144.1 23.1C150.0 23.2 155.8 23.8 161.7 24.0C167.6 24.2 173.5 24.0 179.4 24.2C185.2 24.4 194.1 24.9 197.0 25.1V40H3.0Z|M3.0 14.6C5.9 14.5 14.8 14.6 20.6 14.3C26.5 14.0 32.4 12.9 38.3 12.7C44.2 12.6 50.0 13.6 55.9 13.2C61.8 12.8 67.7 10.4 73.5 10.3C79.4 10.1 85.3 11.9 91.2 12.1C97.1 12.3 102.9 9.2 108.8 11.5C114.7 13.8 120.6 23.5 126.5 25.7C132.3 27.9 138.2 24.9 144.1 24.8C150.0 24.6 155.8 24.7 161.7 24.5C167.6 24.3 173.5 23.8 179.4 23.6C185.2 23.4 194.1 23.4 197.0 23.4V40H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 7.8C5.9 8.1 14.8 9.3 20.6 9.8C26.5 10.3 32.4 9.9 38.3 10.5C44.2 11.0 50.0 12.9 55.9 13.2C61.8 13.5 67.7 12.0 73.5 12.5C79.4 13.1 85.3 15.6 91.2 16.6C97.1 17.6 102.9 17.7 108.8 18.3C114.7 18.9 120.6 19.5 126.5 20.0C132.3 20.5 138.2 20.8 144.1 21.4C150.0 21.9 155.8 22.8 161.7 23.4C167.6 24.0 173.5 24.2 179.4 24.8C185.2 25.3 194.1 26.5 197.0 26.8" data-range-p="M3.0 7.8C5.9 8.1 14.8 9.3 20.6 9.8C26.5 10.3 32.4 9.9 38.3 10.5C44.2 11.0 50.0 12.9 55.9 13.2C61.8 13.5 67.7 12.0 73.5 12.5C79.4 13.1 85.3 15.6 91.2 16.6C97.1 17.6 102.9 17.7 108.8 18.3C114.7 18.9 120.6 19.5 126.5 20.0C132.3 20.5 138.2 20.8 144.1 21.4C150.0 21.9 155.8 22.8 161.7 23.4C167.6 24.0 173.5 24.2 179.4 24.8C185.2 25.3 194.1 26.5 197.0 26.8|M3.0 11.2C5.9 11.3 14.8 12.0 20.6 12.1C26.5 12.1 32.4 11.4 38.3 11.6C44.2 11.8 50.0 13.2 55.9 13.2C61.8 13.2 67.7 11.2 73.5 11.4C79.4 11.6 85.3 13.7 91.2 14.3C97.1 14.9 102.9 13.5 108.8 14.9C114.7 16.3 120.6 21.5 126.5 22.8C132.3 24.2 138.2 22.9 144.1 23.1C150.0 23.2 155.8 23.8 161.7 24.0C167.6 24.2 173.5 24.0 179.4 24.2C185.2 24.4 194.1 24.9 197.0 25.1|M3.0 14.6C5.9 14.5 14.8 14.6 20.6 14.3C26.5 14.0 32.4 12.9 38.3 12.7C44.2 12.6 50.0 13.6 55.9 13.2C61.8 12.8 67.7 10.4 73.5 10.3C79.4 10.1 85.3 11.9 91.2 12.1C97.1 12.3 102.9 9.2 108.8 11.5C114.7 13.8 120.6 23.5 126.5 25.7C132.3 27.9 138.2 24.9 144.1 24.8C150.0 24.6 155.8 24.7 161.7 24.5C167.6 24.3 173.5 23.8 179.4 23.6C185.2 23.4 194.1 23.4 197.0 23.4" /></svg></div>
+                      </div>
+                      <div class="cs-pulse-duo">
+                        <div class="cs-pulse-card" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2">
+                          <div class="cs-pulse-card-head"><b>Engagement by platform</b></div>
+                          <div class="cs-pulse-bars">
+                            <span class="cs-pulse-barrow"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok</span><span class="cs-pulse-share" style="--v: 85" data-range-w="85|80|74"><i></i></span><em data-range-v="6.8%|6.4%|5.9%">6.8%</em></span>
+                            <span class="cs-pulse-barrow"><span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3.25" /><circle cx="8" cy="8" r="2.6" /><circle cx="11.4" cy="4.6" r="0.4" /></svg>Instagram</span><span class="cs-pulse-share" style="--v: 51" data-range-w="51|54|50"><i></i></span><em data-range-v="4.1%|4.3%|4.0%">4.1%</em></span>
+                            <span class="cs-pulse-barrow"><span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" /><path d="M2.75 5.75h10.5M6 2.75l1.5 3M9.5 2.75l1.5 3" /><path d="m7 8.25 2.6 1.5L7 11.25Z" /></svg>YouTube</span><span class="cs-pulse-share" style="--v: 36" data-range-w="36|32|28"><i></i></span><em data-range-v="2.9%|2.6%|2.2%">2.9%</em></span>
+                            <span class="cs-pulse-barrow"><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.75" r="2.25" /><path d="M2.5 13c.4-2.2 1.8-3.5 3.5-3.5s3.1 1.3 3.5 3.5" /><circle cx="11" cy="6.25" r="1.75" /><path d="M10.6 9.6c1.6.1 2.6 1.2 2.9 3.4" /></svg>X</span><span class="cs-pulse-share" style="--v: 15" data-range-w="15|18|19"><i></i></span><em data-range-v="1.2%|1.4%|1.5%">1.2%</em></span>
+                          </div>
+                        </div>
+                        <div class="cs-pulse-card">
+                          <div class="cs-pulse-card-head"><b>By format</b></div>
+                          <div class="cs-pulse-bars">
+                            <span class="cs-pulse-barrow"><span>Clips<i class="cs-pulse-best" data-r-ice="--cyan-700 #0d7685">Best</i></span><span class="cs-pulse-share" style="--v: 91" data-range-w="91|84|77"><i></i></span><em data-range-v="8.2%|7.6%|6.9%">8.2%</em></span>
+                            <span class="cs-pulse-barrow"><span>Carousels</span><span class="cs-pulse-share" style="--v: 57" data-range-w="57|59|53"><i></i></span><em data-range-v="5.1%|5.3%|4.8%">5.1%</em></span>
+                            <span class="cs-pulse-barrow"><span>Stills</span><span class="cs-pulse-share" style="--v: 26" data-range-w="26|29|32"><i></i></span><em data-range-v="2.3%|2.6%|2.9%">2.3%</em></span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-insight"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z" /></svg><span><b>Clips are carrying the launch.</b> They draw 2.4× the engagement of stills: cut LAGUNA’s reveal as a clip.</span>
+                        <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-go="calendar">Plan it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="campaigns" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Campaigns</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">Every wave of the launch, from the first beam to the last morning.</span></div>
+                        <div class="cs-pulse-tools">
+                          <span class="cs-pulse-seg" role="tablist" aria-label="Campaigns" data-tabs="camp">
+                            <button type="button" role="tab" aria-selected="true" data-tab="all">All</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="live">Live</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="planned">Planned</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="wrapped">Wrapped</button>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-camps" data-filter-scope="camp">
+                        <div class="cs-pulse-camp" data-kind="live" data-r-radius="--radius-lg 16px" data-r-depth="--shadow-2"><img src="assets/case/vicino/pulse/w-key-a.webp" width="520" height="184" alt="" loading="lazy" decoding="async" data-r-radius="--radius-md 12px" />
+                          <span class="cs-pulse-camp-top"><b>The launch wave</b><span class="cs-pulse-pill is-building" data-r-run="--state-building #6366f1">Live</span></span><small data-r-text="--text-4 #8a8e95">Dec 1 – 21 · 9 posts</small>
+                          <span class="cs-pulse-camp-prog"><span class="cs-pulse-share is-building" style="--v: 66"><i></i></span><em>6 of 9 out</em></span>
+                          <span class="cs-pulse-camp-foot">
+                            <button type="button" class="cs-pulse-btn is-small" data-r-ink="--ink-800 #1d1d1f" data-go="calendar">Open calendar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button><svg class="cs-pulse-spark" viewBox="0 0 120 24" aria-hidden="true" data-r-cyan="--cyan-500 #49e0f5"><path class="is-area" d="M3.0 18.3C4.7 18.2 9.9 17.8 13.4 17.8C16.8 17.7 20.3 18.3 23.7 18.1C27.2 17.9 30.6 16.9 34.1 16.5C37.5 16.1 41.0 15.7 44.5 15.6C47.9 15.5 51.4 16.3 54.8 16.0C58.3 15.6 61.7 14.1 65.2 13.4C68.6 12.8 72.1 12.2 75.5 12.0C79.0 11.8 82.5 12.9 85.9 12.5C89.4 12.2 92.8 10.5 96.3 9.8C99.7 9.2 103.2 9.1 106.6 8.4C110.1 7.7 115.3 6.0 117.0 5.5V24H3.0Z" /><path class="is-line" pathLength="1" d="M3.0 18.3C4.7 18.2 9.9 17.8 13.4 17.8C16.8 17.7 20.3 18.3 23.7 18.1C27.2 17.9 30.6 16.9 34.1 16.5C37.5 16.1 41.0 15.7 44.5 15.6C47.9 15.5 51.4 16.3 54.8 16.0C58.3 15.6 61.7 14.1 65.2 13.4C68.6 12.8 72.1 12.2 75.5 12.0C79.0 11.8 82.5 12.9 85.9 12.5C89.4 12.2 92.8 10.5 96.3 9.8C99.7 9.2 103.2 9.1 106.6 8.4C110.1 7.7 115.3 6.0 117.0 5.5" /></svg>
+                          </span>
+                        </div>
+                        <div class="cs-pulse-camp" data-kind="wrapped"><img src="assets/case/vicino/pulse/w-wall.webp" width="520" height="184" alt="" loading="lazy" decoding="async" />
+                          <span class="cs-pulse-camp-top"><b>The lineup reveal</b><span class="cs-pulse-pill is-ready" data-r-run="--state-ready #0d7685" data-r-ice="--cyan-700 #0d7685">Wrapped</span></span><small>Nov 10 – 30 · 7 posts</small>
+                          <span class="cs-pulse-camp-prog"><span class="cs-pulse-share is-ready" style="--v: 100"><i></i></span><em>7 of 7 out</em></span>
+                          <span class="cs-pulse-camp-foot"><span class="cs-pulse-meta">1.2M reach</span></span>
+                        </div>
+                        <div class="cs-pulse-camp" data-kind="planned"><img src="assets/case/vicino/pulse/w-mirror.webp" width="520" height="184" alt="" loading="lazy" decoding="async" />
+                          <span class="cs-pulse-camp-top"><b>LAGUNA, the second stage</b><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">Needs sign-off</span></span><small>Jan 5 – 19 · 6 posts</small>
+                          <span class="cs-pulse-camp-prog"><span class="cs-pulse-share is-hold" style="--v: 0"><i></i></span><em>0 of 6 out</em></span>
+                          <span class="cs-pulse-camp-foot"><span class="cs-pulse-meta">Waiting on your sign-off</span></span>
+                        </div>
+                        <div class="cs-pulse-camp" data-kind="planned"><img src="assets/case/vicino/pulse/w-sunrise.webp" width="520" height="184" alt="" loading="lazy" decoding="async" />
+                          <span class="cs-pulse-camp-top"><b>The last morning</b><span class="cs-pulse-pill is-queued" data-r-run="--state-queued #b9bec0">Planned</span></span><small>Mar 1 – 21 · 8 posts</small>
+                          <span class="cs-pulse-camp-prog"><span class="cs-pulse-share is-queued" style="--v: 0"><i></i></span><em>0 of 8 out</em></span>
+                          <span class="cs-pulse-camp-foot"><span class="cs-pulse-meta">Starts the first of March</span></span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="vault" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Vault</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369">Everything made for the launch.</span></div>
+                        <div class="cs-pulse-tools">
+                          <span class="cs-pulse-seg" role="tablist" aria-label="Vault" data-tabs="vault">
+                            <button type="button" role="tab" aria-selected="true" data-tab="all">All</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="image">Images</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="clip">Clips</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="brand">Brand</button>
+                          </span>
+                          <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-use>Use in a post<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></button>
+                        </div>
+                      </div>
+                      <div class="cs-pulse-vault" data-filter-scope="vault">
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="true">
+                          <span class="cs-pulse-asset-pic" data-r-cyan="--cyan-500 #49e0f5" data-r-radius="--radius-md 12px"><img src="assets/case/vicino/pulse/v-key-a.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Key visual</b><small data-r-text="--text-4 #8a8e95">flux-2-pro</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-key-b.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Key visual, second take</b><small>ideogram-v3</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-poster.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-inpost" data-r-ice="--cyan-700 #0d7685">In a post</i></span><b>Lineup poster</b><small>ideogram-v3</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-wall.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Wheatpaste, Bellavista</b><small>flux-2-pro</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-merch.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Merch flat lay</b><small>gpt-image-2</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-drop.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-inpost">In a post</i></span><b>Merch drop ad</b><small>ideogram-v3</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-band.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>The wristband</b><small>gpt-image-2</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-gate.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-inpost">In a post</i></span><b>At the gate</b><small>flux-2-pro</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-stage.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Main stage</b><small>flux-2-pro</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="image" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-crowd.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /></span><b>Show night, from the air</b><small>flux-2-pro</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="clip" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-beam.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-vbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.75v8.5L12.5 8Z" /></svg></i></span><b>The beam, switching on</b><small>veo3.1 · 6s</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="clip" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-spin.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-vbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.75v8.5L12.5 8Z" /></svg></i></span><b>The wristband, turning</b><small>seedance2.0 · 6s</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="clip" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-tap.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-vbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.75v8.5L12.5 8Z" /></svg></i></span><b>Tapping in</b><small>kling3.0 · 6s</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="clip" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-fly.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-vbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.75v8.5L12.5 8Z" /></svg></i></span><b>Over the crowd</b><small>veo3.1 · 6s</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset" data-kind="clip" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/v-swarm.webp" width="200" height="200" alt="" loading="lazy" decoding="async" /><i class="cs-pulse-vbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.75v8.5L12.5 8Z" /></svg></i></span><b>The drone show</b><small>6s</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset is-brand" data-kind="brand" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/b-wordmark.webp" width="360" height="83" alt="" loading="lazy" decoding="async" /></span><b>Wordmark</b><small>brand</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset is-brand" data-kind="brand" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/b-spectrum.webp" width="300" height="169" alt="" loading="lazy" decoding="async" /></span><b>Spectrum</b><small>brand</small>
+                        </button>
+                        <button type="button" class="cs-pulse-asset is-brand" data-kind="brand" aria-pressed="false">
+                          <span class="cs-pulse-asset-pic"><img src="assets/case/vicino/pulse/b-lines.webp" width="360" height="52" alt="" loading="lazy" decoding="async" /></span><b>Dates and place</b><small>brand</small>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cs-pulse-page" data-page="approve" hidden>
+                      <div class="cs-pulse-phead">
+                        <div><b class="cs-pulse-title" data-r-text="--text-1 #1d1d1f" data-r-face="--font-sans Manrope">Approve queue</b><span class="cs-pulse-sub" data-r-text="--text-3 #5f6369"><span data-pulse-asks>Three wait on your sign-off before they go out.</span></span></div>
+                        <div class="cs-pulse-tools"><span class="cs-pulse-count" data-pulse-left>3 waiting</span></div>
+                      </div>
+                      <div class="cs-pulse-approve">
+                        <div class="cs-pulse-card cs-pulse-asks" data-r-depth="--shadow-2">
+                          <button type="button" class="cs-pulse-ask" data-ask="reply" aria-pressed="true" data-r-cyan="--cyan-500 #49e0f5"><i class="cs-pulse-ask-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.75" r="2.25" /><path d="M2.5 13c.4-2.2 1.8-3.5 3.5-3.5s3.1 1.3 3.5 3.5" /><circle cx="11" cy="6.25" r="1.75" /><path d="M10.6 9.6c1.6.1 2.6 1.2 2.9 3.4" /></svg></i><b>Reply to the ticket-tier thread</b><small data-r-text="--text-4 #8a8e95"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.75" r="2.25" /><path d="M2.5 13c.4-2.2 1.8-3.5 3.5-3.5s3.1 1.3 3.5 3.5" /><circle cx="11" cy="6.25" r="1.75" /><path d="M10.6 9.6c1.6.1 2.6 1.2 2.9 3.4" /></svg>Community · due 4 PM</small><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">Needs you</span></button>
+                          <button type="button" class="cs-pulse-ask" data-ask="drop" aria-pressed="false"><img src="assets/case/vicino/pulse/c-drop.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><b>The merch drop ad</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.25 2.5v7.25a2.5 2.5 0 1 1-2.5-2.5" /><path d="M9.25 2.5c.3 1.9 1.6 3 3.5 3.1" /></svg>TikTok · Fri 12:00 PM</small><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">Needs you</span></button>
+                          <button type="button" class="cs-pulse-ask" data-ask="gate" aria-pressed="false"><img src="assets/case/vicino/pulse/c-gate.webp" width="180" height="320" alt="" loading="lazy" decoding="async" /><b>At the gate, tapping in</b><small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" /><path d="M2.75 5.75h10.5M6 2.75l1.5 3M9.5 2.75l1.5 3" /><path d="m7 8.25 2.6 1.5L7 11.25Z" /></svg>Reels · Sat 6:00 PM</small><span class="cs-pulse-pill is-hold" data-r-run="--state-hold #f19a08">Needs you</span></button>
+                        </div>
+                        <div class="cs-pulse-card cs-pulse-preview" data-r-radius="--radius-lg 16px">
+                          <div class="cs-pulse-pv is-text" data-pv="reply">
+                            <div class="cs-pulse-pv-words"><span class="cs-pulse-kicker">Community · due 4 PM</span><b>Reply to the ticket-tier thread</b>
+                              <p class="cs-pulse-quote">Salt is the four nights on the flats and the shuttle from San Pedro. Altitude adds the dawn sessions at LAGUNA and the night bus back. Both come with the wristband. The full guide is in our bio.</p>
+                              <ul class="cs-pulse-checks" data-r-ice="--cyan-700 #0d7685">
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Answers both tiers</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>In PRISMA’s voice</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Links the ticket guide</li>
+                              </ul>
+                              <span class="cs-pulse-pv-acts">
+                                <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-approve="reply"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Approve</button>
+                                <button type="button" class="cs-pulse-ghost" data-say="Sent back with a note">Request changes</button>
+                              </span>
+                            </div>
+                          </div>
+                          <div class="cs-pulse-pv" data-pv="drop" hidden><img class="cs-pulse-pv-pic" src="assets/case/vicino/pulse/c-drop.webp" width="180" height="320" alt="" loading="lazy" decoding="async" data-r-radius="--radius-sm 8px" />
+                            <div class="cs-pulse-pv-words"><span class="cs-pulse-kicker">TikTok · Fri 12:00 PM</span><b>The merch drop ad</b>
+                              <ul class="cs-pulse-checks">
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>On the 9:16 grid</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>The lineup reads at a glance</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Sizes match the store</li>
+                              </ul>
+                              <span class="cs-pulse-pv-acts">
+                                <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-approve="drop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Approve</button>
+                                <button type="button" class="cs-pulse-ghost" data-say="Sent back with a note">Request changes</button>
+                              </span>
+                            </div>
+                          </div>
+                          <div class="cs-pulse-pv" data-pv="gate" hidden><img class="cs-pulse-pv-pic" src="assets/case/vicino/pulse/c-gate.webp" width="180" height="320" alt="" loading="lazy" decoding="async" />
+                            <div class="cs-pulse-pv-words"><span class="cs-pulse-kicker">Reels · Sat 6:00 PM</span><b>At the gate, tapping in</b>
+                              <ul class="cs-pulse-checks">
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>The wristband in focus</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Captioned</li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Under seven seconds</li>
+                              </ul>
+                              <span class="cs-pulse-pv-acts">
+                                <button type="button" class="cs-pulse-btn" data-r-ink="--ink-800 #1d1d1f" data-approve="gate"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>Approve</button>
+                                <button type="button" class="cs-pulse-ghost" data-say="Sent back with a note">Request changes</button>
+                              </span>
+                            </div>
+                          </div>
+                          <div class="cs-pulse-pv is-clear" data-pv="clear" hidden><i class="cs-pulse-clear-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg></i><b>Nothing waits on you</b><span class="cs-pulse-sub">Everything due today is approved and on its way.</span>
+                            <span class="cs-pulse-pv-acts">
+                              <button type="button" class="cs-pulse-ghost" data-go="home">Back to Home</button>
+                              <button type="button" class="cs-pulse-ghost" data-reset><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2.75 7.25 5.5 10" /><path d="M2.75 7.25h6.5a3.5 3.5 0 0 1 0 7H7.5" /></svg>Start over</button>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cs-pulse-dock" data-surface data-in style="--d: 6" data-r-depth="--shadow-3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg><span data-r-face="Manrope 400 · 14px">Message Vicino, starts a new chat…</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.75" y="2.25" width="4.5" height="7.5" rx="2.25" /><path d="M3.75 7.75a4.25 4.25 0 0 0 8.5 0M8 12v1.75" /></svg><i class="cs-pulse-send" data-r-ink="--ink-800 #1d1d1f"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></svg></i></div>
+                  <span class="cs-pulse-toast" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="cs-pulse-marks" aria-hidden="true">
+                <svg class="cs-pulse-veil"><mask id="cs-pulse-hole-a" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" /><g></g></mask><rect width="100%" height="100%" mask="url(#cs-pulse-hole-a)" /></svg>
+                <svg class="cs-pulse-veil"><mask id="cs-pulse-hole-b" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" /><g></g></mask><rect width="100%" height="100%" mask="url(#cs-pulse-hole-b)" /></svg>
+                <span class="cs-pulse-boxes"></span>
+              </div>
+            </div>
+          </div>
+          <div class="cs-pulse-rules" role="group" aria-label="The system’s rules: pick one to find it in Pulse">
+            <button type="button" class="cs-pulse-rule" data-rule="wash" aria-pressed="false" style="--k: 0"><span class="cs-pulse-spec is-wash" aria-hidden="true"></span><b>Wash</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="ink" aria-pressed="false" style="--k: 1"><span class="cs-pulse-spec is-ink" aria-hidden="true"><i><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg></i></span><b>Ink</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="cyan" aria-pressed="false" style="--k: 2"><span class="cs-pulse-spec is-cyan" aria-hidden="true"><i></i></span><b>Cyan</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="ice" aria-pressed="false" style="--k: 3"><span class="cs-pulse-spec is-ice" aria-hidden="true"><i>flux-2</i></span><b>Ice</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="text" aria-pressed="false" style="--k: 4"><span class="cs-pulse-spec is-text" aria-hidden="true"><i>A</i><i>A</i><i>A</i><i>A</i></span><b>Greys</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="radius" aria-pressed="false" style="--k: 5"><span class="cs-pulse-spec is-radius" aria-hidden="true"><i><i></i></i></span><b>Radii</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="face" aria-pressed="false" style="--k: 6"><span class="cs-pulse-spec is-face" aria-hidden="true">Aa</span><b>Face</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="depth" aria-pressed="false" style="--k: 7"><span class="cs-pulse-spec is-depth" aria-hidden="true"><i></i><i></i></span><b>Depth</b></button>
+            <button type="button" class="cs-pulse-rule" data-rule="run" aria-pressed="false" style="--k: 8"><span class="cs-pulse-spec is-run" aria-hidden="true"><i></i><i></i><i></i><i><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3.1 3 5.9-7" /></svg></i></span><b>States</b></button>
+          </div>
+          <figcaption class="cs-pulse-say" aria-live="polite">Pick a rule to find it in Pulse, on any page</figcaption>
+        </figure>
       </section>
 
       <!-- 04 AT WORK: eighteen screens, drawn by the machine holding the guide -->
@@ -576,7 +1294,7 @@
           <div class="cs-chapter-top"><span class="cs-chapter-num" aria-hidden="true"><i></i>04</span><span class="cs-chapter-rule" aria-hidden="true"></span><span class="cs-chapter-when">then hand them the pen</span></div>
           <h2 class="cs-chapter-title" id="h-work"><span class="sr-only">Chapter 4: </span>The guide, at work</h2>
           <p class="cs-chapter-deck">eighteen screens, redrawn on-system</p>
-          <p class="cs-text">Its first big job was <strong>Pulse’s onboarding</strong>, eighteen screens from landing page to first Daily Report. I handed Claude Code the guide and the system and let the machine do most of the drawing, <strong>every screen built live from the real tokens</strong>.</p>
+          <p class="cs-text">The guide’s first big job was <strong>Pulse’s onboarding</strong>, eighteen screens from landing page to first Daily Report. I handed Claude Code the guide and the system and let the machine do most of the drawing, <strong>every screen built live from the real tokens</strong>.</p>
         </header>
         <!-- the review and what it found, in one tile: the ninety findings on
              Pulse's severity ladder beside the review they were written up in -->

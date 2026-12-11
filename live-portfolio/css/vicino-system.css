@@ -1,0 +1,937 @@
+/* ==========================================================================
+   vicino-system.css — Vicino's System chapter: Canvas, read for the rules
+   it had already made, the rules set out one to a row, and the rules wired
+   into the three files Pulse's design system is (js/vicino-system.js).
+
+   Three tiles, top to bottom, as the story runs:
+     the board     02's own tile is Canvas itself, drawn again, simply, in
+                   its own unit (--bu, one 864th of its width), so it shrinks
+                   as one picture. Every colour, corner, shadow and handle on
+                   it is the shipped board's own, read off the replica
+                   (assets/case/vicino/canvas/), and the same values stand in
+                   Pulse's tokens.css: that sameness is the chapter's whole
+                   point, so nothing on the board is restyled for the page.
+                   A cursor reads it, selecting each choice where it stands
+                   and labelling it with the token it became
+     the rules     2.1, on white paper: the nine down one side, a camera on
+                   the board down the other that flies to each one's part
+                   as it is read, and a wire from the part to the rule
+     the files     2.2, on Canvas's ground: the nine as small nodes, wired
+                   into the three files as Canvas wires nodes, a handle on
+                   both ends of every wire; each file's face holds the lines
+                   its rules became
+
+   Nothing is numbered: a rule is pointed at where it stands, and named.
+
+   A stylesheet of its own, linked only from vicino.html, as PantryPal's
+   files are (css/pantry-files.css): nothing here is any other case's, and
+   the board is a picture of a product, set in that product's values, where
+   case.css sets the page.
+   ========================================================================== */
+
+@property --bu { syntax: '<length>'; inherits: true; initial-value: 1px; }
+
+.cs-sys {
+  --sys-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  --sys-face: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+/* each file's head wears a type tile, as a Canvas node's does */
+.cs-sys-file[data-file='tokens'] { --ft: rgb(155 156 241 / 0.16); --fg: #5557d6; }
+.cs-sys-file[data-file='components'] { --ft: rgb(139 214 217 / 0.24); --fg: #17838a; }
+.cs-sys-file[data-file='guide'] { --ft: rgb(255 179 102 / 0.22); --fg: #b9620f; }
+
+/* the two tiles on Canvas's ground edge themselves as the page's glass does */
+.cs[data-case='vicino'] .cs-tile:is(.cs-sys-stage, .cs-sys-bench) { box-shadow: var(--glass-edge); }
+
+/* ==========================================================================
+   02, the board
+   ========================================================================== */
+.cs-tile.cs-sys-stage { padding: 0; background: #eef3f3; }
+.cs-sys-window { position: relative; container-type: inline-size; }
+.cs-sys-board {
+  --bu: calc(100cqw / 864);
+  position: relative;
+  width: 100%;
+  height: calc(470 * var(--bu));
+  font-family: var(--sys-face);
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #1d1d1f;
+  background-color: #eef3f3;
+  background-image: radial-gradient(circle, rgb(15 23 42 / 0.1) calc(1.1 * var(--bu)), transparent calc(1.25 * var(--bu)));
+  background-size: calc(20 * var(--bu)) calc(20 * var(--bu));
+  background-position: calc(10 * var(--bu)) calc(10 * var(--bu));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cs-sys-board svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cs-sys-board svg.is-fill, .cs-sys-board svg .is-fill { fill: currentColor; stroke: none; }
+.cs-sys-board :is(i, em, b, s) { font-style: normal; text-decoration: none; }
+
+.cs-sys-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cs-sys-edges path { stroke: var(--e); stroke-width: 2; }
+
+/* a stretch of the bare ground, for the wash's ring to stand round */
+.cs-sys-patch { position: absolute; left: calc(104 * var(--bu)); top: calc(84 * var(--bu)); width: calc(180 * var(--bu)); height: calc(86 * var(--bu)); border-radius: calc(12 * var(--bu)); }
+
+.cs-sys-brand {
+  position: absolute;
+  left: calc(32 * var(--bu));
+  top: calc(26 * var(--bu));
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--bu));
+  padding: calc(3 * var(--bu)) calc(5 * var(--bu)) calc(3 * var(--bu)) calc(2 * var(--bu));
+  border-radius: calc(8 * var(--bu));
+}
+.cs-sys-brand svg { width: calc(20 * var(--bu)); height: calc(20 * var(--bu)); stroke-width: 1.9; }
+.cs-sys-brand svg.is-chev { width: calc(11 * var(--bu)); height: calc(11 * var(--bu)); stroke-width: 1.6; color: #5f6369; }
+.cs-sys-brand b { font-size: calc(14 * var(--bu)); font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+
+.cs-sys-pills {
+  position: absolute;
+  right: calc(28 * var(--bu));
+  top: calc(24 * var(--bu));
+  display: flex;
+  gap: calc(6 * var(--bu));
+}
+.cs-sys-pills > span {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--bu));
+  height: calc(26 * var(--bu));
+  padding: 0 calc(10 * var(--bu));
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
+  font-size: calc(11 * var(--bu));
+  font-weight: 600;
+  white-space: nowrap;
+  color: #2f3135;
+}
+.cs-sys-pills svg { width: calc(11 * var(--bu)); height: calc(11 * var(--bu)); }
+.cs-sys-pills .is-run { background: #f0fdff; box-shadow: 0 0 0 1px rgb(73 224 245 / 0.42); color: #0d7685; }
+.cs-sys-pills .is-run svg { width: calc(9 * var(--bu)); height: calc(9 * var(--bu)); }
+
+.cs-sys-rail {
+  position: absolute;
+  left: calc(28 * var(--bu));
+  top: calc(104 * var(--bu));
+  display: flex;
+  flex-direction: column;
+  gap: calc(7 * var(--bu));
+  padding: calc(7 * var(--bu));
+  border-radius: calc(16 * var(--bu));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 calc(2 * var(--bu)) calc(8 * var(--bu)) rgb(15 23 42 / 0.08);
+}
+.cs-sys-rail > :is(i, b) {
+  display: grid;
+  place-items: center;
+  width: calc(32 * var(--bu));
+  height: calc(32 * var(--bu));
+  border-radius: calc(10 * var(--bu));
+  color: #44464a;
+}
+.cs-sys-rail svg { width: calc(16 * var(--bu)); height: calc(16 * var(--bu)); }
+.cs-sys-rail .is-add { background: #141416; color: #fff; }
+.cs-sys-rail .is-add svg { stroke-width: 2; }
+.cs-sys-rail .is-agent { background: linear-gradient(135deg, #8b8ef7, #6366f1); color: #fff; }
+.cs-sys-rail > b { border-radius: 50%; background: #e5fbff; box-shadow: inset 0 0 0 1px rgb(73 224 245 / 0.4); font-size: calc(13 * var(--bu)); font-weight: 700; color: #0d7685; }
+
+/* the nodes: the shipped card, its 16 corner round a 12 well, its header,
+   its ports half tucked under its edge */
+.cs-sys-node {
+  position: absolute;
+  left: calc(var(--x) * var(--bu));
+  top: calc(var(--y) * var(--bu));
+  width: calc(var(--w) * var(--bu));
+  padding: 0 calc(8 * var(--bu)) calc(8 * var(--bu));
+  border-radius: calc(16 * var(--bu));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.075), 0 calc(2 * var(--bu)) calc(8 * var(--bu)) rgb(15 23 42 / 0.08);
+}
+.cs-sys-node.is-sel { box-shadow: 0 0 0 calc(1.5 * var(--bu)) #49e0f5, 0 calc(2 * var(--bu)) calc(8 * var(--bu)) rgb(15 23 42 / 0.08), 0 calc(6 * var(--bu)) calc(20 * var(--bu)) rgb(73 224 245 / 0.28); }
+.cs-sys-node.is-model3d { padding-bottom: calc(12 * var(--bu)); }
+.cs-sys-head {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--bu));
+  height: calc(34 * var(--bu));
+  min-width: 0;
+}
+.cs-sys-type {
+  --t: rgb(155 156 241 / 0.16);
+  --g: #5557d6;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(20 * var(--bu));
+  height: calc(20 * var(--bu));
+  border-radius: calc(6 * var(--bu));
+  background: var(--t);
+  color: var(--g);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 12%, transparent);
+}
+.cs-sys-type svg { width: calc(13 * var(--bu)); height: calc(13 * var(--bu)); stroke-width: 1.45; }
+.cs-sys-node.is-image .cs-sys-type { --t: rgb(139 214 217 / 0.24); --g: #17838a; }
+.cs-sys-node.is-video .cs-sys-type { --t: rgb(255 179 102 / 0.22); --g: #b9620f; }
+.cs-sys-node.is-model3d .cs-sys-type { --t: rgb(124 192 232 / 0.22); --g: #2878b0; }
+.cs-sys-head > b { font-size: calc(11.5 * var(--bu)); font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.cs-sys-head > em {
+  padding: calc(1.5 * var(--bu)) calc(6 * var(--bu));
+  border-radius: calc(6 * var(--bu));
+  background: #e5fbff;
+  font-size: calc(8.5 * var(--bu));
+  font-weight: 600;
+  white-space: nowrap;
+  color: #0d7685;
+}
+.cs-sys-node.is-video .cs-sys-head > em { background: rgb(255 179 102 / 0.18); color: #b9620f; }
+.cs-sys-node.is-model3d .cs-sys-head > em { background: rgb(124 192 232 / 0.2); color: #2878b0; }
+.cs-sys-chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(20 * var(--bu));
+  height: calc(20 * var(--bu));
+  margin-left: auto;
+  border-radius: calc(7 * var(--bu));
+  background: #f0fdff;
+  color: #0d7685;
+}
+.cs-sys-chip svg { width: calc(10 * var(--bu)); height: calc(10 * var(--bu)); stroke-width: 2; }
+.cs-sys-chip svg.is-fill { width: calc(8 * var(--bu)); height: calc(8 * var(--bu)); }
+.cs-sys-chip.is-busy > i { width: calc(6 * var(--bu)); height: calc(6 * var(--bu)); border-radius: 50%; background: #6366f1; }
+.cs-sys-well {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: calc(12 * var(--bu));
+  background: #f7f9f9;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.075);
+}
+.cs-sys-well.is-words {
+  display: block;
+  height: calc(62 * var(--bu));
+  padding: calc(7 * var(--bu)) calc(9 * var(--bu));
+  font-size: calc(9 * var(--bu));
+  line-height: 1.45;
+  color: #44464a;
+}
+.cs-sys-well.is-art { aspect-ratio: 700 / 529; }
+.cs-sys-well.is-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cs-sys-well.is-gen { gap: calc(9 * var(--bu)); height: calc(120 * var(--bu)); }
+.cs-sys-well.is-gen > svg { width: calc(20 * var(--bu)); height: calc(20 * var(--bu)); stroke-width: 1.2; color: #8a8e95; }
+.cs-sys-gen {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--bu));
+  height: calc(26 * var(--bu));
+  padding: 0 calc(13 * var(--bu)) 0 calc(10 * var(--bu));
+  border-radius: 999px;
+  background: #1d1d1f;
+  box-shadow: 0 calc(1 * var(--bu)) calc(2 * var(--bu)) rgb(15 23 42 / 0.18), 0 calc(6 * var(--bu)) calc(16 * var(--bu)) rgb(15 23 42 / 0.12);
+  font-size: calc(10 * var(--bu));
+  font-weight: 600;
+  color: #fff;
+}
+.cs-sys-gen svg { width: calc(9 * var(--bu)); height: calc(9 * var(--bu)); }
+.cs-sys-well.is-wait { gap: calc(3 * var(--bu)); height: calc(48 * var(--bu)); }
+.cs-sys-well.is-wait b { font-size: calc(9.5 * var(--bu)); font-weight: 600; color: #8a8e95; }
+.cs-sys-well.is-wait span { font-size: calc(8 * var(--bu)); font-variant-numeric: tabular-nums; color: #8a8e95; opacity: 0.75; }
+/* the run's hairline along the node's foot: one solid cyan, as the
+   system's own progress is (the shipped board ran a gradient here; the
+   system took the colour and dropped the gradient) */
+.cs-sys-bar {
+  position: absolute;
+  left: calc(8 * var(--bu));
+  right: calc(8 * var(--bu));
+  bottom: calc(5 * var(--bu));
+  height: calc(3 * var(--bu));
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgb(73 224 245 / 0.18);
+}
+.cs-sys-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #49e0f5; transform-origin: 0 50%; scale: 0.58 1; }
+/* the handles: one for every wire, half tucked under the card's edge, and
+   under a node's last a free one, white, ringed in its colour, as Canvas
+   draws them (vicino-canvas.js, "ports are slots"): a node wired to two
+   others has two handles, never one shared */
+.cs-sys-port {
+  position: absolute;
+  top: calc(var(--py) * var(--bu));
+  width: calc(7 * var(--bu));
+  height: calc(20 * var(--bu));
+  translate: 0 -50%;
+  border-radius: calc(4.5 * var(--bu));
+  background: var(--p);
+  box-shadow: 0 0 0 calc(1.5 * var(--bu)) #fff, 0 calc(2 * var(--bu)) calc(5 * var(--bu)) rgb(15 23 42 / 0.16), 0 0 calc(6 * var(--bu)) color-mix(in srgb, var(--p) 40%, transparent);
+}
+.cs-sys-port.is-free { background: #fff; box-shadow: inset 0 0 0 calc(1.5 * var(--bu)) var(--p), 0 calc(2 * var(--bu)) calc(5 * var(--bu)) rgb(15 23 42 / 0.16); }
+.cs-sys-port.is-in { left: calc(-3.5 * var(--bu)); }
+.cs-sys-port.is-out { right: calc(-3.5 * var(--bu)); }
+
+.cs-sys-tools {
+  position: absolute;
+  left: 50%;
+  bottom: calc(22 * var(--bu));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--bu));
+  padding: calc(4 * var(--bu)) calc(6 * var(--bu));
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 calc(16 * var(--bu)) calc(18 * var(--bu)) rgb(15 23 42 / 0.08), 0 calc(2 * var(--bu)) calc(2 * var(--bu)) rgb(15 23 42 / 0.05);
+}
+.cs-sys-tools > i { display: grid; place-items: center; width: calc(28 * var(--bu)); height: calc(28 * var(--bu)); border-radius: 50%; color: #44464a; }
+.cs-sys-tools > i.is-on { background: #f0fdff; color: #0d7685; }
+.cs-sys-tools svg { width: calc(14 * var(--bu)); height: calc(14 * var(--bu)); }
+.cs-sys-tools > s { width: 1px; height: calc(16 * var(--bu)); margin: 0 calc(4 * var(--bu)); background: rgb(15 23 42 / 0.12); }
+.cs-sys-tools > b { padding: 0 calc(6 * var(--bu)); font-size: calc(11.5 * var(--bu)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* what the board does on its own: the 3D model runs, its dot breathing and
+   its hairline filling, as a node mid-run does on Canvas */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sys-chip.is-busy > i { animation: cs-sys-breathe 1s ease-in-out infinite; }
+  .cs-sys-bar i { animation: cs-sys-fill 4.2s cubic-bezier(0.3, 0.1, 0.3, 1) infinite; }
+}
+@keyframes cs-sys-breathe { 50% { opacity: 0.35; } }
+@keyframes cs-sys-fill { 0% { scale: 0.06 1; } 82% { scale: 0.94 1; opacity: 1; } 100% { scale: 0.94 1; opacity: 0; } }
+
+/* ---- the reading: a cursor, a selection, a label, and a veil ----
+   Drawn over the board (js/vicino-system.js) in the page's own deep
+   colour, as the anatomy's leaders are: they are the page speaking about
+   the board, not the board. A cursor goes to each choice in turn and
+   selects it as a design tool selects, a box with its four corner handles,
+   and a label under its foot names the token it became, as a design tool
+   labels a selection's size; every other part the rule names is outlined.
+   All of it is placed in the board's own units, so it holds its place as
+   the board shrinks. The veil is the board's own ground laid back over it,
+   holed where the rule stands, so what is read comes forward and the rest
+   falls back without changing colour. */
+.cs-sys-marks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cs-sys-marks > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cs-sys-veil { opacity: 0; transition: opacity 0.35s ease; }
+.cs-sys-veil > rect { fill: rgb(238 243 243 / 0.74); }
+.cs-sys-marks.is-on .cs-sys-veil { opacity: 1; }
+.cs-sys-out, .cs-sys-sel {
+  position: absolute;
+  left: calc(var(--x) * var(--bu));
+  top: calc(var(--y) * var(--bu));
+  width: calc(var(--w) * var(--bu));
+  height: calc(var(--h) * var(--bu));
+}
+.cs-sys-out { border-radius: calc(var(--r) * var(--bu)); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--deep) 62%, transparent); }
+.cs-sys-sel { box-shadow: 0 0 0 1.5px var(--deep); }
+.cs-sys-sel > i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--deep);
+}
+.cs-sys-sel > i:nth-child(1) { left: 0; top: 0; }
+.cs-sys-sel > i:nth-child(2) { left: 100%; top: 0; }
+.cs-sys-sel > i:nth-child(3) { left: 0; top: 100%; }
+.cs-sys-sel > i:nth-child(4) { left: 100%; top: 100%; }
+/* the label: the token, set over the selection's corner as a design tool
+   names what is selected (under it where the frame has no room above) */
+.cs-sys-tag {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 7px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--deep);
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) color-mix(in oklab, var(--deep) 30%, transparent);
+  font: 500 max(9.5px, calc(11 * var(--u))) / 1 var(--sys-mono);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #fff;
+}
+.cs-sys-tag.is-down { bottom: auto; top: calc(100% + 7px); }
+.cs-sys-tag > i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5); }
+/* the cursor, the page's own, filled in its deep colour */
+.cs-sys-cursor {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--cx, 700) * var(--bu));
+  top: calc(var(--cy, 400) * var(--bu));
+  width: max(17px, calc(22 * var(--bu)));
+  height: max(17px, calc(22 * var(--bu)));
+  translate: -26% -15%;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px rgb(15 23 42 / 0.28));
+  transition: left 0.62s cubic-bezier(0.45, 0, 0.2, 1), top 0.62s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.3s ease;
+}
+.cs-sys-cursor svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--deep); stroke: #fff; stroke-width: 1.25; stroke-linejoin: round; transform-origin: 26% 15%; transition: scale 0.14s ease; }
+.cs-sys-cursor.is-on { opacity: 1; }
+.cs-sys-cursor.is-press svg { scale: 0.84; }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sys-board .cs-sys-sel, .cs-sys-board .cs-sys-out { animation: cs-sys-sel 0.32s var(--ease-rise) both; }
+  .cs-sys-board .cs-sys-tag { animation: cs-sys-tag 0.36s var(--ease-rise) 0.08s both; }
+}
+@keyframes cs-sys-sel { from { opacity: 0; scale: 1.04; } }
+@keyframes cs-sys-tag { from { opacity: 0; translate: 0 4px; } }
+
+/* the replay, in the board's free corner, in the page's hand */
+.cs-sys-replay {
+  position: absolute;
+  right: calc(18 * var(--u));
+  bottom: calc(18 * var(--u));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(6 * var(--u)) calc(11 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
+  border: 0;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.07);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: var(--t-micro);
+  line-height: 1;
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s ease, color 0.2s ease, background-color 0.2s ease, scale var(--t-pop) var(--spring-pop);
+}
+.cs-sys-stage.is-done .cs-sys-replay, .cs-sys-replay:focus-visible { opacity: 1; }
+.cs-sys-replay svg { width: 1em; height: 1em; transition: rotate var(--t-pop) var(--spring-pop); }
+@media (hover: hover) {
+  .cs-sys-replay:hover { background: #fff; color: var(--ink); }
+  .cs-sys-replay:hover svg { rotate: -120deg; }
+}
+.cs-sys-replay:active { scale: 0.96; transition-duration: 90ms; }
+.cs-sys-replay:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ==========================================================================
+   specimens: each rule drawn as itself, on a chip of its own, in the
+   board's face and values. Sized in --su, so the one drawing serves the
+   rules (large) and the bench's nodes (small).
+   ========================================================================== */
+.cs-sys-spec {
+  --su: var(--u);
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: calc(14 * var(--su));
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.07);
+  font-family: var(--sys-face);
+  line-height: 1;
+  color: #1d1d1f;
+}
+.cs-sys-spec :is(i, s) { font-style: normal; text-decoration: none; }
+.cs-sys-spec svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.cs-sys-spec.is-wash {
+  background-color: #eef3f3;
+  background-image: radial-gradient(circle, rgb(15 23 42 / 0.13) calc(1.1 * var(--su)), transparent calc(1.4 * var(--su)));
+  background-size: calc(11 * var(--su)) calc(11 * var(--su));
+}
+.cs-sys-spec.is-ink > i { display: grid; place-items: center; width: calc(34 * var(--su)); aspect-ratio: 1; border-radius: calc(10 * var(--su)); background: #141416; color: #fff; box-shadow: 0 calc(4 * var(--su)) calc(10 * var(--su)) rgb(15 23 42 / 0.2); }
+.cs-sys-spec.is-ink svg { width: 50%; height: 50%; stroke-width: 2; }
+.cs-sys-spec.is-cyan { background: #f7f9f9; }
+.cs-sys-spec.is-cyan > i { width: 54%; height: 46%; border-radius: calc(10 * var(--su)); background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.06), 0 0 0 calc(2 * var(--su)) #49e0f5, 0 calc(5 * var(--su)) calc(14 * var(--su)) rgb(73 224 245 / 0.45); }
+.cs-sys-spec.is-ice > i { padding: calc(4 * var(--su)) calc(9 * var(--su)); border-radius: calc(7 * var(--su)); background: #e5fbff; font-size: calc(13 * var(--su)); font-weight: 600; white-space: nowrap; color: #0d7685; }
+.cs-sys-spec.is-text { display: flex; justify-content: center; align-items: center; gap: calc(2 * var(--su)); font-size: calc(26 * var(--su)); font-weight: 600; letter-spacing: -0.02em; }
+.cs-sys-spec.is-text i:nth-child(1) { color: #1d1d1f; }
+.cs-sys-spec.is-text i:nth-child(2) { color: #44464a; }
+.cs-sys-spec.is-text i:nth-child(3) { color: #5f6369; }
+.cs-sys-spec.is-text i:nth-child(4) { color: #8a8e95; }
+.cs-sys-spec.is-radius > i { display: grid; place-items: center; width: 62%; height: 60%; border-radius: calc(16 * var(--su)); box-shadow: inset 0 0 0 calc(1.75 * var(--su)) #1d1d1f; }
+.cs-sys-spec.is-radius > i > i { width: 74%; height: 64%; border-radius: calc(10 * var(--su)); background: #eef3f3; box-shadow: inset 0 0 0 calc(1.5 * var(--su)) #8a8e95; }
+.cs-sys-spec.is-face { font-size: calc(36 * var(--su)); font-weight: 700; letter-spacing: -0.035em; }
+.cs-sys-spec.is-depth { background: #eef3f3; }
+.cs-sys-spec.is-depth > i { position: absolute; background: #fff; }
+.cs-sys-spec.is-depth > i:first-child { left: 16%; top: 18%; width: 46%; height: 42%; border-radius: calc(8 * var(--su)); box-shadow: 0 0 0 1px rgb(15 23 42 / 0.075), 0 calc(2 * var(--su)) calc(8 * var(--su)) rgb(15 23 42 / 0.1); }
+.cs-sys-spec.is-depth > i:last-child { left: 30%; bottom: 14%; width: 54%; height: 18%; border-radius: 99px; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 calc(12 * var(--su)) calc(14 * var(--su)) rgb(15 23 42 / 0.14), 0 calc(2 * var(--su)) calc(2 * var(--su)) rgb(15 23 42 / 0.06); }
+.cs-sys-spec.is-run { display: flex; justify-content: center; align-items: center; gap: calc(8 * var(--su)); }
+.cs-sys-spec.is-run > i { width: calc(9 * var(--su)); height: calc(9 * var(--su)); border-radius: 50%; background: #b9bec0; }
+.cs-sys-spec.is-run > i:nth-child(2) { background: #6366f1; }
+.cs-sys-spec.is-run > i:nth-child(3) { background: #f19a08; }
+.cs-sys-spec.is-run > i:last-child { display: grid; place-items: center; width: calc(20 * var(--su)); height: calc(20 * var(--su)); border-radius: calc(7 * var(--su)); background: #f0fdff; color: #0d7685; box-shadow: inset 0 0 0 1px rgb(73 224 245 / 0.4); }
+.cs-sys-spec.is-run svg { width: 64%; height: 64%; stroke-width: 2.2; }
+
+/* ==========================================================================
+   2.1, the rules
+   The nine down the right, and a camera on the board down the left that
+   stays in view while they pass (sticky, so the tile clips rather than
+   hides its overflow: hidden would make it a scroll box and hold the camera
+   still). The camera is the board again at a size of its own, never
+   scaled up: it zooms by changing the board's unit (--bu, registered as a
+   length), so every word and corner is drawn sharp at every step of the
+   flight. Inside it the rule's part is selected and labelled as on the
+   board above, the rest of the board dimmed round it; a wire runs from the
+   selection out of the camera into the rule being read.
+   ========================================================================== */
+@property --sx { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --sy { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --sw { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --sh { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+.cs-tile.cs-sys-ledger {
+  --camh: min(56svh, calc(400 * var(--u)));
+  --fly: 1.15s cubic-bezier(0.65, 0, 0.25, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  column-gap: calc(52 * var(--u));
+  align-items: start;
+  padding: calc(40 * var(--u));
+  overflow: clip;
+}
+.cs-sys-cam {
+  position: sticky;
+  top: max(calc(var(--cs-top) + 8 * var(--u)), calc((100svh - var(--camh)) / 2));
+  height: var(--camh);
+  border-radius: calc(20 * var(--u));
+  overflow: hidden;
+  background: #eef3f3;
+  isolation: isolate;
+}
+.cs-sys-cam::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.08); pointer-events: none; }
+.cs-sys-lens { position: absolute; inset: 0; }
+.cs-sys-lens > .cs-sys-board {
+  --bu: var(--cz, 1px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(864 * var(--bu));
+  translate: var(--tx, 0px) var(--ty, 0px);
+}
+.cs-sys-ledger.is-flying .cs-sys-lens > .cs-sys-board { transition: --bu var(--fly), translate var(--fly); }
+/* the camera's selection: it glides from part to part with the camera,
+   and everything round it falls back */
+.cs-sys-lens .cs-sys-sel {
+  left: calc(var(--sx) * var(--bu));
+  top: calc(var(--sy) * var(--bu));
+  width: calc(var(--sw) * var(--bu));
+  height: calc(var(--sh) * var(--bu));
+  z-index: 4;
+  box-shadow: 0 0 0 1.5px var(--deep), 0 0 0 200vmax rgb(238 243 243 / 0.58);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.cs-sys-ledger.is-flying .cs-sys-lens .cs-sys-sel { transition: opacity 0.4s ease, --sx var(--fly), --sy var(--fly), --sw var(--fly), --sh var(--fly); }
+.cs-sys-lens .cs-sys-sel.is-on { opacity: 1; }
+.cs-sys-lens .cs-sys-tag { transition: opacity 0.25s ease; }
+.cs-sys-ledger.is-flying .cs-sys-lens .cs-sys-tag { opacity: 0; }
+
+/* the rules: each drawn as itself, its name, its value as Canvas holds
+   it beside the token it became in code, and what it means. The one being
+   read stands forward; the rest wait, quieter. */
+.cs-sys-reel { min-width: 0; }
+.cs-sys-steps { list-style: none; }
+.cs-sys-steps > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(100 * var(--u)) minmax(0, 1fr);
+  column-gap: calc(20 * var(--u));
+  align-items: center;
+  padding-block: calc(26 * var(--u));
+  border-top: 1px solid rgb(var(--line) / 0.075);
+  transition: opacity 0.45s ease;
+}
+.cs-sys-steps > li:first-child { border-top: 0; }
+.cs-sys-ledger.is-primed .cs-sys-steps > li:not(.is-now) { opacity: 0.4; }
+.cs-sys-steps .cs-sys-spec {
+  --su: calc(0.98 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(90 * var(--u));
+  transition: box-shadow 0.35s ease, translate 0.45s var(--ease-rise);
+}
+/* read: chosen as a node on Canvas is, ringed in its cyan, the wire from
+   the camera running up to its edge */
+.cs-sys-steps > li:is(.is-now, .is-on) .cs-sys-spec { box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.07), 0 0 0 1.5px #49e0f5, 0 calc(8 * var(--u)) calc(20 * var(--u)) calc(-6 * var(--u)) rgb(73 224 245 / 0.55); }
+
+.cs-sys-rule > p:first-child { margin: 0; }
+.cs-sys-rule button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(12 * var(--u));
+  row-gap: calc(2 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.cs-sys-rule button:focus-visible { outline: 2px solid var(--deep); outline-offset: 4px; border-radius: 4px; }
+.cs-sys-rule :is(i, em, s, var) { font-style: normal; text-decoration: none; }
+.cs-sys-rule b { font-size: max(17px, calc(22 * var(--u))); font-weight: 400; line-height: 1.1; letter-spacing: -0.018em; color: var(--pastel-ink); }
+.cs-sys-rule > p:last-child { margin-top: calc(9 * var(--u)); font-size: var(--t-small); line-height: 1.35; color: var(--tile-ink); }
+/* Canvas, then code: the value as the board holds it, in the board's own
+   white, over the token it became, in the teal of the camera's label, so
+   the label read in the camera is the code written here. Each side names
+   itself. Where the rule has the room, the two stand side by side with an
+   arrow between them; where it has not, they make a small table of two
+   rows, the names in one column and the values in the other. */
+.cs-sys-rule { container: rule / inline-size; }
+.cs-sys-swap {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  width: fit-content;
+  max-width: 100%;
+  margin-top: calc(11 * var(--u));
+  border: 1px solid rgb(15 23 42 / 0.1);
+  border-radius: calc(8 * var(--u));
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  white-space: nowrap;
+}
+.cs-sys-swap > span { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: stretch; }
+.cs-sys-swap small {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(7 * var(--u));
+  font: 600 max(8.5px, calc(9 * var(--u))) / 1 var(--sys-face);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cs-sys-swap > span > :last-child {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  min-width: 0;
+  padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(11px, calc(12.5 * var(--u)));
+  line-height: 1.1;
+}
+.cs-sys-swap .is-canvas { background: #fff; }
+.cs-sys-swap .is-canvas small { background: rgb(155 156 241 / 0.16); color: #5557d6; }
+.cs-sys-swap .is-canvas > span { font-family: var(--sys-face); font-weight: 500; color: #1d1d1f; }
+.cs-sys-swap .is-canvas .is-face { font-weight: 600; letter-spacing: -0.01em; }
+.cs-sys-swap .is-canvas i {
+  flex: none;
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.14);
+}
+.cs-sys-swap .is-canvas i.is-on { background: linear-gradient(135deg, var(--c) 50%, var(--o) 50%); }
+.cs-sys-swap .is-canvas i.is-ramp { width: calc(20 * var(--u)); background: linear-gradient(90deg, #1d1d1f 25%, #44464a 25% 50%, #5f6369 50% 75%, #8a8e95 75%); }
+.cs-sys-swap .is-code { background: var(--deep); }
+.cs-sys-swap .is-code small { background: rgb(0 0 0 / 0.16); color: rgb(255 255 255 / 0.68); }
+.cs-sys-swap .is-code code { font: 500 max(10.5px, calc(11.5 * var(--u))) / 1.1 var(--sys-mono); letter-spacing: 0; color: #fff; }
+.cs-sys-to { display: none; flex: none; width: calc(20 * var(--u)); height: calc(10 * var(--u)); fill: none; stroke: var(--tile-ink-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@container rule (min-width: 470px) {
+  .cs-sys-swap { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)) calc(10 * var(--u)); width: auto; border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
+  .cs-sys-swap > span { display: inline-flex; max-width: 100%; border-radius: calc(7 * var(--u)); overflow: hidden; }
+  .cs-sys-swap .is-canvas { box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.1), 0 1px 2px rgb(15 23 42 / 0.05); }
+  .cs-sys-swap .is-code { box-shadow: 0 calc(3 * var(--u)) calc(9 * var(--u)) color-mix(in oklab, var(--deep) 24%, transparent); }
+  .cs-sys-to { display: block; }
+}
+
+/* and more: the palette the selection was taken from, a tile to a rule,
+   coming forward one after another as the camera pulls back */
+.cs-sys-spec.is-more { display: grid; grid-template-columns: repeat(4, calc(13 * var(--su))); gap: calc(6 * var(--su)); place-content: center; background: #f7f9f9; }
+.cs-sys-spec.is-more > i { width: calc(13 * var(--su)); aspect-ratio: 1; border-radius: calc(4 * var(--su)); background: var(--c); box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.1); }
+.cs-sys-more .cs-sys-rule b { color: var(--pastel-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-more > i { animation: cs-sys-tile 0.42s var(--ease-rise) calc(var(--k, 0) * 55ms + 0.25s) both; }
+}
+@keyframes cs-sys-tile { from { opacity: 0.2; scale: 0.6; } }
+
+/* the wire, from the selection in the camera to the rule being read */
+.cs-sys-thread { position: absolute; left: 0; top: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+.cs-sys-ledger.is-threaded .cs-sys-thread { opacity: 1; }
+.cs-sys-thread .cs-sys-wire { stroke: #49e0f5; stroke-width: 2; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; transition: none; }
+.cs-sys-thread circle { fill: #49e0f5; stroke: #fff; stroke-width: 2; }
+
+/* pulled back for the rest: the whole board in the camera, set down as a
+   sheet on its ground, and every part of it marked, one after another */
+.cs-sys-lens > .cs-sys-board { transition: border-radius 0.5s ease, box-shadow 0.5s ease; }
+.cs-sys-ledger.is-flying .cs-sys-lens > .cs-sys-board { transition: --bu var(--fly), translate var(--fly), border-radius 0.5s ease, box-shadow 0.5s ease; }
+.cs-sys-ledger.is-many .cs-sys-lens > .cs-sys-board { border-radius: calc(16 * var(--bu)); box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 calc(18 * var(--bu)) calc(40 * var(--bu)) calc(-12 * var(--bu)) rgb(15 23 42 / 0.25); }
+.cs-sys-many { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cs-sys-many > span {
+  position: absolute;
+  left: calc(var(--x) * var(--bu));
+  top: calc(var(--y) * var(--bu));
+  width: calc(var(--w) * var(--bu));
+  height: calc(var(--h) * var(--bu));
+  border-radius: calc(var(--r) * var(--bu));
+  background: rgb(73 224 245 / 0.1);
+  box-shadow: 0 0 0 1.25px #49e0f5;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cs-sys-ledger.is-many .cs-sys-many > span { opacity: 1; transition: opacity 0.3s ease calc(var(--k, 0) * 26ms + 0.55s); }
+
+/* the specimens, alive while read: the ladder of states climbs, the cyan
+   breathes, the floating bar lifts */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-run > i { animation: cs-sys-step 2.4s ease-in-out infinite; }
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-run > i:nth-child(2) { animation-delay: 0.6s; }
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-run > i:nth-child(3) { animation-delay: 1.2s; }
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-run > i:nth-child(4) { animation-delay: 1.8s; }
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-cyan > i { animation: cs-sys-glow 2.2s ease-in-out infinite; }
+  .cs-sys-steps > li.is-now .cs-sys-spec.is-depth > i:last-child { animation: cs-sys-lift 2.6s ease-in-out infinite; }
+}
+@keyframes cs-sys-step { 0%, 100% { scale: 1; } 12% { scale: 1.35; } 28% { scale: 1; } }
+@keyframes cs-sys-glow { 50% { box-shadow: 0 0 0 1px rgb(15 23 42 / 0.06), 0 0 0 calc(2 * var(--su)) #49e0f5, 0 calc(6 * var(--su)) calc(22 * var(--su)) rgb(73 224 245 / 0.75); } }
+@keyframes cs-sys-lift { 50% { translate: 0 calc(-5 * var(--su)); box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 calc(18 * var(--su)) calc(18 * var(--su)) rgb(15 23 42 / 0.16), 0 calc(2 * var(--su)) calc(2 * var(--su)) rgb(15 23 42 / 0.06); } }
+
+/* in a column too narrow to share, the camera rides above the rules,
+   under the menu, and the wire drops from it into the rule */
+@container lane (max-width: 760px) {
+  .cs-tile.cs-sys-ledger { --camh: min(36svh, calc(300 * var(--u))); display: block; padding: calc(16 * var(--u)) calc(24 * var(--u)) calc(24 * var(--u)); }
+  .cs-sys-cam { z-index: 5; top: calc(var(--cs-top) + 8 * var(--u)); margin-bottom: calc(10 * var(--u)); box-shadow: 0 calc(12 * var(--u)) calc(24 * var(--u)) calc(-10 * var(--u)) rgb(15 23 42 / 0.18); }
+}
+
+/* ==========================================================================
+   2.2, the files
+   ========================================================================== */
+.cs-tile.cs-sys-bench {
+  padding: calc(40 * var(--u)) calc(40 * var(--u));
+  background-color: #eef3f3;
+  background-image: radial-gradient(circle, rgb(15 23 42 / 0.1) calc(1.1 * var(--u)), transparent calc(1.3 * var(--u)));
+  background-size: calc(20 * var(--u)) calc(20 * var(--u));
+  background-position: calc(10 * var(--u)) calc(10 * var(--u));
+}
+.cs-sys-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(154 * var(--u)) minmax(0, 1fr);
+  column-gap: calc(112 * var(--u));
+  align-items: center;
+  font-family: var(--sys-face);
+  letter-spacing: 0;
+  color: #1d1d1f;
+}
+.cs-sys-flow :is(i, em, var, s, b) { font-style: normal; text-decoration: none; }
+
+/* the rules, as small nodes: the rule drawn small, its name, and an
+   output for each of its wires */
+.cs-sys-manifold { position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(12 * var(--u)); list-style: none; }
+.cs-sys-manifold li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  height: calc(58 * var(--u));
+  padding: 0 calc(14 * var(--u)) 0 calc(7 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.075), 0 2px 8px rgb(15 23 42 / 0.08);
+  transition: box-shadow 0.3s ease, translate 0.4s var(--ease-rise);
+}
+.cs-sys-manifold li.is-on { translate: calc(2 * var(--u)) 0; box-shadow: 0 0 0 1.5px #49e0f5, 0 2px 8px rgb(15 23 42 / 0.08), 0 6px 20px rgb(73 224 245 / 0.28); }
+.cs-sys-manifold .cs-sys-spec { --su: calc(0.48 * var(--u)); flex: none; order: -1; width: calc(46 * var(--u)); height: calc(44 * var(--u)); border-radius: calc(10 * var(--u)); }
+.cs-sys-manifold li > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: max(11.5px, calc(13.5 * var(--u))); font-weight: 650; letter-spacing: -0.01em; }
+/* the handles, on both ends of every wire, as on the board: a rule's on its
+   right edge, one to a wire and a free one under its last; a file's on its
+   left, one to a wire (placed by the script) */
+.cs-sys-hand {
+  position: absolute;
+  z-index: 2;
+  width: calc(6 * var(--u));
+  height: calc(13 * var(--u));
+  translate: 0 -50%;
+  border-radius: calc(3.5 * var(--u));
+  background: #9b9cf1;
+  box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgb(15 23 42 / 0.16), 0 0 5px rgb(155 156 241 / 0.4);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.cs-sys-hand.is-out { right: calc(-3 * var(--u)); }
+.cs-sys-hand.is-in { left: calc(-3 * var(--u)); }
+.cs-sys-hand.is-free { background: #fff; box-shadow: inset 0 0 0 1.5px #9b9cf1, 0 1px 3px rgb(15 23 42 / 0.16); }
+.cs-sys-hand.is-on { background: #49e0f5; box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgb(15 23 42 / 0.16), 0 0 6px rgb(73 224 245 / 0.6); }
+
+/* ---- the wires ---- */
+.cs-sys-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cs-sys-wire, .cs-sys-spark { fill: none; stroke-linecap: round; }
+.cs-sys-wire {
+  stroke: #9b9cf1;
+  stroke-width: 1.75;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0.8;
+  transition: stroke-dashoffset 1s var(--ease-rise) var(--d, 0s), opacity 0.3s ease, stroke 0.25s ease, stroke-width 0.25s ease;
+}
+.cs-sys-bench.is-wired .cs-sys-wire { stroke-dashoffset: 0; }
+.cs-sys-bench.is-lit .cs-sys-wire { opacity: 0.16; }
+.cs-sys-bench.is-lit .cs-sys-wire.is-on { stroke: #49e0f5; stroke-width: 2.5; opacity: 1; }
+.cs-sys-spark { stroke: #fff; stroke-width: 3; stroke-dasharray: 0.05 1; stroke-dashoffset: 0.05; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sys-bench.is-lit .cs-sys-spark.is-on { opacity: 1; animation: cs-sys-spark 1.3s linear infinite; }
+  .cs-sys-bench.is-flowing .cs-sys-spark { opacity: 0.9; animation: cs-sys-spark 1.2s var(--ease-rise) var(--d, 0s) 1 both; }
+}
+@keyframes cs-sys-spark { from { stroke-dashoffset: 0.05; } to { stroke-dashoffset: -1; } }
+
+/* ---- the files, one over another, each a node with an input ---- */
+.cs-sys-files { position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(22 * var(--u)); min-width: 0; }
+.cs-sys-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 calc(12 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.075), 0 2px 8px rgb(15 23 42 / 0.08);
+  color: #1d1d1f;
+  text-decoration: none;
+  transition: box-shadow 0.3s ease, translate 0.45s var(--ease-rise);
+}
+/* a file that a lit rule feeds is chosen, as a node on Canvas is: ringed
+   in its cyan */
+.cs-sys-file.is-fed { box-shadow: 0 0 0 1.5px #49e0f5, 0 2px 8px rgb(15 23 42 / 0.08), 0 6px 20px rgb(73 224 245 / 0.28); }
+@media (hover: hover) { .cs-sys-file:hover { translate: 0 calc(-2 * var(--u)); } }
+.cs-sys-file:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.cs-sys-fhead { display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(48 * var(--u)); min-width: 0; padding-left: calc(2 * var(--u)); }
+.cs-sys-fhead .cs-sys-type { --t: var(--ft); --g: var(--fg); width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: calc(8 * var(--u)); }
+.cs-sys-fhead .cs-sys-type svg { width: calc(15 * var(--u)); height: calc(15 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.cs-sys-fhead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: max(13px, calc(15 * var(--u))); font-weight: 650; letter-spacing: -0.01em; }
+.cs-sys-fhead em { flex: none; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(7 * var(--u)); background: #e5fbff; font-size: max(10px, calc(11 * var(--u))); font-weight: 600; white-space: nowrap; color: #0d7685; }
+.cs-sys-go { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin-left: auto; margin-right: calc(4 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: #8a8e95; transition: color 0.2s ease, translate 0.3s var(--ease-rise); }
+@media (hover: hover) { .cs-sys-file:hover .cs-sys-go { color: #1d1d1f; translate: 1px -1px; } }
+.cs-sys-fwell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #f7f9f9;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+.cs-sys-fwell:is(.is-code, .is-md) > span {
+  display: block;
+  margin: 0 calc(-6 * var(--u));
+  padding: calc(1.5 * var(--u)) calc(6 * var(--u));
+  overflow: hidden;
+  border-radius: calc(5 * var(--u));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 0.35s ease, background-color 0.3s ease;
+}
+.cs-sys-fwell:is(.is-code, .is-md) {
+  font: 500 max(9.5px, calc(11 * var(--u))) / 1.55 var(--sys-mono);
+  letter-spacing: 0;
+  color: #44464a;
+}
+/* the tokens as an editor shows them: a gutter of line numbers, names in
+   the text node's indigo, and a swatch before every colour */
+.cs-sys-fwell.is-code > span { white-space: pre; }
+.cs-sys-fwell.is-code s { display: inline-block; width: calc(22 * var(--u)); margin-right: calc(14 * var(--u)); text-align: right; color: #b1b5bb; }
+.cs-sys-fwell.is-code .is-c { color: #8a8e95; }
+.cs-sys-fwell.is-code var { color: #5557d6; }
+.cs-sys-fwell.is-code i { display: inline-block; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-right: calc(6 * var(--u)); border-radius: 2.5px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); vertical-align: -0.04em; }
+/* the guide as an agent reads it: frontmatter, a heading, the rules */
+.cs-sys-fwell.is-md .is-fm { color: #8a8e95; }
+.cs-sys-fwell.is-md .is-fm var { color: #b9620f; }
+.cs-sys-fwell.is-md .is-h { margin-block: calc(6 * var(--u)) calc(4 * var(--u)); font-weight: 700; color: #1d1d1f; }
+.cs-sys-fwell.is-md s { color: #b9620f; }
+.cs-sys-fwell.is-md b { font-weight: 700; color: #1d1d1f; }
+/* the components drawn as they are, two by two, each named in a caption */
+.cs-sys-fwell.is-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)); padding: calc(10 * var(--u)); }
+.cs-sys-part {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-width: 0;
+  min-height: calc(104 * var(--u));
+  padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.06);
+  transition: opacity 0.35s ease, box-shadow 0.3s ease, translate 0.4s var(--ease-rise);
+}
+.cs-sys-part > code { font: 500 max(9.5px, calc(10.5 * var(--u))) / 1 var(--sys-mono); letter-spacing: 0; color: #8a8e95; }
+.cs-sys-art { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+.cs-sys-btn { display: inline-flex; align-items: center; height: calc(30 * var(--u)); padding: 0 calc(15 * var(--u)); border-radius: 99px; background: #1d1d1f; box-shadow: 0 1px 2px rgb(15 23 42 / 0.18), 0 6px 16px rgb(15 23 42 / 0.12); font-size: max(10.5px, calc(12 * var(--u))); font-weight: 600; color: #fff; }
+.cs-sys-btn.is-ghost { background: #fff; box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.12); color: #44464a; }
+.cs-sys-pill {
+  --c: #8a8e95;
+  --s: #f3f5f5;
+  --l: #e1e8e6;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0 calc(9 * var(--u));
+  border: 1px solid var(--l);
+  border-radius: 99px;
+  background: var(--s);
+  font-size: max(9.5px, calc(10.5 * var(--u)));
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--c);
+}
+.cs-sys-pill::before { content: ''; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: currentColor; }
+.cs-sys-pill.is-ready { --c: #0d7685; --s: #f0fdff; --l: #b8f3fb; }
+.cs-sys-pill.is-building { --c: #6366f1; --s: #f1f1fe; --l: #c7c9f8; }
+.cs-sys-pill.is-hold { --c: #a1640b; --s: #fef6e7; --l: #f7ce84; }
+.cs-sys-card { display: block; width: 100%; max-width: calc(190 * var(--u)); padding: calc(6 * var(--u)); border-radius: calc(16 * var(--u)); background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 2px 8px rgb(15 23 42 / 0.06); }
+.cs-sys-card > span { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(42 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(12 * var(--u)); background: #f4f7f7; }
+.cs-sys-card b { font-size: max(11px, calc(14 * var(--u))); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cs-sys-card svg { flex: 1; min-width: 0; height: 60%; fill: none; stroke: #49e0f5; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cs-sys-dag { width: 100%; max-width: calc(190 * var(--u)); height: auto; fill: none; stroke-linecap: round; }
+.cs-sys-dag rect { fill: #fff; stroke: rgb(15 23 42 / 0.14); stroke-width: 1; }
+.cs-sys-dag .is-w1 { stroke: #49e0f5; stroke-width: 2; }
+.cs-sys-dag .is-w2 { stroke: #c7c9f8; stroke-width: 2; stroke-dasharray: 3 3; }
+.cs-sys-dag .is-line { stroke: rgb(15 23 42 / 0.1); stroke-width: 3; }
+.cs-sys-dag circle { stroke: none; }
+.cs-sys-dag .is-done { fill: #0d7685; }
+.cs-sys-dag .is-run { fill: #6366f1; }
+.cs-sys-dag .is-wait { fill: #b9bec0; }
+
+/* Before the wires reach them, the files' lines stand faint, as if not yet
+   written; each prints in as its rule's wire lands (--k, its rule's place
+   in the nine, set by the script). */
+.cs-sys-bench.is-primed:not(.is-wired) .cs-sys-fwell [data-from] { opacity: 0.14; }
+.cs-sys-bench.is-flowing .cs-sys-fwell [data-from] { transition-delay: calc(var(--k, 0) * 110ms + 700ms); }
+/* put back at once, for a replay, rather than drawn backwards */
+.cs-sys.is-instant :is(.cs-sys-cursor, .cs-sys-veil) { transition: none !important; }
+/* and lit: a rule followed lights the lines it became, and quiets the rest */
+.cs-sys-bench.is-lit .cs-sys-fwell [data-from]:not(.is-on) { opacity: 0.3; }
+.cs-sys-fwell:is(.is-code, .is-md) > [data-from].is-on { background: rgb(73 224 245 / 0.16); }
+.cs-sys-fwell.is-parts > [data-from].is-on { box-shadow: 0 0 0 1.5px #49e0f5, 0 6px 16px rgb(73 224 245 / 0.25); translate: 0 calc(-2 * var(--u)); }
+
+/* ---- in a narrow column ----
+   In a phone's lane the board's labels draw in; the rules keep the camera
+   riding above them, a specimen beside each rule's words; and the files
+   stand one over another without the nine or their wires, a rule followed
+   still lighting its lines. */
+@container lane (max-width: 520px) {
+  .cs-sys-replay { right: 8px; bottom: 8px; padding: 6px; font-size: 0; gap: 0; }
+  .cs-sys-replay svg { width: 13px; height: 13px; }
+  .cs-sys-board .cs-sys-tag { bottom: calc(100% + 5px); padding: 3px 5px; font-size: 9px; }
+  .cs-sys-board .cs-sys-tag.is-down { bottom: auto; top: calc(100% + 5px); }
+  .cs-sys-board .cs-sys-sel > i { width: 5px; height: 5px; }
+
+  .cs-tile.cs-sys-ledger { --camh: 34svh; padding: 12px 16px 16px; }
+  .cs-sys-cam { border-radius: 14px; }
+  .cs-sys-steps > li { grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; align-items: start; padding-block: 18px; }
+  .cs-sys-steps .cs-sys-spec { --su: calc(64px / 90); width: 72px; height: 64px; }
+  .cs-sys-rule b { font-size: 17px; }
+  .cs-sys-swap { margin-top: 8px; }
+  .cs-sys-rule > p:last-child { margin-top: 6px; }
+
+  .cs-tile.cs-sys-bench { padding: 16px; }
+  .cs-sys-flow { grid-template-columns: minmax(0, 1fr); }
+  .cs-sys-manifold, .cs-sys-wires, .cs-sys-hand { display: none; }
+  .cs-sys-files { gap: 14px; }
+  .cs-sys-fwell.is-parts { grid-template-columns: minmax(0, 1fr); }
+  .cs-sys-part { min-height: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-sys *, .cs-sys *::before, .cs-sys *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; animation: none !important; }
+}
