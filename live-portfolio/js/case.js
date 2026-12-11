@@ -438,66 +438,54 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
   // none of its parts on: the card is an outline, each part a dashed place
   // on it, and in its empty well the one thing to do, a button to have the
   // agent build it. Pressed, the agent builds it at one even pace: each
-  // part in turn is named in the margin, its leader draws out to its place
-  // with a bead of light on its tip, the part prints in there and a ripple
-  // of its colour spreads off it; the sentence under the board gives only
-  // its lead while the build runs, so the words keep the pace too. With
-  // the parts on, the agent presses the run, the well fills, and the output
-  // hands the picture down its wire to the next card; then the node is
-  // lit once round, and the sentence is given whole. Whole, a name in the
-  // margin, pressed, reads its part again, and "replay" at the end of the
-  // row of steps takes the node apart and builds it again. (A reader once
-  // put the parts on by hand; the build is the agent's now, and watched.)
+  // part in turn is named in the margin, its leader draws out to its place,
+  // and as the line arrives the part lands there whole, its dashed place
+  // giving way, a little light pooling on the card round it and sweeping
+  // across it, a ripple of its colour spreading off it, and its card in
+  // the tray under the board fills in and stays, so the six are read out
+  // one by one and kept. With the parts on, the agent presses the run,
+  // the well fills, and the output hands the picture down its wire to the
+  // next card; then the node is lit once round, and a sweep of light runs
+  // over the tray. Whole, a card in the tray (or a name in the margin, or
+  // the part itself), pressed, puts its part in the light on the node
+  // (pressed again, or anything else pressed, and the light goes), and
+  // Replay takes the node apart and builds it again. (A reader once put the parts on by hand; the build is the
+  // agent's now, and watched.)
   if (stepper.hasAttribute('data-build')) {
     const node = stepper.querySelector('.cs-spec-node');
     const board = stepper.querySelector('.cs-spec-board');
-    const notes = stepper.querySelector('.cs-spec-notes');
     const go = stepper.querySelector('[data-build-auto]');
     const again = stepper.querySelector('[data-build-again]');
     const runner = stepper.querySelector('[data-node-run]');
-    // the beat: a part every STEP, landing LAND after it is named; the
-    // run's own length, as css paints it; and the hand-off and the last
-    // lap of light, before the sentence is given whole
+    // the beat: a part every STEP, landing LAND after it is named (as its
+    // leader reaches it); the run's own length, as css paints it; and the
+    // hand-off and the last lap of light
     const STEP = 1500;
-    const LAND = 640;
+    const LAND = 600;
     const RUN = 2400;
     const HAND = 3000;
     const built = new Set();
-    const all = [...marks, ...tabs];
-    const keyOf = (el) => el.dataset.mark ?? el.dataset.step;
+    const landed = new Set();
+    const all = [...marks, ...tabs, ...panels];
+    const keyOf = (el) => el.dataset.mark ?? el.dataset.step ?? el.dataset.panel;
     const wait = (ms) => new Promise((r) => { setTimeout(r, reduced() ? Math.min(ms, 120) : ms); });
     let ran = false;
     let running = 0;
     let busy = false;
+    let round = 0;
     const whole = () => built.size === keys.length && ran;
     runner.tabIndex = -1;
     runner.setAttribute('aria-hidden', 'true');
-    // each sentence's lead, in its strong, and the rest of it, set apart
-    // so the rest can wait while the build runs
-    for (const p of panels) {
-      const lead = p.querySelector('strong');
-      if (!lead || p.dataset.panel === 'hint') continue;
-      const rest = document.createElement('span');
-      rest.className = 'cs-spec-rest';
-      while (lead.nextSibling) rest.append(lead.nextSibling);
-      lead.after(rest);
-    }
-    // each leader gets a bead of light of its own, laid over it
-    for (const leader of stepper.querySelectorAll('.cs-spec-leader')) {
-      const bolt = leader.cloneNode();
-      bolt.setAttribute('class', 'cs-spec-bolt');
-      leader.after(bolt);
-      marks.push(bolt);
-      all.push(bolt);
-    }
-    // the sentences stand in one place, and the place is as tall as the
-    // one being read (not the longest of them), easing to it as it changes
-    function fit() {
-      const on = panels.find((p) => p.hasAttribute('data-on'));
-      if (on) notes.style.height = `${on.offsetHeight}px`;
-    }
     function paint() {
-      for (const el of all) el.toggleAttribute('data-built', built.has(keyOf(el)));
+      for (const el of all) {
+        el.toggleAttribute('data-built', built.has(keyOf(el)));
+        el.toggleAttribute('data-landed', landed.has(keyOf(el)));
+      }
+      for (const t of tabs) t.setAttribute('aria-disabled', String(!landed.has(t.dataset.step)));
+      for (const p of panels) {
+        const card = p.querySelector('.cs-spec-card');
+        if (card) card.disabled = busy || !landed.has(p.dataset.panel);
+      }
       stepper.classList.toggle('has-any', built.size > 0);
       stepper.classList.toggle('is-ran', ran);
       stepper.classList.toggle('is-running', running > 0);
@@ -505,20 +493,103 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
       stepper.classList.toggle('is-building', busy);
       go.disabled = busy || built.size > 0;
       again.disabled = busy || !whole();
-      fit();
     }
-    // nothing read: the sentence is the invitation, and no name is chosen
-    function rest() {
-      tabs.forEach((t, n) => { t.setAttribute('aria-selected', 'false'); t.tabIndex = n ? -1 : 0; });
-      panels.forEach((p) => p.toggleAttribute('data-on', p.dataset.panel === 'hint'));
-      marks.forEach((m) => m.removeAttribute('data-on'));
-      fit();
+    // the part being read: its name in the margin and the part itself,
+    // doing what it does; and its line in the list, which (in the build)
+    // is marked only once it is there, as its part lands
+    function show(key) {
+      for (const t of tabs) {
+        if (t.dataset.step === key) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      }
+      marks.forEach((m) => m.toggleAttribute('data-on', m.dataset.mark === key));
     }
-    // a ripple of the part's own colour spreads off it as it prints in,
+    const line = (key) => panels.forEach((p) => p.toggleAttribute('data-on', p.dataset.panel === key));
+    const LEFT = new Set(['head', 'ports', 'well']);
+    const nuOf = () => parseFloat(getComputedStyle(board).getPropertyValue('--nu')) || 1;
+    const partsOf = (key) => [...node.querySelectorAll(`[data-mark="${key}"]:not(.cs-spec-bar, .cs-spec-next)`)];
+    const within = (el, box) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+    };
+    // an overlay laid on the board over a part, for the light the part is
+    // given (its dashed place going, the sheen across it)
+    function overlay(cls, at, radius) {
+      const el = document.createElement('i');
+      el.className = cls;
+      el.setAttribute('aria-hidden', 'true');
+      Object.assign(el.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px`, borderRadius: radius });
+      board.append(el);
+      return el;
+    }
+    // the part's dashed place, taken as it was just before it lands, so it
+    // can give way softly (opening out a little as it fades) rather than go
+    // in a frame
+    function places(key) {
+      const box = board.getBoundingClientRect();
+      return partsOf(key).map((el) => ({ at: within(el, box), radius: getComputedStyle(el).borderRadius, color: getComputedStyle(el).outlineColor }));
+    }
+    function giveWay(was) {
+      for (const { at, radius, color } of was) {
+        if (!at.w) continue;
+        const g = overlay('cs-spec-ghost', at, radius);
+        g.style.color = color;
+        g.animate([
+          { opacity: 1, scale: '1 1' },
+          { opacity: 0, scale: `${1 + 10 / at.w} ${1 + 10 / at.h}` },
+        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => g.remove());
+      }
+    }
+    // a sweep of light across the part, from the side its name is on, the
+    // way its leader came in (a band moved across by transform alone, in an
+    // overlay that clips it to the part's shape, so it runs on the
+    // compositor and never repaints)
+    function sheen(key, delay = 0) {
+      const box = board.getBoundingClientRect();
+      const way = LEFT.has(key) ? ['-100%', '100%'] : ['100%', '-100%'];
+      for (const el of partsOf(key)) {
+        const at = within(el, box);
+        if (!at.w) continue;
+        const sh = overlay('cs-spec-sheen', at, getComputedStyle(el).borderRadius);
+        const band = document.createElement('i');
+        sh.append(band);
+        band.animate([{ translate: `${way[0]} 0` }, { translate: `${way[1]} 0` }], { duration: 950, delay, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'backwards' }).finished.then(() => sh.remove());
+      }
+    }
+    // the light pools on the card round the part as it lands, and drains
+    function pool(key) {
+      const box = node.getBoundingClientRect();
+      const [first] = partsOf(key);
+      if (!first) return;
+      const at = within(first, box);
+      const pl = document.createElement('i');
+      pl.className = 'cs-spec-pool';
+      pl.setAttribute('aria-hidden', 'true');
+      pl.style.setProperty('--x', `${at.x + at.w / 2}px`);
+      pl.style.setProperty('--y', `${at.y + at.h / 2}px`);
+      pl.style.setProperty('--r', `${Math.max(90, Math.min(at.w, at.h) * 1.1 + 70)}px`);
+      node.prepend(pl);
+      pl.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], { duration: 1500, easing: 'ease-out' }).finished.then(() => pl.remove());
+    }
+    // the part lands whole: up from a size of its own (--land, in css) and
+    // out of a soft focus, easing past its size a hair and back, on one
+    // smooth curve
+    function pop(key) {
+      const nu = nuOf();
+      for (const el of partsOf(key)) {
+        const from = parseFloat(getComputedStyle(el).getPropertyValue('--land')) || 0.9;
+        el.animate([
+          { opacity: 0, scale: `${from}`, filter: `blur(${3.5 * nu}px)` },
+          { opacity: 1, scale: `${1 + (1 - from) * 0.07}`, filter: 'blur(0px)', offset: 0.5 },
+          { opacity: 1, scale: '1', filter: 'blur(0px)' },
+        ], { duration: 820, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' });
+      }
+    }
+    // a ripple of the part's own colour spreads off it as it lands,
     // slowly, and is gone
     function ripple(key) {
       const box = board.getBoundingClientRect();
-      for (const el of node.querySelectorAll(`[data-mark="${key}"]:not(.cs-spec-bar)`)) {
+      for (const el of node.querySelectorAll(`[data-mark="${key}"]:not(.cs-spec-bar, .cs-spec-next)`)) {
         const r = el.getBoundingClientRect();
         if (!r.width) continue;
         const ring = document.createElement('i');
@@ -537,11 +608,26 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
         ], { duration: 1400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => ring.remove());
       }
     }
+    // named and sent at once; landed (the part, its ripple, its card) as
+    // its leader gets there, unless the build was taken apart meanwhile
     function put(key) {
+      const was = round;
       built.add(key);
-      choose(keys.indexOf(key));
+      show(key);
       paint();
-      if (!reduced()) setTimeout(() => { if (built.has(key)) ripple(key); }, LAND);
+      setTimeout(() => {
+        if (round !== was || !built.has(key)) return;
+        const had = reduced() ? [] : places(key);
+        landed.add(key);
+        line(key);
+        paint();
+        if (reduced()) return;
+        giveWay(had);
+        ripple(key);
+        pool(key);
+        sheen(key, 140);
+        pop(key);
+      }, reduced() ? 0 : LAND);
     }
     function run() {
       clearTimeout(running);
@@ -564,17 +650,22 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
       busy = false;
       paint();
     }
+    // taken apart for a replay: everything on the card, the picture and
+    // the list under it with it, fades off together, and only then is it
+    // put back to an outline, which fades in under it
     async function apart() {
+      unspot();
       busy = true;
-      ran = false;
       paint();
-      await wait(380);
-      // everything on the card fades off together, and the outline fades
-      // back in under it
+      await wait(150);
       stepper.classList.add('is-clearing');
       await wait(560);
+      round++;
+      ran = false;
       built.clear();
-      rest();
+      landed.clear();
+      show(null);
+      line(null);
       paint();
       stepper.classList.add('is-reset');
       void stepper.offsetWidth;
@@ -582,33 +673,130 @@ for (const stepper of document.querySelectorAll('[data-stepper]')) {
       await wait(700);
       stepper.classList.remove('is-reset');
     }
-    // once a part is on, its name (or the part itself) reads it again
-    const read = (key) => { if (!busy && built.has(key)) { choose(keys.indexOf(key)); fit(); } };
-    tabs.forEach((t, n) => {
-      t.addEventListener('click', () => read(keys[n]));
-      t.addEventListener('keydown', (e) => {
-        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (!step) return;
-        e.preventDefault();
-        const to = tabs[(n + step + tabs.length) % tabs.length];
-        tabs.forEach((x) => { x.tabIndex = x === to ? 0 : -1; });
-        to.focus();
-      });
-    });
+    // Once the node is whole, a card in the tray (or a name in the margin,
+    // or the part itself), pressed, puts its part in a light of its own: a
+    // veil comes over the rest of the card with an opening round the part,
+    // ringed in the image's teal, which glides from part to part as others
+    // are chosen, and the part gives a small lift as the ring comes to it.
+    // Pressed again, or Escape, or anything else on the page pressed, and
+    // the light goes.
+    const spot = document.createElement('i');
+    spot.className = 'cs-spec-spot';
+    spot.setAttribute('aria-hidden', 'true');
+    const hole = document.createElement('i');
+    spot.append(hole);
+    // (the ring is a layer of its own, over the veil and not cut by the
+    // card's edge, so a port half off the card is ringed whole)
+    const halo = document.createElement('i');
+    halo.className = 'cs-spec-halo';
+    halo.setAttribute('aria-hidden', 'true');
+    node.append(spot, halo);
+    let spotted = null;
+    let spotting = 0;
+    // Where the opening goes: round the part, with what it shows as it is
+    // read (the model's menu, the ports' names), taken where each will
+    // come to rest. Those are still on their way in as the part is chosen
+    // (the menu opening, a name sliding out), so each animation on them,
+    // and on what holds them, is set to its end for the measure and put
+    // back before anything is drawn: the opening goes straight to where
+    // the part will be, rather than to where it is and on again.
+    function settled(els) {
+      const held = new Set();
+      for (let el of els) {
+        for (; el && el !== node; el = el.parentElement) el.getAnimations().forEach((a) => held.add(a));
+      }
+      const back = [];
+      for (const a of held) {
+        const end = a.effect?.getComputedTiming().endTime;
+        if (!Number.isFinite(end)) continue;
+        back.push([a, a.currentTime]);
+        a.currentTime = end;
+      }
+      const rs = els.map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+      for (const [a, t] of back) a.currentTime = t;
+      return rs;
+    }
+    function frame(key, snap) {
+      const box = node.getBoundingClientRect();
+      const els = partsOf(key);
+      if (key === 'model') els.push(...node.querySelectorAll('.cs-spec-menu'));
+      if (key === 'ports') els.push(...node.querySelectorAll('.cs-spec-port.is-in > span'));
+      const rs = settled(els);
+      if (!rs.length) return;
+      const pad = 5 * nuOf();
+      const l = Math.min(...rs.map((r) => r.left)) - box.left - pad;
+      const t = Math.min(...rs.map((r) => r.top)) - box.top - pad;
+      const w = Math.max(...rs.map((r) => r.right)) - box.left + pad - l;
+      const h = Math.max(...rs.map((r) => r.bottom)) - box.top + pad - t;
+      const radius = (parseFloat(getComputedStyle(els[0]).borderTopLeftRadius) || 0) + pad;
+      for (const el of [hole, halo]) {
+        el.classList.toggle('is-snap', snap);
+        Object.assign(el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px`, borderRadius: `${Math.min(radius, h / 2, w / 2)}px` });
+      }
+      if (snap) { void hole.offsetWidth; hole.classList.remove('is-snap'); halo.classList.remove('is-snap'); }
+    }
+    // the part's lift as the ring comes to it, a breath of its size and back
+    function pulse(key) {
+      for (const el of partsOf(key)) {
+        if (el.classList.contains('cs-spec-port')) continue;
+        const s = el.classList.contains('cs-spec-well') ? 1.01 : 1.05;
+        el.animate([{ scale: '1' }, { scale: `${s}`, offset: 0.4 }, { scale: '1' }], { duration: 700, easing: 'cubic-bezier(0.37, 0, 0.2, 1)', composite: 'add' });
+      }
+    }
+    function unspot() {
+      spotted = null;
+      clearTimeout(spotting);
+      stepper.classList.remove('is-spot');
+      delete stepper.dataset.spot;
+      spot.classList.remove('is-on');
+      halo.classList.remove('is-on');
+      for (const p of panels) p.querySelector('.cs-spec-card')?.setAttribute('aria-pressed', 'false');
+    }
+    function spotlight(key) {
+      if (busy || !whole() || !landed.has(key)) return;
+      if (spotted === key) { clear(); return; }
+      const first = !spotted;
+      spotted = key;
+      stepper.classList.add('is-spot');
+      stepper.dataset.spot = key;
+      show(key);
+      line(key);
+      for (const p of panels) p.querySelector('.cs-spec-card')?.setAttribute('aria-pressed', String(p.dataset.panel === key));
+      frame(key, first);
+      spot.classList.add('is-on');
+      halo.classList.add('is-on');
+      if (reduced()) return;
+      // the first time, the ring closes in on the part from a little out
+      // as the veil comes up; after, it glides (css)
+      if (first) halo.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      clearTimeout(spotting);
+      spotting = setTimeout(() => { if (spotted === key) pulse(key); }, first ? 120 : 200);
+    }
+    function clear() { if (spotted) { unspot(); show(null); line(null); } }
+    tabs.forEach((t, n) => t.addEventListener('click', () => spotlight(keys[n])));
     node.addEventListener('click', (e) => {
       const part = e.target.closest('[data-mark]');
-      if (part) read(part.dataset.mark);
+      if (part) spotlight(part.dataset.mark);
     });
+    for (const p of panels) p.querySelector('.cs-spec-card')?.addEventListener('click', () => spotlight(p.dataset.panel));
+    stepper.addEventListener('keydown', (e) => { if (e.key === 'Escape') clear(); });
+    // a press anywhere else (off the cards, the names and the parts) lets
+    // the light go
+    document.addEventListener('click', (e) => {
+      if (!spotted || !(e.target instanceof Element)) return;
+      if (e.target.closest('.cs-spec-card, .cs-spec-tabs button')) return;
+      if (node.contains(e.target) && e.target.closest('[data-mark]')) return;
+      clear();
+    });
+    addEventListener('resize', () => { if (spotted) frame(spotted, true); });
     go.addEventListener('click', () => { if (!busy && !built.size) build(); });
     again.addEventListener('click', async () => {
       if (busy || !whole()) return;
       await apart();
       await build();
     });
-    addEventListener('resize', fit);
-    document.fonts?.ready.then(fit);
     stepper.classList.add('is-build', 'is-live');
-    rest();
+    show(null);
     paint();
     continue;
   }
