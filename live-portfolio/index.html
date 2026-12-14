@@ -260,8 +260,9 @@
       <!-- WORK: the three places, side by side, each one tile in the app's own
            colour: its icon and a pill to the product at the top, its name,
            the role and when, and the work itself coming up out of the
-           tile's foot. The whole tile opens the case study; the pill goes to
-           the product (css/work.css). There is no line at the bottom: the
+           tile's foot. The whole tile opens the case study, or the product
+           where there is no case study yet; the pill goes to the product
+           (css/work.css). There is no line at the bottom: the
            tiles say it all. -->
       <section class="screen screen-work" id="work" data-section="work" aria-labelledby="work-title">
         <h2 class="sr-only" id="work-title" tabindex="-1">Work</h2>
@@ -296,12 +297,17 @@
               <img class="shot shot-phone shot-phone-2" src="assets/work/pantrypal-home.webp" width="800" height="1636" alt="" decoding="async" />
             </div>
           </li>
-          <!-- Bluejay has no case study yet, so its tile opens nothing. It is
-               one of the mascot scenes from Bluejay's brand kit, J fishing at
-               the edge of a still lake, with its sky taken out so the tile's
-               own pastel is the sky. Pointed at, a pill comes up to say the
-               case study is coming (css/work.css). -->
+          <!-- Bluejay has no case study yet, so its whole tile goes to Bluejay's
+               own site instead, in a new tab, as its pill does. The pill is
+               the way there for a keyboard or a screen reader, so the link
+               laid over the tile is for a pointer only and is hidden from
+               both, or they would meet the same link twice. The tile is one
+               of the mascot scenes from Bluejay's brand kit, J fishing at the
+               edge of a still lake, with its sky taken out so the tile's own
+               pastel is the sky. Pointed at, a pill comes up to say the case
+               study is coming (css/work.css). -->
           <li class="case case-soon" data-case="bluejay" data-rise>
+            <a class="case-open" href="https://getbluejay.ai/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
             <div class="case-head">
               <span class="case-icon"><img src="assets/work/icon-bluejay-tile.webp" width="256" height="256" alt="" decoding="async" /></span>
               <a class="case-link" href="https://getbluejay.ai/" target="_blank" rel="noopener">getbluejay.ai<svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg><span class="sr-only"> (Bluejay, opens in a new tab)</span></a>

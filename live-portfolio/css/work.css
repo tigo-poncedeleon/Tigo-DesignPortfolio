@@ -18,10 +18,12 @@
      Bluejay   no screen at all: one of the mascot scenes in Bluejay's
                brand kit, J fishing at the edge of a still lake, its sky
                taken out so the tile's own colour is the sky above it.
-               There is no case study yet, so the tile opens nothing,
-               and pointed at, a pill says so (see "Bluejay's scene"
-               below; Next Level's website stood here before, and its
-               case study is still reached from PantryPal's)
+               There is no case study yet, so the whole tile goes to
+               Bluejay's own site, in a new tab, as its pill does, and
+               pointed at, a second pill says one is coming (see
+               "Bluejay's scene" below; Next Level's website stood here
+               before, and its case study is still reached from
+               PantryPal's)
    The two screens are photographed the same way, so they sit as a pair:
    at a desktop 1100 by 875, the shape of what a tile shows, and at twice
    that in pixels, so they stay sharp on a Retina screen at the largest
@@ -101,7 +103,8 @@
 }
 
 /* The case study is the whole tile: its link is laid over all of it, and
-   only the pill to the product sits above that. */
+   only the pill to the product sits above that. Bluejay's tile, with no
+   case study yet, lays a link to the product there instead. */
 .case-open {
   position: absolute;
   inset: 0;
@@ -390,9 +393,10 @@
 
 /* ---- into a case study, and back ----
    A tile opens its case study in this tab (vicino.html, pantrypal.html;
-   Bluejay's has none yet, and nextlevel.html is reached from PantryPal's
-   case study now), and where the browser can carry a view across pages
-   the tile itself grows into the case study's opening tile, which is the
+   Bluejay's has none yet, so its tile opens Bluejay's site in a new tab
+   and carries nothing across, and nextlevel.html is reached from
+   PantryPal's case study now), and where the browser can carry a view
+   across pages the tile itself grows into the case study's opening tile, which is the
    same tile grown to the window (css/case.css), while the rest of the page
    crossfades under it; coming back, it shrinks home. Each tile's name is
    its case's, and the case page gives its opening tile the same one.
