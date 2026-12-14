@@ -1,5 +1,5 @@
 /* ==========================================================================
-   work.css — the three case studies, as three tiles side by side.
+   work.css — the three places, as three tiles side by side.
 
    Each tile is one surface in the app's own colour, lit from its top-left
    corner, where the words are, and deepening to the colour itself at its
@@ -15,8 +15,13 @@
                dinner it opens on, the second a step lower and a hair
                apart from the first (they overlapped, the front one's edge
                over the back one's)
-     Next Level its website, as it is live, with the site's drone parked
-               in the empty air beside the headline
+     Bluejay   no screen at all: one of the mascot scenes in Bluejay's
+               brand kit, J fishing at the edge of a still lake, its sky
+               taken out so the tile's own colour is the sky above it.
+               There is no case study yet, so the tile opens nothing,
+               and pointed at, a pill says so (see "Bluejay's scene"
+               below; Next Level's website stood here before, and its
+               case study is still reached from PantryPal's)
    The two screens are photographed the same way, so they sit as a pair:
    at a desktop 1100 by 875, the shape of what a tile shows, and at twice
    that in pixels, so they stay sharp on a Retina screen at the largest
@@ -68,12 +73,13 @@
 
 /* Each tile's colour is one of the page's pastels (the #c9 floor every tile
    and pill here is drawn from) turned toward the app's own: Vicino's teal
-   accent, PantryPal's tomato-and-peach, Next Level's blue. The deep colour
+   accent, PantryPal's tomato-and-peach. Bluejay's is Bluejay Blue (#3174ff)
+   brought up to the same floor, a periwinkle. The deep colour
    beside it is the same hue far darker, for the small words and the
    shadows, so neither is ever a grey laid on a colour. */
 .case[data-case='vicino'] { --tint: #c9eff1; --deep: #1c6f78; }
 .case[data-case='pantrypal'] { --tint: #ffd9c9; --deep: #a9492a; }
-.case[data-case='nextlevel'] { --tint: #c9e3fd; --deep: #245f9e; }
+.case[data-case='bluejay'] { --tint: #c9d9ff; --deep: #274a9b; }
 
 .case {
   position: relative;
@@ -243,6 +249,99 @@
   transition-delay: 60ms;
 }
 
+/* ---- Bluejay's scene ----
+   Bluejay's tile is one of the mascot scenes in its brand kit (Mascot,
+   Scenes, Fishing 1): J sits at the edge of a still lake with his rod
+   out, his reflection under him, and a furry hill rising behind him on
+   the right. He was painted into the scene, so nothing is laid over him.
+   (Before, J was the brand's cutout stood on a pedestal in one of the
+   world cards, and never quite sat in it; for a while after this, the
+   tile was the kit's photograph of him making a heart with his hands on
+   studio pink, but the lake came back.)
+
+   The scene's sky was one deep blue, which made the tile a block of it,
+   with white words, unlike the two tiles beside it. So the sky is taken
+   out of the picture, and the tile is the same pastel surface as the
+   others, lit at its top-left, with the same dark words; the scene comes
+   up out of its foot as their work does, and the tile's own colour is
+   the sky over the hills. The sky was measured row by row, since it pales
+   toward the horizon, and only above the horizon: the far hills' haze
+   clears into the pastel, the hills' edges are cut by how much of each
+   pixel was sky and given the hill's own colour, and everything from the
+   horizon down, the lake, J and his reflection, is the scene's own
+   pixels, untouched.
+
+   The picture is drawn at the tile's width. It comes down as far as it
+   must for its foot to reach the tile's, or further where the words take
+   more of the tile than that allows (the words are sized by the page's
+   unit, the picture by the tile): the far hills, 38% of the picture's
+   width down it, then stay clear below the dates, and only the lake's
+   near edge is lost at the foot.
+
+   The stage is a size container laid over the whole tile, so its lengths
+   are the tile's own box (the tile's padding would take its edges off if
+   the tile were the container). */
+.bj-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  pointer-events: none;
+}
+.bj-scene {
+  position: absolute;
+  top: max(100cqh - 107cqw, 232 * var(--u) - 38cqw);
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+/* Pointed at, a pill comes up at the tile's foot to say the case study is
+   coming: the product pill's own frosted white, size and type, rising a
+   little into place as it appears. On a screen that cannot point it is
+   simply there. */
+.bj-soon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(24 * var(--u));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: calc(40 * var(--u));
+  margin-inline: auto;
+  padding: 0 calc(18 * var(--u));
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 1px 2px color-mix(in oklab, var(--deep) 16%, transparent),
+    0 calc(10 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) color-mix(in oklab, var(--deep) 45%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  font-size: var(--pill-small);
+  letter-spacing: 0;
+  color: var(--pastel-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 calc(12 * var(--u));
+  transition:
+    opacity 0.22s ease,
+    translate var(--t-pop) var(--spring-pop);
+}
+.case-soon:focus-within .bj-soon { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .case-soon:hover .bj-soon { opacity: 1; translate: 0 0; }
+}
+@media (hover: none) {
+  .bj-soon { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bj-soon { translate: 0 0; transition: opacity 0.2s ease; }
+}
+
 /* Pointed at, the tile lifts a little onto a shadow of its own colour, and
    the work comes up to meet you, the second phone a beat behind the first. */
 @media (hover: hover) {
@@ -265,7 +364,7 @@
 
 /* In a narrow window the three stack, one under another, and the Work
    screen grows to hold them. Below 880 a third of the row is too narrow for
-   "Next Level" beside its pill, so this starts before the phone's own
+   the longest pill, "getbluejay.ai", beside its icon, so this starts before the phone's own
    layout does. A stacked tile keeps a tile's width, not the window's, so
    the work in it is drawn the size it is meant to be. */
 @media (max-width: 880px) {
@@ -283,11 +382,16 @@
 @media (max-width: 760px) {
   .cases { --gap: 16px; --pad: var(--hang); --out: var(--pad); }
   .case { border-radius: 26px; }
+  /* a phone's words leave the page's unit for pixels and take less of the
+     tile, so Bluejay's picture can come up to meet them and keep more of
+     the lake at its foot */
+  .bj-scene { top: max(100cqh - 107cqw, 190px - 38cqw); }
 }
 
 /* ---- into a case study, and back ----
-   A tile opens its case study in this tab (vicino.html, pantrypal.html,
-   nextlevel.html), and where the browser can carry a view across pages
+   A tile opens its case study in this tab (vicino.html, pantrypal.html;
+   Bluejay's has none yet, and nextlevel.html is reached from PantryPal's
+   case study now), and where the browser can carry a view across pages
    the tile itself grows into the case study's opening tile, which is the
    same tile grown to the window (css/case.css), while the rest of the page
    crossfades under it; coming back, it shrinks home. Each tile's name is
@@ -298,12 +402,10 @@
    itself is in index.html's head: see the note there.) */
 .case[data-case='vicino'] { view-transition-name: case-vicino; }
 .case[data-case='pantrypal'] { view-transition-name: case-pantrypal; }
-.case[data-case='nextlevel'] { view-transition-name: case-nextlevel; }
 /* the icon travels on its own between its corner here and its place on
    the case study's opening tile (css/case.css gives that one the same) */
 .case[data-case='vicino'] .case-icon { view-transition-name: case-vicino-icon; }
 .case[data-case='pantrypal'] .case-icon { view-transition-name: case-pantrypal-icon; }
-.case[data-case='nextlevel'] .case-icon { view-transition-name: case-nextlevel-icon; }
 html:active-view-transition-type(case)::view-transition-group(*) {
   animation-duration: var(--t-settle);
   animation-timing-function: var(--spring-settle);
