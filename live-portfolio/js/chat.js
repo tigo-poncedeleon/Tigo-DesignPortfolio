@@ -15,12 +15,16 @@
 //
 // It is kept as plain as a thread can be. The question appears in its
 // bubble the moment it is sent, and under it the answer's bubble with three
-// dots in it; when the answer comes, the dots give way to all of it at once.
-// Each of those fades in where it will stay and nothing else moves. (It was
-// choreographed: the question flew up out of the composer in an arc, the
-// caret flew up after it to wait in the answer, and the answer was typed out
-// word by word, the bubble growing a line at a time. Every piece of that was
-// tuned, and together it was too much to watch while trying to read.)
+// dots in it. When the answer comes it streams in the way the big chat apps
+// show theirs (ChatGPT, Claude, Gemini): the bubble opens out of the dots,
+// and the words fade in one after another where they will stay, the bubble
+// growing a line ahead of them (stream(), below). (It was choreographed once:
+// the question flew up out of the composer in an arc, the caret flew up
+// after it to wait in the answer, and the answer was typed out word by word
+// with the caret riding its end, the bubble jumping a line at a time. That
+// was too much to watch while trying to read, and for a while the answer
+// came in whole instead; Tigo wanted the streaming back, done the way the
+// chat apps do it.)
 //
 // While there is a conversation, the menu square gives its place to a clear
 // button, the name steps aside and the composer's pill stays open
@@ -172,6 +176,161 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
     ], { duration: 260, easing: EASE.rise, delay, fill: 'backwards' });
   }
 
+  // ---- the answer streaming in ----
+  // The proxy hands back the whole answer at once, so the streaming is
+  // played, not received, and it is played the way the chat apps smooth
+  // their own: every word is laid out in its place from the start, unseen,
+  // and fades up in turn, about 30ms after the one before, so eight or so
+  // are on their way at any moment and the leading edge is a soft gradient
+  // rather than a hard cursor. A comma holds it a little, the end of a
+  // sentence a little more, and a new paragraph more again, so it reads at
+  // the pace of someone saying it. Nothing moves or blurs: the words only
+  // come up, in the places they will stay, so reading can start with the
+  // first one. A long answer is played faster, so none takes more than
+  // about three seconds.
+  //
+  // The bubble opens out of the dots along the first line, its right edge
+  // keeping just ahead of the words as they come up, and then grows down a
+  // line at a time, each line opening just before its first word, so the
+  // text is never cut and the bubble never jumps. It is a clip over a
+  // bubble already at its full size, so nothing is laid out twice. The
+  // thread follows the newest line down, unless you have scrolled up to
+  // read.
+  const WORD_MS = 30;     // from one word starting to the next
+  const FADE_MS = 420;    // each word's fade
+  const LEAD_MS = 120;    // how far ahead of its first word a line opens
+  const EDGE_MS = 20;     // how far ahead of each word the first line's edge is
+  const LONGEST = 3000;   // the last word starts by then, however long the answer
+  function holdAfter(word, gap) {
+    if (/\n/.test(gap)) return 220;
+    if (/[.!?…]["”’)\]]*$/.test(word)) return 140;
+    if (/[,;:—–]["”’)\]]*$/.test(word)) return 60;
+    return 0;
+  }
+
+  // Every word (and every link, whole) in its own span; the spaces and line
+  // breaks between them stay plain text, so the answer wraps exactly as it
+  // would without them.
+  function splitWords(el) {
+    const words = [];
+    for (const node of [...el.childNodes]) {
+      if (node.nodeType !== Node.TEXT_NODE) {
+        node.classList.add('w');
+        words.push({ el: node, gap: '' });
+        continue;
+      }
+      const frag = document.createDocumentFragment();
+      for (const part of node.textContent.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          frag.append(part);
+          if (words.length) words[words.length - 1].gap += part;
+        } else {
+          const span = make('span', 'w', part);
+          frag.append(span);
+          words.push({ el: span, gap: '' });
+        }
+      }
+      node.replaceWith(frag);
+    }
+    return words;
+  }
+
+  function stream(t, from, still) {
+    const { reply: bubble, body } = t;
+    const words = splitWords(body);
+    if (!words.length) return;
+
+    // when each word starts, held at the punctuation, then fitted under the
+    // longest an answer may take
+    let at = 0;
+    const starts = words.map((w) => {
+      const s = at;
+      at += WORD_MS + holdAfter(w.el.textContent, w.gap);
+      return s;
+    });
+    const fit = starts[starts.length - 1] > LONGEST ? LONGEST / starts[starts.length - 1] : 1;
+    words.forEach((w, i) => {
+      starts[i] = Math.round(60 + starts[i] * fit);
+      w.el.style.setProperty('--at', starts[i] + 'ms');
+    });
+    body.classList.add('is-streaming');
+    const done = starts[starts.length - 1] + FADE_MS;
+    setTimeout(() => body.classList.remove('is-streaming'), done + 50);
+
+    // the lines, top to bottom: where each ends, when its first word starts,
+    // and (for the first) where each of its words ends on the right
+    const box = bubble.getBoundingClientRect();
+    const cs = getComputedStyle(bubble);
+    const padRight = parseFloat(cs.paddingRight);
+    const padBottom = parseFloat(cs.paddingBottom);
+    const lines = [];
+    words.forEach((w, i) => {
+      const rects = w.el.getClientRects();
+      const r = rects[rects.length - 1] || w.el.getBoundingClientRect();
+      const top = Math.round(rects[0]?.top ?? r.top);
+      let line = lines[lines.length - 1];
+      if (!line || top > line.top + 2) {
+        line = { top, bottom: r.bottom, start: starts[i], words: [] };
+        lines.push(line);
+      }
+      line.bottom = Math.max(line.bottom, r.bottom);
+      line.words.push({ start: starts[i], right: r.right - box.left + padRight });
+    });
+    const W = box.width;
+    const H = box.height;
+    const heightAt = (line) => Math.min(H, line.bottom - box.top + padBottom);
+
+    // the bubble's clip: along the first line a word at a time, then down a
+    // line at a time, each opening just before its first word
+    const R = cs.borderTopLeftRadius;
+    const clip = (w, h) => `inset(0 ${Math.max(0, W - w)}px ${Math.max(0, H - h)}px 0 round ${R})`;
+    const w0 = Math.min(from.width, W);
+    const h1 = Math.min(H, Math.max(from.height, heightAt(lines[0])));
+    const frames = [{ at: 0, clipPath: clip(w0, Math.min(from.height, H)) }];
+    const push = (at, w, h) => {
+      const prev = frames[frames.length - 1].at;
+      frames.push({ at: Math.max(prev + 16, at), clipPath: clip(w, h) });
+    };
+    let wide = w0;
+    for (const word of lines[0].words) {
+      wide = Math.max(wide, Math.min(W, word.right));
+      push(word.start - EDGE_MS, wide, h1);
+    }
+    let shown = h1;
+    for (const line of lines.slice(1)) {
+      const h = heightAt(line);
+      push(line.start - LEAD_MS, wide, shown);
+      push(line.start - LEAD_MS + 200, W, h);
+      wide = W;
+      shown = h;
+    }
+    if (wide < W || shown < H) push(frames[frames.length - 1].at + 200, W, H);
+    const length = frames[frames.length - 1].at;
+    bubble.animate(
+      frames.map((f, i) => ({
+        offset: length ? f.at / length : i,
+        clipPath: f.clipPath,
+        // the first line's run is steady; each line below opens on an ease-out
+        easing: i >= frames.length - 1 || frames[i + 1].at - f.at < 100 ? 'linear' : EASE.rise,
+      })),
+      { duration: Math.max(1, length), fill: 'backwards' },
+    );
+
+    // the thread follows: each line, as it opens, is brought up to where the
+    // foot of the finished answer will stand
+    const follow = (h) => {
+      if (!still() || !following || !onHome) return;
+      const foot = thread.scrollHeight - thread.clientHeight;
+      const top = Math.max(thread.scrollTop, foot - (H - h));
+      if (top > thread.scrollTop + 1) thread.scrollTo({ top, behavior: 'smooth' });
+    };
+    follow(h1);
+    for (const line of lines.slice(1)) {
+      setTimeout(() => follow(heightAt(line)), Math.max(0, line.start - LEAD_MS));
+    }
+  }
+
   // ---- the clear button: up whenever there is a conversation to clear ----
   function paintLive() {
     const on = onHome && inner.childElementCount > 0;
@@ -242,13 +401,17 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
     }
     if (!still()) return;
 
-    // The answer takes the dots' place, the whole of it at once. (It used to
-    // be typed out word by word, the bubble growing a line at a time with the
-    // caret riding its end; a thread of answers read better arriving whole.)
+    // The answer takes the dots' place and streams in (above). Under
+    // reduced motion it comes in whole, with a short fade.
+    const from = t.reply.getBoundingClientRect();
     t.reply.classList.remove('is-thinking');
     linkify(t.body, reply);
-    arrive(t.reply);
-    toFoot({ smooth: true });
+    if (reduced()) {
+      arrive(t.reply);
+      toFoot({ smooth: true });
+    } else {
+      stream(t, from, still);
+    }
 
     turns.push({ q: text, a: reply, photo: photo ? photo.thumb : null });
     save();
