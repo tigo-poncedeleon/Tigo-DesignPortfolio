@@ -27,6 +27,7 @@ import { startRouter, parse, VIEWS } from './router.js';
 import { playEntrance } from './entrance.js';
 import { startIntro } from './intro.js';
 import { initAbout } from './about.js';
+import { initBluejayFilm } from './bluejay-film.js';
 import { initTheme } from './theme.js';
 import { SPRING, EASE, animate, rise, reduced, u, arrive } from './motion.js';
 
@@ -353,6 +354,9 @@ initTheme(document.querySelector('.hues'), { name: document.querySelector('.head
 // About's foot: the icons that say where they go, and the email that copies
 // itself (js/about.js).
 initAbout(screens.about, { announcer: document.getElementById('announcer') });
+
+// Bluejay's tile: pointed at, J lands a fish (js/bluejay-film.js).
+initBluejayFilm(document.querySelector('.case[data-case="bluejay"]'));
 
 if (new URLSearchParams(location.search).has('overlay')) {
   import('../tools/overlay.js');

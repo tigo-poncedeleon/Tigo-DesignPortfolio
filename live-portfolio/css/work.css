@@ -20,8 +20,9 @@
                taken out so the tile's own colour is the sky above it.
                There is no case study yet, so the whole tile goes to
                Bluejay's own site, in a new tab, as its pill does, and
-               pointed at, a second pill says one is coming (see
-               "Bluejay's scene" below; Next Level's website stood here
+               pointed at, J lands a fish and a little signpost leans in
+               from the corner to say one is coming (see "Bluejay's scene"
+               and "Coming soon" below; Next Level's website stood here
                before, and its case study is still reached from
                PantryPal's)
    The two screens are photographed the same way, so they sit as a pair:
@@ -299,50 +300,104 @@
   height: auto;
 }
 
-/* Pointed at, a pill comes up at the tile's foot to say the case study is
-   coming: the product pill's own frosted white, size and type, rising a
-   little into place as it appears. On a screen that cannot point it is
-   simply there. */
+/* Pointed at, the scene comes to life. J gets a bite, his rod bends, he
+   reels in and lands a fish, holds it up, lets it go, and casts again, his
+   float landing back where it was. It is a ten-second film made from the
+   picture itself (Pixverse, from explorations/bluejay-film), so its first
+   and last frames are the picture: it starts from the tile as it stands
+   and settles back into it without a seam, and once started it plays to
+   the end, even if the pointer leaves, so the fish is never left in the
+   air (js/bluejay-film.js).
+
+   The film is square, the picture less its top strip of sky, so it is
+   laid in the picture's own box and sits at its foot. The picture's sky
+   was taken out, so the film is masked by the picture itself: wherever
+   the picture is sky, the tile's own colour still shows, and only the
+   lake, the hills and J move.
+
+   The film is matched to the picture's colour, so nothing shifts as one
+   gives way to the other. It is tagged as sRGB, as the picture is, so the
+   browser draws its colours the same way (tagged as video usually is, in
+   BT.709, it came out lighter through the middle tones), and its colours
+   were corrected, broadly, never in the fur's grain, to the picture's at
+   its first and last frames, where the generator had drifted a little
+   pinker in the lake and darker in the blues. So it can be shown the
+   moment the pointer arrives, with no fade, and at its end it fades back
+   into the picture over a moment. */
+.bj-film {
+  position: absolute;
+  top: max(100cqh - 107cqw, 232 * var(--u) - 38cqw);
+  left: 0;
+  width: 100%;
+  height: 107cqw;
+  object-fit: contain;
+  object-position: 50% 100%;
+  -webkit-mask: url(../assets/work/bluejay-fishing.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(../assets/work/bluejay-fishing.webp) 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+/* shown at once as the pointer arrives; it fades only on its way out */
+.bj-stage.is-filming .bj-film { opacity: 1; transition: opacity 0.06s linear; }
+
+/* ---- Coming soon ----
+   Pointed at, a little signpost leans in from the tile's bottom-left
+   corner to say the case study is coming. It is built the way J's own
+   sign is built in Bluejay's brand kit (Mascot, Singular, Sign): a smooth
+   white board on a weathered wooden stake, the words painted on in the
+   brand's serif, standing in the scene's light, white in the day and hot
+   pink along the edges that face the light below. In Bluejay's world the
+   land is fur, but the things J uses, his rod, his sign, are real.
+
+   It is small and keeps to the corner, so it never stands in the way of
+   J's catch, which happens out in the lake and at his feet: its board
+   stands over the empty water at the corner, and its stake runs out of
+   the tile's foot by the corner's curve, which cuts it. It is placed by
+   the corner and sized by the tile's width, so it sits the same way in
+   every size of window.
+
+   It leans at a slant, and comes in along it: at rest it is out past the
+   corner, leaning further over, and pointed at it slides up its own stake
+   into the tile with the spring the page's pills pop with, swinging a
+   little more upright as it comes, and settles with only its board and a
+   hand's breadth of stake showing. On a screen that cannot point, it is
+   simply there. (It stood upright in the lake before, and
+   rose straight up out of the tile's foot; for a while the tile's frosted
+   pill said it instead.) */
 .bj-soon {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(24 * var(--u));
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  width: max-content;
-  height: calc(40 * var(--u));
-  margin-inline: auto;
-  padding: 0 calc(18 * var(--u));
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.78);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.8),
-    0 1px 2px color-mix(in oklab, var(--deep) 16%, transparent),
-    0 calc(10 * var(--u)) calc(24 * var(--u)) calc(-8 * var(--u)) color-mix(in oklab, var(--deep) 45%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
-  font-size: var(--pill-small);
-  letter-spacing: 0;
-  color: var(--pastel-ink);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  translate: 0 calc(12 * var(--u));
-  transition:
-    opacity 0.22s ease,
-    translate var(--t-pop) var(--spring-pop);
+  /* its foot, the point it leans from, is below the tile, by the corner */
+  left: -6cqw;
+  bottom: -12cqw;
+  width: 19cqw;
+  height: auto;
+  transform-origin: 50% 100%;
+  transform: rotate(30deg) translateY(100%);
+  transition: transform 0.32s var(--ease-exit);
 }
-.case-soon:focus-within .bj-soon { opacity: 1; translate: 0 0; }
+.case-soon:focus-within .bj-soon {
+  transform: rotate(22deg) translateY(12%);
+  transition: transform var(--t-pop) var(--spring-pop);
+}
 @media (hover: hover) {
-  .case-soon:hover .bj-soon { opacity: 1; translate: 0 0; }
+  .case-soon:hover .bj-soon {
+    transform: rotate(22deg) translateY(12%);
+    transition: transform var(--t-pop) var(--spring-pop);
+  }
 }
 @media (hover: none) {
-  .bj-soon { opacity: 1; translate: 0 0; }
+  .bj-soon { transform: rotate(22deg) translateY(12%); transition: none; }
 }
+/* Without motion, it fades in where it leans. */
 @media (prefers-reduced-motion: reduce) {
-  .bj-soon { translate: 0 0; transition: opacity 0.2s ease; }
+  .bj-soon { transform: rotate(22deg) translateY(12%); opacity: 0; transition: opacity 0.2s ease; }
+  .case-soon:focus-within .bj-soon { transform: rotate(22deg) translateY(12%); opacity: 1; transition: opacity 0.2s ease; }
+  @media (hover: hover) {
+    .case-soon:hover .bj-soon { transform: rotate(22deg) translateY(12%); opacity: 1; transition: opacity 0.2s ease; }
+  }
+  @media (hover: none) {
+    .bj-soon { opacity: 1; }
+  }
 }
 
 /* Pointed at, the tile lifts a little onto a shadow of its own colour, and
@@ -388,7 +443,7 @@
   /* a phone's words leave the page's unit for pixels and take less of the
      tile, so Bluejay's picture can come up to meet them and keep more of
      the lake at its foot */
-  .bj-scene { top: max(100cqh - 107cqw, 190px - 38cqw); }
+  .bj-scene, .bj-film { top: max(100cqh - 107cqw, 190px - 38cqw); }
 }
 
 /* ---- into a case study, and back ----
