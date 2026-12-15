@@ -457,9 +457,9 @@ html.rises .about-text p:not(.is-risen) .tk { scale: 0; }
 }
 
 /* The bottom line: every thing it can say, stacked in one cell. At rest
-   it says hello; pointed at an icon, that icon's line comes up in its
-   place, through a small blur, as Play's does (css/work.css), and once
-   the address is copied, it holds the address up. */
+   it says nothing; pointed at an icon, that icon's line comes up, through
+   a small blur, as Play's does (css/work.css), and once the address is
+   copied, it holds the address up. */
 /* One step quieter than the paragraph, and all of it in that one tone:
    it only says where an icon goes, and should not compete with the
    sentences above it. (--ink-2 is allowed at 24px and up; this is 36.) */
@@ -478,13 +478,11 @@ html.rises .about-text p:not(.is-risen) .tk { scale: 0; }
     filter 0.22s ease,
     translate var(--t-snap) var(--spring-snap);
 }
-.soc-says > .sl:not(.sl-rest),
-.status-about[data-say] .sl-rest {
+.soc-says > .sl {
   opacity: 0;
   filter: blur(3px);
   translate: 0 calc(8 * var(--u));
 }
-.status-about[data-say] .sl-rest { translate: 0 calc(-8 * var(--u)); }
 .status-about[data-say='email'] .sl[data-for='email'],
 .status-about[data-say='copied'] .sl[data-for='copied'],
 .status-about[data-say='linkedin'] .sl[data-for='linkedin'],
