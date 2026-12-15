@@ -14,9 +14,10 @@
 // it scrolls.
 //
 // It is kept as plain as a thread can be. The question appears in its
-// bubble the moment it is sent, and under it the answer's bubble with three
-// dots in it. When the answer comes it streams in the way the big chat apps
-// show theirs (ChatGPT, Claude, Gemini): the bubble opens out of the dots,
+// bubble the moment it is sent, and under it the answer's bubble with a
+// little moving drawing in it while it thinks, no word (js/thinking.js).
+// When the answer comes it streams in the way the big chat apps show theirs
+// (ChatGPT, Claude, Gemini): the bubble opens out of the thinking one,
 // and the words fade in one after another where they will stay, the bubble
 // growing a line ahead of them (stream(), below). (It was choreographed once:
 // the question flew up out of the composer in an arc, the caret flew up
@@ -31,6 +32,7 @@
 // (js/main.js); this file says when.
 
 import { EASE, animate, reduced, u } from './motion.js';
+import { thinker, THINKERS } from './thinking.js';
 
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const ENDPOINT = window.AI_ENDPOINT || (LOCAL ? 'https://www.tigoponcedeleon.com/api/chat' : '/api/chat');
@@ -156,14 +158,25 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
     return { turn, reply, body };
   }
 
-  // While the answer is on its way, its bubble holds three dots, the sign
-  // every messenger uses for the other side writing (css/home.css).
+  // While the answer is on its way, its bubble holds a little drawing that
+  // moves, with no word in it (js/thinking.js): the dots being connected,
+  // or the blocks sliding round. The answers take them in turn, starting
+  // from one picked at random, so a conversation does not watch the same
+  // one twice in a row. Under reduced motion it is a still of the same
+  // drawing. (It was the word "Thinking" with a light passing through it,
+  // as the big chat apps have; before that, three dots darkening in turn,
+  // a messenger's sign.)
+  let nextThinker = Math.floor(Math.random() * THINKERS.length);
   function thinking(t) {
-    const dots = make('span', 'dots');
-    dots.setAttribute('aria-hidden', 'true');
-    dots.append(make('i'), make('i'), make('i'));
-    t.body.replaceChildren(dots);
+    const th = thinker(THINKERS[nextThinker], { still: reduced() });
+    nextThinker = (nextThinker + 1) % THINKERS.length;
+    t.body.replaceChildren(th.el);
+    t.stopThinking = th.stop;
     t.reply.classList.add('is-thinking');
+  }
+  function doneThinking(t) {
+    t.stopThinking?.();
+    t.reply.classList.remove('is-thinking');
   }
 
   // Everything that comes into the thread comes in the same one way: it
@@ -189,11 +202,11 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
   // first one. A long answer is played faster, so none takes more than
   // about three seconds.
   //
-  // The bubble opens out of the dots along the first line, its right edge
-  // keeping just ahead of the words as they come up, and then grows down a
-  // line at a time, each line opening just before its first word, so the
-  // text is never cut and the bubble never jumps. It is a clip over a
-  // bubble already at its full size, so nothing is laid out twice. The
+  // The bubble opens out of the thinking one along the first line, its
+  // right edge keeping just ahead of the words as they come up, and then
+  // grows down a line at a time, each line opening just before its first
+  // word, so the text is never cut and the bubble never jumps. It is a clip
+  // over a bubble already at its full size, so nothing is laid out twice. The
   // thread follows the newest line down, unless you have scrolled up to
   // read.
   const WORD_MS = 30;     // from one word starting to the next
@@ -381,7 +394,7 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
     prompt.clear();
 
     // The question (and its photo) come in at once, and the answer's bubble,
-    // with its dots, a beat after.
+    // thinking, a beat after.
     const t = buildTurn(text, photo?.thumb);
     thinking(t);
     inner.append(t.turn);
@@ -401,10 +414,10 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
     }
     if (!still()) return;
 
-    // The answer takes the dots' place and streams in (above). Under
+    // The answer takes the drawing's place and streams in (above). Under
     // reduced motion it comes in whole, with a short fade.
     const from = t.reply.getBoundingClientRect();
-    t.reply.classList.remove('is-thinking');
+    doneThinking(t);
     linkify(t.body, reply);
     if (reduced()) {
       arrive(t.reply);
@@ -421,7 +434,7 @@ export function createChat({ prompt, thread, announcer, onFail, onLive }) {
   }
 
   function showError(t, text, photo) {
-    t.reply.classList.remove('is-thinking');
+    doneThinking(t);
     t.reply.classList.add('is-error');
     t.body.textContent = 'couldn’t reach the assistant — press enter to try again';
     failed = t.turn;

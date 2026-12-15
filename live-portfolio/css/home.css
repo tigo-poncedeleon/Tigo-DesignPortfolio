@@ -657,31 +657,19 @@
   to { opacity: 1; }
 }
 
-/* Thinking: the answer's bubble, small, with three dots in it that darken
-   one after another, the sign every messenger uses for the other side
-   writing. The bubble is a little wider than tall, so it reads as a bubble
-   and not a dot. (A block caret used to breathe in here, having flown up
-   from the composer with the question.) */
-.bubble-a.is-thinking { width: calc((var(--lh) * 1em + 25 * var(--u)) * 1.5); }
-.bubble-a.is-thinking .bubble-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.dots { display: flex; gap: 0.2em; }
-.dots i {
-  width: 0.24em;
-  height: 0.24em;
-  border-radius: 50%;
-  background: var(--ink-2);
-  opacity: 0.35;
-  animation: dot 1.2s ease-in-out infinite;
-}
-.dots i:nth-child(2) { animation-delay: 0.16s; }
-.dots i:nth-child(3) { animation-delay: 0.32s; }
-@keyframes dot {
-  0%, 60%, 100% { opacity: 0.35; }
-  30% { opacity: 1; }
+/* Thinking: the answer's bubble, holding a little drawing that moves
+   (js/thinking.js), one line tall, so the bubble is the size of a short
+   answer's and the answer opens out of it: the dots being connected, or
+   the blocks sliding round. It is drawn in the bubble's own ink, the
+   blocks in the theme ring's colours. (It was the word "Thinking" with a
+   light passing through it, and before that three dots darkening in turn;
+   before that a block caret breathed in here, having flown up from the
+   composer with the question.) */
+.thinker {
+  display: block;
+  height: calc(var(--lh) * 1em);
+  width: auto;
+  overflow: visible;
 }
 
 /* An answer that never came: the bubble's outline only, in the quieter ink */
@@ -772,7 +760,6 @@ html[data-keyboard='held'] .masthead {
      stands still, solid */
   .prompt-caret { animation: none; opacity: 1; }
   .prompt-caret.is-gliding { transition: none; }
-  .dots i { animation: none; opacity: 0.6; }
   .bubble-text.is-streaming .w { animation: none; }
 }
 
@@ -788,7 +775,6 @@ html[data-keyboard='held'] .masthead {
   .thread { margin-right: 0; }
   .view-home::before, .view-home::after { right: 0; }
   .bubble { padding: 10px var(--hang); border-radius: calc((var(--lh) * 1em + 20px) / 2); }
-  .bubble-a.is-thinking { width: calc((var(--lh) * 1em + 20px) * 1.5); }
   .turn { gap: 8px; }
   .turn + .turn { margin-top: 24px; }
   .turn-photo { height: 120px; border-radius: 16px; }
