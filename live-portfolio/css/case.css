@@ -2462,13 +2462,11 @@ html.rises .cs-deck:not(.is-risen) .cs-deck-sheet[data-slot='right'] { --turn: 1
 .cs-way { display: flex; flex-direction: column; container-type: inline-size; }
 /* The part's name is split over its two cards, each half standing above
    its own in the head's type, so the cards carry only their pictures. The
-   head keeps just the part's number, and the halves stand as close under
-   it as a name does. */
+   head keeps only the name, for a reader that hears it, and shows nothing
+   (it showed the part's number, until Vicino stopped numbering its body). */
 .cs-part.is-split { margin-bottom: 0; }
 /* a part head whose name is set on the column's middle, over a drawing
-   that stands there too; its number keeps to the column's left edge on
-   its hairline, as every part's does, so the divider runs down the page
-   in one line */
+   that stands there too */
 .cs-part.is-centered > h3 { justify-self: center; margin-top: calc(28 * var(--u)); text-align: center; }
 /* the room the name comes down by is taken back from under the head, so
    the name moves and the drawing stays where it stood */
@@ -5138,6 +5136,9 @@ html.rises .cs-hub:not(.is-risen) .cs-hub-flag { opacity: 0; }
   letter-spacing: 0;
   color: #1d1d1f;
 }
+/* the chapters carry no number in the body, only the rail counts them, so
+   the card holds its swatch alone, as evenly round it as it is tall */
+[data-case='vicino'] .cs-chapter-num:not(.is-word) { padding-right: calc(10 * var(--u)); }
 [data-case='vicino'] .cs-chapter-num::before {
   content: '';
   width: calc(24 * var(--u));
@@ -8040,6 +8041,23 @@ html.rises [data-rise]:not(.is-risen) .cs-severity-bar i { scale: 0 1; }
   color: #1d1d1f;
   translate: 0 calc(-34 * var(--u));
   margin-bottom: calc(-14 * var(--u));
+}
+/* Vicino numbers nothing in its body, so each lesson's node on the wire is
+   a chapter card without its number: a white card holding the swatch, as
+   tall and as far up as the number's card stood, centred on the wire */
+[data-case='vicino'] .cs-lessons.is-chain li::before {
+  content: '';
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0;
+  border-radius: calc(8 * var(--u));
+  background: color-mix(in oklab, #9b9cf1 30%, #fff);
+  box-shadow:
+    inset 0 0 0 calc(5 * var(--u)) #fff,
+    inset 0 0 0 calc(8.5 * var(--u)) #9b9cf1,
+    0 0 0 1px rgb(15 23 42 / 0.08);
+  translate: 0 calc(-33 * var(--u));
+  margin-bottom: calc(-10 * var(--u));
 }
 .cs-lessons.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
