@@ -10,11 +10,10 @@
 //   friendly ⌄  the chat's mood: friendly, whimsical or suspicious, the three
 //               the proxy knows (api/chat.js, PERSONAS). The
 //               choice is kept in this browser.
-//   mic         ask out loud, where the browser can listen (its own speech
-//               recognition; the button is not shown where there is none).
-//               What you say is written into the field and waits for you to
-//               send it, as on the old site: speech is often a little wrong.
-//   send        pale until there is something to send, then ink.
+//   send        a pale grey disc until there is something to send, then
+//               ink. (A microphone stood between the two, asking out loud
+//               through the browser's speech recognition; Tigo took it out,
+//               and the mood and send are a pair now.)
 
 const MOODS = ['friendly', 'whimsical', 'suspicious'];
 const MOOD_KEY = 'draft.mood';
@@ -28,7 +27,6 @@ export function createComposer(form, { prompt, onSend }) {
   const chip = form.querySelector('.composer-chip');
   const chipWord = form.querySelector('.composer-chip-word');
   const options = [...form.querySelectorAll('.mood-menu [data-mood]')];
-  const mic = form.querySelector('.composer-mic');
   const send = form.querySelector('.composer-send');
 
   let photo = null; // { data: base64 JPEG, thumb: small data URL }
@@ -135,7 +133,6 @@ export function createComposer(form, { prompt, onSend }) {
 
   function paintMood() {
     chipWord.textContent = currentMood;
-    chip.dataset.mood = currentMood; // the chip's dot takes the mood's pastel
     chip.setAttribute('aria-label', 'Mood: ' + currentMood);
     for (const o of options) o.setAttribute('aria-checked', String(o.dataset.mood === currentMood));
   }
@@ -182,41 +179,6 @@ export function createComposer(form, { prompt, onSend }) {
   document.addEventListener('pointerdown', (e) => {
     if (!mood.contains(e.target)) closeMood();
   });
-
-  // ---- the microphone ----
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let listening = null;
-  if (Recognition) {
-    mic.hidden = false;
-    mic.addEventListener('click', () => {
-      if (listening) { listening.stop(); return; }
-      const rec = new Recognition();
-      rec.lang = navigator.language || 'en-US';
-      rec.interimResults = true;
-      rec.continuous = false;
-      const before = prompt.value ? prompt.value.replace(/\s*$/, ' ') : '';
-      rec.onresult = (e) => {
-        let said = '';
-        for (const r of e.results) said += r[0].transcript;
-        prompt.value = before + said;
-      };
-      const done = () => {
-        listening = null;
-        mic.setAttribute('aria-pressed', 'false');
-        mic.setAttribute('aria-label', 'Ask out loud');
-        // back to the field on a laptop; a phone keeps its keyboard down,
-        // since what was said is there to be sent, and a focus from here
-        // (no tap behind it) would raise none anyway
-        prompt.focusIfDesk();
-      };
-      rec.onend = done;
-      rec.onerror = done;
-      listening = rec;
-      mic.setAttribute('aria-pressed', 'true');
-      mic.setAttribute('aria-label', 'Stop listening');
-      try { rec.start(); } catch { done(); }
-    });
-  }
 
   paintSend();
 

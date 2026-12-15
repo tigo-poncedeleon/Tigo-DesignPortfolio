@@ -13,9 +13,9 @@
    invitation. The moment there is something in it (a word, a photo), or a
    pointer over it, or keyboard focus on one of its tools, a white pill
    opens around it, held by a hairline, and the tools
-   slide in at its right end one after another: the chat's mood, the
-   microphone, send. (A + for a photo led the row; Tigo took it out. A photo still comes in by
-   paste or by drop.) The words never move when it opens, because the
+   slide in at its right end one after another: the chat's mood, then
+   send. (A + for a photo led the row, and a microphone stood between the
+   two; Tigo took both out. A photo still comes in by paste or by drop.) The words never move when it opens, because the
    pill's padding is always there, pulled back out to the axis by a negative
    margin at rest. On a touch screen, where nothing hovers, the pill simply
    stays open, and it stays open everywhere once a conversation has begun:
@@ -95,21 +95,27 @@
 .prompt-field { order: 0; align-self: center; }
 .composer-thumb { order: 1; }
 .composer-mood { order: 2; --n: 0; }
-.composer-mic { order: 3; --n: 1; }
-.composer-send { order: 4; --n: 2; }
+.composer-send { order: 3; --n: 1; }
 
-/* The spacing is set by what you see, not by the boxes. The tools' glyphs
-   sit inside round touch areas with air of their own (the mic's is 14 on
-   either side of its stroke, the chevron's about 5), so the boxes butt up
-   against each other and the gaps come out of that air: the chevron sits
-   close after its word, the mood stands about 24 off the mic, and the mic
-   17 off the disc, so the two that do something read as a pair and the
-   setting stands a step apart. (With a 4px gap and margins on top of that
-   air, the mood stood 35 off the mic, twice the mic's distance to send.) */
+/* The two tools are a pair: the mood, set as type, and send, an ink disc.
+   Both are the disc's height and centred on the line the
+   field's words make (lifted off the pill's foot by half of what the row
+   has to spare). The disc's right edge is as far in from the pill's end as
+   its top is from the pill's top, so it sits in the round end like a coin
+   in a slot. The chevron and the arrow are drawn to one stroke, about the
+   weight of the word's letters. (There were three, with a microphone
+   between them, each in its own box and its own stroke; then three of one
+   size; Tigo took the microphone out, and the pair is the whole row.) */
+.composer {
+  --tool: var(--send-disc);
+  --tool-lift: calc((var(--pill-btn) - var(--tool)) / 2);
+}
+.composer-mood { margin-bottom: var(--tool-lift); }
+.composer-send { margin: 0 var(--tool-lift) var(--tool-lift) calc(6 * var(--u)); }
 
 /* At rest the tools are there (a Tab still reaches them, and focusing one
    opens the pill) but unseen, a little to the left of where they land. */
-.composer :is(.composer-btn, .composer-mood, .composer-send) {
+.composer :is(.composer-mood, .composer-send) {
   opacity: 0;
   translate: calc(-8 * var(--u)) 0;
   transition:
@@ -131,7 +137,7 @@
 
   & .prompt-field { background: var(--surface); }
   & .prompt-caret { background: var(--caret-open); }
-  & :is(.composer-btn, .composer-mood, .composer-send) {
+  & :is(.composer-mood, .composer-send) {
     opacity: 1;
     translate: 0 0;
     /* in one after another, left to right, on the settling spring */
@@ -148,82 +154,61 @@
   box-shadow: 0 0 0 2px var(--bubble);
 }
 
-/* ---- the tools ----
-   Round, 44px to the touch, drawn in the icons' 28-unit box at a 1.75
-   stroke, which at 32px lands at 2px: the same hand as the menu's icons,
-   heavy enough to sit beside 36px type and no heavier. Resting in the
-   quieter ink, they come up to full ink under the pointer. */
-.composer-btn {
-  flex: none;
-  width: var(--pill-btn);
-  height: var(--pill-btn);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--ink-3);
-}
-.composer-btn svg { width: var(--pill-icon); height: var(--pill-icon); }
-.composer-btn[hidden] { display: none; }
-@media (hover: hover) {
-  .composer-btn:hover { background: rgb(var(--line) / 0.06); color: var(--fg); }
-}
-.composer-btn:active { scale: 0.9; }
-
-/* listening: the microphone turns pink and a ring breathes out of it */
-.composer-mic { position: relative; }
-.composer-mic[aria-pressed='true'] { background: var(--pink); color: var(--mark); }
-.composer-mic[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  animation: mic-listen 1.4s ease-out infinite;
-}
-@keyframes mic-listen {
-  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--pink), transparent 0%); }
-  to { box-shadow: 0 0 0 calc(12 * var(--u)) color-mix(in oklab, var(--pink), transparent 100%); }
-}
-
-/* Send: until there is something to send, only a pale arrow; then an ink
-   disc a little smaller than the other tools' touch circles, so it reads
-   as the one filled thing in the row, and it pops as it fills. (For a
-   while it was a light blue disc, the question bubble's blue; Tigo wanted
-   the ink back.) */
+/* ---- send ----
+   Always a disc, so the row keeps its shape: a faint grey well with a pale
+   arrow until there is something to send, and then the ink pops up over
+   the well and the arrow turns white. It reaches past its edge to the
+   touch (the ::after), so a fingertip still has its 40 to 44. (For a while the pair wore colour: the disc in the
+   question bubble's light blue, then in the mood's pastel, then in a sky
+   blue beside a pill in the mood's. Tigo wanted the plain grey and ink
+   back, the look of a standard composer.) */
 .composer-send {
+  position: relative;
   flex: none;
-  width: var(--pill-btn);
-  height: var(--pill-btn);
+  width: var(--tool);
+  height: var(--tool);
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  background: rgb(var(--line) / 0.06);
   color: var(--ink-4);
 }
 .composer-send::before {
   content: '';
   grid-area: 1 / 1;
-  width: var(--send-disc);
-  height: var(--send-disc);
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: var(--fg);
   scale: 0.4;
   opacity: 0;
-  transition: scale 0.18s ease, opacity 0.18s ease;
+  transition: scale 0.18s ease, opacity 0.18s ease, background-color 0.2s ease;
+}
+.composer-send::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--tool-lift));
+  border-radius: 50%;
 }
 .composer-send svg {
   grid-area: 1 / 1;
   position: relative;
-  width: calc(var(--pill-icon) * 0.8);
-  height: calc(var(--pill-icon) * 0.8);
+  width: calc(var(--tool) * 0.58);
+  height: calc(var(--tool) * 0.58);
   transition: color 0.2s ease;
 }
 .composer-send:not(:disabled) { color: var(--surface); cursor: pointer; }
 .composer-send:not(:disabled)::before {
   scale: 1;
   opacity: 1;
-  transition: scale var(--t-pop) var(--spring-pop), opacity 0.15s ease;
+  transition: scale var(--t-pop) var(--spring-pop), opacity 0.15s ease, background-color 0.2s ease;
+}
+@media (hover: hover) {
+  .composer-send:not(:disabled):hover::before { background: color-mix(in oklab, var(--fg) 84%, var(--surface)); }
 }
 .composer-send:disabled { cursor: default; }
 .composer-send:not(:disabled):active { scale: 0.9; }
-.composer-send:focus-visible { outline-offset: 0; }
+.composer-send:focus-visible { outline-offset: 2px; }
 
 /* the photo about to be sent: a small rounded print with a hairline edge,
    and an ink × at its corner to take it back */
@@ -264,18 +249,14 @@
 .composer-thumb-remove svg { width: 60%; height: 60%; }
 
 /* ---- the mood: the same three the live chat offers ----
-   Each has one of the page's pastels, shown as a small dot: in the chip, so
-   the current mood reads at a glance, and beside each choice. At 12px on
-   white the pastels themselves all but vanish (the mint and the yellow are
-   under 1.1:1), so each dot is its pastel taken a step deeper, the same hue
-   the tiles and pills wear, only dense enough to be seen at the size of a
-   full stop. */
-/* the chip is shorter than the tools; lifted by half the difference, it is
-   centred on the line they make */
+   In the card each choice has one of the page's pastels as a small dot. At
+   12px on white the pastels themselves all but vanish (the mint and the
+   yellow are under 1.1:1), so each dot is its pastel taken a step deeper,
+   the same hue the tiles and pills wear, only dense enough to be seen at
+   the size of a full stop. */
 .composer-mood {
   position: relative;
   flex: none;
-  margin: 0 0 calc(2 * var(--u));
 }
 [data-mood='friendly'] { --mood: #7fdcaa; }
 [data-mood='whimsical'] { --mood: #a7a3f4; }
@@ -290,31 +271,39 @@
   background: var(--mood, #7fdcaa);
   box-shadow: inset 0 0 0 1px rgb(30 30 30 / 0.1);
 }
+/* The chip is the word in ink and the chevron in the quieter grey after
+   it, set on the pill's white with nothing around it. A soft grey pill,
+   the send well's grey, comes up behind it only under the pointer or while
+   its card is up, so it shows it can be pressed when you reach for it.
+   (For a while the grey pill was always there; Tigo wanted it on hover.) */
 .composer-chip {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--u));
-  height: calc(40 * var(--u));
-  /* 12 before the dot, and on the right the chevron's own 5 and 4 more:
-     even, to the eye, when the chip's tint is up */
-  padding: 0 calc(4 * var(--u)) 0 calc(12 * var(--u));
+  /* the chevron's own 4.5 of air makes this about 6.5 to the eye */
+  gap: calc(2 * var(--u));
+  height: var(--tool);
+  /* 16 before the word; after the chevron, 10 and its 4.5 of air, even to
+     the eye inside the pill */
+  padding: 0 calc(10 * var(--u)) 0 calc(16 * var(--u));
   border-radius: 999px;
   font-size: var(--pill-small);
-  color: var(--ink-3);
+  line-height: 1;
+  color: var(--ink);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .composer-chip-caret {
-  width: calc(var(--pill-icon) * 0.6);
-  height: calc(var(--pill-icon) * 0.6);
-  /* drawn in close, so it reads as the word's own mark, about 6 after it */
-  margin-left: calc(-7 * var(--u));
-  transition: rotate var(--t-snap) var(--spring-snap);
+  flex: none;
+  width: calc(var(--pill-small) * 0.82);
+  height: calc(var(--pill-small) * 0.82);
+  color: var(--ink-2);
+  transition: rotate var(--t-snap) var(--spring-snap), color 0.2s ease;
 }
-.composer-chip[aria-expanded='true'] .composer-chip-caret { rotate: 180deg; }
+.composer-chip[aria-expanded='true'] .composer-chip-caret { rotate: 180deg; color: var(--ink-3); }
 @media (hover: hover) {
-  .composer-chip:hover { background: rgb(var(--line) / 0.06); color: var(--ink); }
+  .composer-chip:hover { background: rgb(var(--line) / 0.06); }
+  .composer-chip:hover .composer-chip-caret { color: var(--ink-3); }
 }
-.composer-chip[aria-expanded='true'] { background: rgb(var(--line) / 0.06); color: var(--ink); }
+.composer-chip[aria-expanded='true'] { background: rgb(var(--line) / 0.06); }
 
 /* It opens upward, out of the chip, since the composer sits at the foot of
    the page: a small white card, flat like the pill, held by the same
@@ -757,18 +746,18 @@ html[data-keyboard='held'] .masthead {
 
 @media (prefers-reduced-motion: reduce) {
   /* the composer still opens, but by fading alone: no slide, no pop */
-  .composer :is(.composer-btn, .composer-mood, .composer-send),
+  .composer :is(.composer-mood, .composer-send),
   .composer:is(.has-text, .has-image, .is-dropping, .is-touch, :hover,
                :has(:focus-visible:not(.prompt-input)), :has(.composer-mood.is-open))
-    :is(.composer-btn, .composer-mood, .composer-send),
-  .frame[data-chat] .composer :is(.composer-btn, .composer-mood, .composer-send) {
+    :is(.composer-mood, .composer-send),
+  .frame[data-chat] .composer :is(.composer-mood, .composer-send) {
     translate: 0 0;
     transition: opacity 0.15s ease, background-color 0.2s ease, color 0.2s ease;
   }
   .composer-send::before, .composer-send:not(:disabled)::before { scale: 1; transition: opacity 0.15s ease; }
   .mood-menu, .composer-mood.is-open .mood-menu { scale: 1; translate: 0 0; transition: opacity 0.15s ease, visibility 0s linear 0.15s; }
   .composer-mood.is-open .mood-menu { transition: opacity 0.15s ease, visibility 0s; }
-  .composer-btn:active, .composer-send:not(:disabled):active { scale: 1; }
+  .composer-send:not(:disabled):active { scale: 1; }
   /* a blinking caret is motion too (WCAG 2.2.2): under reduced motion it
      stands still, solid */
   .prompt-caret { animation: none; opacity: 1; }
@@ -792,10 +781,7 @@ html[data-keyboard='held'] .masthead {
   .turn { gap: 8px; }
   .turn + .turn { margin-top: 24px; }
   .turn-photo { height: 120px; border-radius: 16px; }
-  /* the mood's dot stands in for its word, where the field needs the room */
-  .composer-chip { height: 36px; padding: 0 6px 0 12px; gap: 4px; }
-  .composer-chip-word { display: none; }
-  /* with no word to follow, the chevron stands off the dot by about 6 */
-  .composer-chip-caret { margin-left: -2px; }
+  /* with the microphone gone the field has room for the word here too */
+  .composer-chip { padding: 0 7px 0 12px; gap: 1px; }
   .mood-menu { min-width: 0; width: min(260px, calc(100vw - 40px)); }
 }

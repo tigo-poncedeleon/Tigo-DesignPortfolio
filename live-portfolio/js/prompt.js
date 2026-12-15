@@ -9,7 +9,7 @@
 // where the next character would, because the mirror wraps exactly as the
 // textarea does (same width, same white-space rules).
 //
-// The buttons around the field (photo, mood, microphone, send) are
+// The buttons around the field (photo, mood, send) are
 // composer.js; this file only owns the text and the caret, and tells the
 // composer whenever the text changes.
 //

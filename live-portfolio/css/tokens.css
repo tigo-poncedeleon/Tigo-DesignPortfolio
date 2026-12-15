@@ -157,9 +157,10 @@
   --title-r: calc(var(--title-h) / 2);
   --item-gap: calc(13 * var(--u));
 
-  /* The composer (css/home.css): 64px tall when it opens, 44px round tools
-     with icons drawn at 32 (a 2px stroke), a 38px ink disc for send, and the
-     mood chip's smaller type. The words inside keep the frame's 36px. */
+  /* The composer (css/home.css): 64px tall when it opens, a 44px row for
+     the tools to stand in (and to reach to the touch), the tools themselves
+     the send disc's 38 (the mood chip and the disc), and the chip's smaller
+     type. The words inside keep the frame's 36px. */
   --pill-h: calc(64 * var(--u));
   /* how far the composer's pill and the chat's bubbles reach out past the
      left axis, so the words inside them stand on it */

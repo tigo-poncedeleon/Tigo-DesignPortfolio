@@ -54,9 +54,8 @@ The render in `tools/figma-home.png` is the first frame's (`1579:306`).
   newest question) and rebuilds every message before it goes on. The
   composer's mood (friendly, whimsical or suspicious) is its `persona`
   field. A photo goes up as an image block, shrunk to 1200px, which Claude
-  can see. The microphone uses the browser's own speech recognition; in
-  Chrome that sends the audio to Google, and Safari transcribes on the Mac.
-  The facts the chat knows are in the system prompt: change them there.
+  can see. The facts the chat knows are in the system prompt: change them
+  there.
 - **Vercel Web Analytics** counts page views, first-party and cookieless
   (`/_vercel/insights/script.js`, in each page's head). Load any page with
   `?va-ignore=1` once in a browser to stop it counting your own visits, and
@@ -93,7 +92,7 @@ because iOS fills a clear corner with black.
   out a greeting the first time Home is in view and backspaces it away
   again (the textarea's `data-greeting` in `index.html`; change the words
   there). On a phone there is no greeting, only the caret.
-- `js/composer.js` is the rest of the pill: mood, microphone, send, and a
+- `js/composer.js` is the rest of the pill: mood, send, and a
   photo pasted or dropped in.
 - `js/chat.js` holds the conversation.
 - `js/keyboard.js` makes room for a phone's keyboard: while the composer
