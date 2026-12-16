@@ -247,9 +247,10 @@ const railLinks = [];
 for (const sec of document.querySelectorAll('.cs-sec[id]:not(.is-part)')) {
   if (!sec.querySelector('.cs-chapter')) continue;
   const num = sec.querySelector('.cs-chapter-num');
-  // a chapter whose badge in the body carries no number (Vicino's) gives
-  // the rail its number in data-n
-  const n = num && !num.classList.contains('is-word') ? (num.dataset.n || num.textContent.trim()) : '';
+  // a chapter whose badge in the body carries no number (Vicino's, or
+  // PantryPal's, which carries a food sticker) gives the rail its number in
+  // data-n; a word with no data-n is a section outside the story, unnumbered
+  const n = num ? (num.dataset.n || (num.classList.contains('is-word') ? '' : num.textContent.trim())) : '';
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = `#${sec.id}`;
