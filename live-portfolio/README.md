@@ -255,13 +255,13 @@ them saying where they go.
 - The overview ends on the story map, the chapters as a row of tiles each
   holding its own chapter's picture, which are also links to them, and the
   story is told in their order: PantryPal from the sketches to the App
-  Store, Vicino from the board to the machines drawing on its system, Next
+  Store, Vicino from the board to its language to the product made of it, Next
   Level from Madrid to the mark on every surface. Every tile is an
   illustration drawn for it in its own work's manner: PantryPal's in the
   app's ink and colour (above), Vicino's in the pen of the sketchbook
   Canvas was mapped in, on white nodes lit by each chapter's port colour,
-  with the agent from the first sheet going from the board to the guide to
-  the pen, and Next Level's in the mark's own navy line and blue, each
+  with the agent from the first sheet going from the board to the system to
+  Pulse, and Next Level's in the mark's own navy line and blue, each
   chapter one simple scene inside the badge's ring, borrowing its quarter,
   its waves and its drone, until the fourth is the badge itself. They are SVG in `tools/story-art/<case>/`;
   `tools/story-art.sh` bakes them into each case's `story/` folder.
@@ -384,7 +384,15 @@ them saying where they go.
     with its token on the selection; where a page holds none, the caption
     names the page that does (`css/vicino-pulse.css`, `js/vicino-pulse.js`,
     pictures in `assets/case/vicino/pulse/`). Pulse was drawn for the case
-    study from the real app, not copied from its code.
+    study from the real app, not copied from its code. The results are the
+    story's own run: the three chapters as three nodes on Canvas's ground,
+    wired one into the next, each holding what it came to (one number
+    large, the things it counts drawn small, two more numbers at its
+    foot). As the board comes into view it runs left to right, each node
+    filling, rolling its number and earning its check before its wire
+    carries the run on; stacked on a phone, the wires loop down the margin.
+    Each node is a way back up to its chapter (`[data-shipped]` in
+    `js/case.js`).
   - Next Level's interview answers as the chat does, after a beat. The
     nine versions of the mark are kept as a design tool keeps them, with
     Sebastien's two notes where he left them; the badge that shipped is

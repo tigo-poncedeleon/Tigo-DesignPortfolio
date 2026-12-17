@@ -51,6 +51,8 @@
 //                 pointed at showing what feeds it and what it feeds
 //   the orbit     [data-orbit]: Canvas's head, four models beside its name,
 //                 each wired into the name's port for what it carries
+//   what shipped  [data-shipped]: Vicino's results, its three chapters as nodes,
+//                 each wired into the next as Canvas wires them
 //   the colour    the one chosen on Home (js/theme.js), worn here too
 //   the way back  to Home: a step back where Home is behind you, as you left
 //                 it, and otherwise a link that opens it on the screen
@@ -1349,6 +1351,65 @@ for (const map of document.querySelectorAll('[data-nodemap]')) {
 
   if (reduced()) continue;
   new IntersectionObserver(([e]) => map.classList.toggle('is-running', e.isIntersecting), { threshold: 0.3 }).observe(map);
+}
+
+// ---- what shipped ----
+// Vicino's results: the three chapters as three nodes, each wired from its
+// output handle into the next one's input. Side by side the wire is the
+// board's own curve; stacked, on a phone or a narrow window, it leaves the
+// right edge, runs down the margin, crosses the gap and comes into the
+// next node from its left, as the wire in Canvas's manual build does
+// (a curve between the two handles would have cut across both cards).
+// Places are read with offsets, which leave out the rise. The run along
+// it is the stylesheet's (css/case.css, what shipped); here, only whether
+// the board is in view, for the spark that runs the wires after.
+for (const ship of document.querySelectorAll('[data-shipped]')) {
+  const svg = ship.querySelector('.cs-shipped-wires');
+  const nodes = [...ship.querySelectorAll('.cs-shipped-node')];
+  const links = nodes.slice(1).map((to, i) => {
+    const from = nodes[i];
+    const paths = ['cs-shipped-wire', 'cs-shipped-spark'].map((cls) => {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', cls);
+      path.setAttribute('pathLength', '1');
+      path.style.setProperty('--p', from.style.getPropertyValue('--p'));
+      path.style.setProperty('--i', String(i));
+      svg.append(path);
+      return path;
+    });
+    return { out: from.querySelector('.cs-shipped-port.is-out:not(.is-free)'), in: to.querySelector('.cs-shipped-port.is-in'), paths };
+  });
+  const at = (p) => [p.offsetParent.offsetLeft + p.offsetLeft + p.offsetWidth / 2, p.offsetParent.offsetTop + p.offsetTop + p.offsetHeight / 2];
+  const n = (v) => v.toFixed(1);
+  const draw = () => {
+    if (!ship.offsetWidth) return;
+    svg.setAttribute('viewBox', `0 0 ${ship.offsetWidth} ${ship.offsetHeight}`);
+    const k = u();
+    for (const link of links) {
+      const [x1, y1] = at(link.out);
+      const [x2, y2] = at(link.in);
+      let d;
+      if (x2 > x1 + 8) {
+        const dx = Math.max(12, (x2 - x1) * 0.5);
+        d = `M${n(x1)} ${n(y1)}C${n(x1 + dx)} ${n(y1)} ${n(x2 - dx)} ${n(y2)} ${n(x2)} ${n(y2)}`;
+      } else {
+        const from = link.out.offsetParent;
+        const gap = (from.offsetTop + from.offsetHeight + link.in.offsetParent.offsetTop) / 2;
+        const m = 15 * k;
+        const r = Math.min(10 * k, m - 2);
+        const xr = x1 + m;
+        const xl = x2 - m;
+        d = `M${n(x1)} ${n(y1)}H${n(xr - r)}Q${n(xr)} ${n(y1)} ${n(xr)} ${n(y1 + r)}V${n(gap - r)}Q${n(xr)} ${n(gap)} ${n(xr - r)} ${n(gap)}`
+          + `H${n(xl + r)}Q${n(xl)} ${n(gap)} ${n(xl)} ${n(gap + r)}V${n(y2 - r)}Q${n(xl)} ${n(y2)} ${n(xl + r)} ${n(y2)}H${n(x2)}`;
+      }
+      link.paths.forEach((p) => p.setAttribute('d', d));
+    }
+  };
+  new ResizeObserver(draw).observe(ship);
+  document.fonts?.ready.then(draw);
+  draw();
+  if (reduced()) continue;
+  new IntersectionObserver(([e]) => ship.classList.toggle('is-running', e.isIntersecting), { threshold: 0.3 }).observe(ship);
 }
 
 // ---- the orbit ----

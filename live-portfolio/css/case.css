@@ -3853,8 +3853,6 @@ html[data-theme='ink'] .cs-spec-notes > [data-on] .cs-spec-n { color: #10292c; }
 .cs-components .cs-idea-head { margin-bottom: calc(24 * var(--u)); flex-wrap: wrap; }
 .cs-components-path { color: var(--tile-ink-2); text-align: right; }
 
-.cs-review { --ah: 340; }
-
 
 /* ---- PantryPal: the look, the app's own brand sheet ----
    Three cards made of the app's own things, each ringed in its ink on a
@@ -5164,7 +5162,7 @@ html.rises [data-case='pantrypal'] .cs-chapter:not(.is-risen) .cs-chapter-sticke
    that leaves it, carrying a spark to the date at its other end. A short
    wire comes down into the card from the chapter before, so the chapters
    read as one pipeline down the page: the thing, then its language, then
-   the machines, then the pen. */
+   the product made of it. */
 [data-case='vicino'] .cs-chapter-top { position: relative; }
 [data-case='vicino'] .cs-chapter-num {
   position: relative;
@@ -7836,7 +7834,7 @@ html.rises .cs-pinboard:not(.is-risen) .cs-pin-arrow path { stroke-dashoffset: 1
 }
 
 /* ---- the story map, wired ----
-   Vicino's four are wired one into the next, as nodes are. */
+   Vicino's three are wired one into the next, as nodes are. */
 .cs-storymap.is-wired .cs-storymap-pic { overflow: visible; }
 /* the wire out of each picture's right edge, across the gap to the next,
    and the output port it leaves from */
@@ -8015,50 +8013,243 @@ html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-nodes li { opacity: 0; scale: 
    pair and its replay still end inside a 1910 by 960 window */
 .cs-tile.cs-way > .cs-tile-name { margin-bottom: calc(16 * var(--u)); }
 
-/* ---- Vicino: ninety findings, on the severity ladder ----
-   One bar, cut by severity in the system's own colours (its red for a
-   blocker, amber for friction, cyan for polish), each part as wide as
-   its share of the ninety; the counts stand under their own part. They
-   stand in the review's own tile, beside the review they were written
-   up in. (They were a tile of their own over it, and the chapter took a
-   window and a half.) */
-.cs-severity { display: grid; gap: calc(14 * var(--u)); }
-.cs-wide-words > .cs-severity { margin-top: calc(24 * var(--u)); }
-.cs-severity-total { display: flex; align-items: center; gap: calc(6 * var(--u)) calc(18 * var(--u)); }
-.cs-severity-total b { flex: none; font-weight: inherit; font-size: calc(80 * var(--u)); line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--pastel-ink); }
-.cs-severity-total > span { max-width: 20em; font-size: var(--t-small); line-height: 1.42; color: var(--tile-ink); }
-/* the bar is cut in proportion, and the counts under it stand evenly:
-   in the review's half of the tile, eleven-ninetieths is too narrow to
-   hold its own word */
-.cs-severity-bar, .cs-severity-key { display: grid; grid-template-columns: 11fr 47fr 32fr; gap: calc(4 * var(--u)); }
-.cs-severity-key { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cs-severity-bar i { height: calc(30 * var(--u)); border-radius: calc(8 * var(--u)); transform-origin: 0 50%; }
-.cs-severity .is-block { --s: #ef4444; }
-.cs-severity .is-friction { --s: #f19a08; }
-.cs-severity .is-polish { --s: #49e0f5; }
-.cs-severity-bar i { background: var(--s); }
-html.rises [data-rise]:not(.is-risen) .cs-severity-bar i { scale: 0 1; }
-.is-risen .cs-severity-bar i { transition: scale 0.9s var(--ease-rise) 0.3s; }
-.is-risen .cs-severity-bar i + i { transition-delay: 0.45s; }
-.is-risen .cs-severity-bar i + i + i { transition-delay: 0.6s; }
-.cs-severity-key div { display: grid; align-content: start; gap: calc(4 * var(--u)); min-width: 0; }
-.cs-severity-key dd { order: -1; font-size: calc(28 * var(--u)); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--pastel-ink); }
-.cs-severity-key dt { display: flex; align-items: center; gap: calc(6 * var(--u)); font-size: var(--t-micro); letter-spacing: 0.04em; color: var(--tile-ink); white-space: nowrap; }
-.cs-severity-key dt::before { content: ''; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--s); }
+/* ---- Vicino: what shipped ----
+   The results, drawn as the story's own run: the three chapters as three
+   nodes on Canvas's ground, wired in the order they were made, the thing
+   into its language into the product. Each is drawn as Canvas draws a
+   node, in the board's own face and values: a type tile and its name in
+   the head and the run's chip on its right (no model's chip: these are
+   made, not generated), a handle for every wire and a free one under its last
+   output (vicino-canvas.js, "ports are slots"; the System bench draws its
+   files the same way). Its well holds what it came to, and that is the
+   work here: the number large, in the page's own face and weight as the
+   page's numbers are, and in its chapter's deep colour, what it counts
+   under it, then the things themselves in small, a chip to each (the
+   fourteen node types in the drawings the node map gives them, twelve of
+   the system's colours and one chip for the rest of its tokens, Pulse's
+   eight pages by the glyphs its sidebar draws), and at its foot two more
+   numbers. The three wells are drawn to one size of chip, so the rows of
+   chips stand level across the board.
+   Risen, the board runs left to right, as a run goes on Canvas: a node's
+   hairline fills, its number rolls, its chips paint in, it earns its
+   check, and its wire carries the run on into the next; once all three
+   have run, a spark goes on travelling the wires while the board is in
+   view. Pressed, a node goes back up to its chapter; pointed at, it is
+   ringed in the system's cyan, as a node chosen on Canvas is (it does not
+   lift, as the files on the bench do, since its wires would part from
+   its handles). The wires are drawn by js/case.js, [data-shipped].
+   (Results were five number tiles in a row, over four lessons, two of
+   them counting work the page no longer shows.) */
+.cs-tile.cs-shipped {
+  container: shipped / inline-size;
+  padding: calc(32 * var(--u)) calc(28 * var(--u));
+  background-color: #eef3f3;
+  background-image: radial-gradient(circle, rgb(15 23 42 / 0.1) calc(1.1 * var(--u)), transparent calc(1.3 * var(--u)));
+  background-size: calc(20 * var(--u)) calc(20 * var(--u));
+  background-position: calc(10 * var(--u)) calc(10 * var(--u));
+}
+.cs[data-case='vicino'] .cs-tile.cs-shipped { box-shadow: var(--glass-edge); }
+.cs-shipped-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cs-shipped-wires path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cs-shipped-wire { stroke: var(--p); stroke-width: 2; }
+.cs-shipped-spark { stroke: #fff; stroke-width: 3; stroke-dasharray: 0.07 1.2; stroke-dashoffset: 0.07; opacity: 0; filter: drop-shadow(0 0 3px var(--p)); }
+/* the list is not placed, so the nodes' places are read off the tile, the
+   frame the wires are drawn in */
+.cs-shipped-nodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(44 * var(--u));
+  list-style: none;
+}
+.cs-shipped-nodes > li { display: grid; min-width: 0; }
+.cs-shipped-node {
+  /* a chip's side, so the three wells' rows of chips are one size and
+     stand level: seven to the well's width (the node's own, less its
+     well's padding and six gaps; read where it is used, in the node's
+     frame), no bigger than 28 */
+  --chip: min(calc((100cqw - 52 * var(--u)) / 7), calc(28 * var(--u)));
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 calc(12 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.075), 0 2px 8px rgb(15 23 42 / 0.08);
+  font-family: 'Manrope', var(--font);
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #1d1d1f;
+  text-decoration: none;
+  transition: box-shadow 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .cs-shipped-node:hover { box-shadow: 0 0 0 1.5px #49e0f5, 0 2px 8px rgb(15 23 42 / 0.08), 0 6px 20px rgb(73 224 245 / 0.28); }
+}
+.cs-shipped-node:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.cs-shipped-node :is(i, em, b) { font-style: normal; }
+.cs-shipped-node svg { fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.cs-shipped-head { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(48 * var(--u)); min-width: 0; padding-left: calc(2 * var(--u)); }
+.cs-shipped-type {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--t);
+  color: var(--g);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 12%, transparent);
+}
+.cs-shipped-type svg { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
+.cs-shipped-head > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: max(13px, calc(15 * var(--u))); font-weight: 650; letter-spacing: -0.01em; }
+/* the run's chip: its play before the run, its check after */
+.cs-shipped-chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  margin-left: auto;
+  border-radius: calc(7 * var(--u));
+  background: #f0fdff;
+  color: #0d7685;
+}
+.cs-shipped-chip svg { grid-area: 1 / 1; width: calc(11 * var(--u)); height: calc(11 * var(--u)); stroke-width: 2.1; }
+.cs-shipped-chip svg:first-child { width: calc(9 * var(--u)); height: calc(9 * var(--u)); fill: currentColor; stroke: none; opacity: 0; }
 
-/* ---- five numbers, read across like a results line ----
-   each number over what it counts: in one row where the column is wide
-   enough, three over two in the column (below, "in a narrower lane"),
-   each tile short (they stood 210 tall, and took more room than the
-   chapters they summed up) */
-.cs-stats.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.cs-stats.is-five > :last-child { grid-column: auto; }
-.cs-stats.is-five .cs-stat { min-height: 0; align-content: start; gap: calc(16 * var(--u)); padding: calc(24 * var(--u)); }
-.cs-stats.is-five .cs-stat b { font-size: calc(56 * var(--u)); }
-.cs-stats.is-five .cs-stat b small { display: block; flex-basis: 100%; margin: calc(6 * var(--u)) 0 0; font-size: var(--t-small); }
+.cs-shipped-well {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  flex: 1;
+  padding: calc(14 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #f7f9f9;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+.cs-shipped-hero { display: grid; gap: calc(8 * var(--u)); }
+.cs-shipped-hero > b {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: calc(60 * var(--u));
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--g);
+}
+.cs-shipped-hero > span { font-size: max(12px, calc(13.5 * var(--u))); line-height: 1.35; color: #44464a; text-wrap: pretty; }
+.cs-shipped-art {
+  display: grid;
+  grid-template-columns: repeat(7, var(--chip));
+  grid-auto-rows: var(--chip);
+  gap: calc(4 * var(--u));
+  margin-top: auto;
+}
+.cs-shipped-art > * { display: grid; place-items: center; border-radius: calc(6 * var(--u)); }
+.cs-shipped-art svg { width: 58%; height: 58%; }
+.cs-shipped-art.is-nodes > i { background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.07); color: var(--g); }
+.cs-shipped-art.is-nodes svg { stroke-width: 1.9; }
+.cs-shipped-art.is-tokens > i { background: var(--c); box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.08); }
+.cs-shipped-art.is-tokens > b { grid-column: span 2; background: var(--t); font-size: max(10px, calc(11 * var(--u))); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--g); }
+/* Pulse's eight pages, four to a row, as wide together as seven chips */
+.cs-shipped-art.is-pages { grid-template-columns: repeat(4, calc((7 * var(--chip) + 12 * var(--u)) / 4)); }
+.cs-shipped-art.is-pages > i { background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.07); color: var(--g); }
+.cs-shipped-art.is-pages svg { width: auto; height: 58%; aspect-ratio: 1; }
+/* a wide node, stacked on a phone or a narrow window: its number beside
+   its chips, not over them (over them, the well stood half empty) */
+@container (min-width: 330px) {
+  .cs-shipped-well { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .cs-shipped-art { margin-top: 0; }
+}
+/* the two numbers at the foot, side by side, each over a word or two of
+   what it counts (as rows, a number's column took the width of Pulse's
+   100%, and its words broke under it all the same) */
+.cs-shipped-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(12 * var(--u));
+  padding: calc(14 * var(--u)) calc(4 * var(--u)) 0;
+}
+.cs-shipped-more > span { display: grid; align-content: start; gap: calc(5 * var(--u)); font-size: max(11.5px, calc(12.5 * var(--u))); line-height: 1.3; color: #5b6472; text-wrap: balance; }
+.cs-shipped-more b {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: calc(26 * var(--u));
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: #1d1d1f;
+}
+/* the run's hairline along the node's foot, one solid cyan as the
+   system's progress is; seen only while the node runs */
+.cs-shipped-bar { position: absolute; left: calc(14 * var(--u)); right: calc(14 * var(--u)); bottom: calc(6 * var(--u)); height: calc(3 * var(--u)); border-radius: 99px; overflow: hidden; }
+.cs-shipped-bar i { display: block; height: 100%; border-radius: inherit; background: #49e0f5; transform-origin: 0 50%; opacity: 0; }
+/* the handles, half tucked under the card's edge, level with the well's
+   top: one for every wire, and under the last output a free one, white,
+   ringed in its colour */
+.cs-shipped-port {
+  position: absolute;
+  top: calc(var(--py, 68) * var(--u));
+  width: calc(7 * var(--u));
+  height: calc(20 * var(--u));
+  margin-top: calc(-10 * var(--u));
+  border-radius: calc(4.5 * var(--u));
+  background: var(--p);
+  box-shadow: 0 0 0 calc(1.5 * var(--u)) #fff, 0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(15 23 42 / 0.16), 0 0 calc(6 * var(--u)) color-mix(in srgb, var(--p) 40%, transparent);
+}
+.cs-shipped-port.is-in { left: calc(-3.5 * var(--u)); }
+.cs-shipped-port.is-out { right: calc(-3.5 * var(--u)); }
+.cs-shipped-port.is-free { --py: 94; background: #fff; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--p), 0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(15 23 42 / 0.16); }
+.cs-shipped-node:not(:has(.cs-shipped-port.is-out:not(.is-free))) .cs-shipped-port.is-free { --py: 68; }
 
-/* ---- lessons, as a chain: one into the next, as Vicino's chapters run ---- */
+/* stacked, where three across would leave each node too narrow to read:
+   one over another, the wire leaving each down the right margin and
+   coming into the next from its left (js/case.js) */
+@container shipped (max-width: 620px) {
+  .cs-shipped-nodes { grid-template-columns: minmax(0, 1fr); row-gap: calc(44 * var(--u)); }
+}
+@container lane (max-width: 500px) {
+  .cs-tile.cs-shipped { padding: 26px 22px; }
+}
+
+/* the run, once the board has risen: a node every 0.9s, left to right */
+@media (prefers-reduced-motion: no-preference) {
+  html.rises .cs-shipped:not(.is-risen) .cs-shipped-chip svg:first-child { opacity: 1; }
+  html.rises .cs-shipped:not(.is-risen) .cs-shipped-chip svg:last-child { opacity: 0; scale: 0.4; }
+  html.rises .cs-shipped:not(.is-risen) .cs-shipped-art { clip-path: inset(0 100% 0 0); }
+  html.rises .cs-shipped:not(.is-risen) .cs-shipped-wire { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .cs-shipped.is-risen .cs-shipped-chip svg { transition: opacity 0.2s ease, scale 0.5s var(--spring-pop); transition-delay: calc(var(--i) * 0.9s + 1.05s); }
+  .cs-shipped.is-risen .cs-shipped-art { clip-path: inset(0 0 0 0); transition: clip-path 0.7s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--i) * 0.9s + 0.45s); }
+  .cs-shipped.is-risen .cs-shipped-bar i { animation: cs-shipped-run 0.95s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--i) * 0.9s + 0.3s) both; }
+  .cs-shipped.is-risen .cs-shipped-wire { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s var(--ease-rise) calc(var(--i) * 0.9s + 1.1s); }
+  .cs-shipped .cs-odo-d > span { transition-delay: calc(var(--k, 0) * 90ms + var(--i) * 0.9s + 0.3s); }
+  .cs-shipped.is-running .cs-shipped-spark { animation: cs-shipped-spark 3.6s linear infinite; animation-delay: calc(var(--i) * 0.45s + 3s); }
+}
+@keyframes cs-shipped-run {
+  0% { scale: 0 1; opacity: 1; }
+  78% { scale: 1 1; opacity: 1; }
+  100% { scale: 1 1; opacity: 0; }
+}
+@keyframes cs-shipped-spark {
+  0% { stroke-dashoffset: 0.07; opacity: 0; }
+  3% { opacity: 1; }
+  30% { stroke-dashoffset: -1; opacity: 1; }
+  31%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+/* ---- lessons, as a chain: one into the next, as Vicino's chapters run ----
+   Each lesson's stretch of the wire, and its node, wears its chapter's
+   colour (--p on the lesson), so the chain under the results board runs
+   in the board's three colours, the canvas's teal into the system's
+   violet into Pulse's apricot. Three lessons keep one row wherever the
+   column holds three: two to a row left the third alone under the first,
+   its wire running toward nothing. */
 .cs-lessons.is-chain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cs-lessons.is-chain.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cs-lessons.is-chain li { position: relative; border-top-color: transparent; }
 .cs-lessons.is-chain li::after {
   content: '';
@@ -8067,7 +8258,7 @@ html.rises [data-rise]:not(.is-risen) .cs-severity-bar i { scale: 0 1; }
   right: calc(-1 * var(--gap));
   top: -1px;
   height: calc(2 * var(--u));
-  background: color-mix(in oklab, #9b9cf1 70%, #fff);
+  background: color-mix(in oklab, var(--p, #9b9cf1) 70%, #fff);
 }
 .cs-lessons.is-chain li:last-child::after { right: 0; }
 /* the number is a node on the wire, so it stands over it: the wire is
@@ -8095,10 +8286,10 @@ html.rises [data-rise]:not(.is-risen) .cs-severity-bar i { scale: 0 1; }
   height: calc(26 * var(--u));
   padding: 0;
   border-radius: calc(8 * var(--u));
-  background: color-mix(in oklab, #9b9cf1 30%, #fff);
+  background: color-mix(in oklab, var(--p, #9b9cf1) 30%, #fff);
   box-shadow:
     inset 0 0 0 calc(5 * var(--u)) #fff,
-    inset 0 0 0 calc(8.5 * var(--u)) #9b9cf1,
+    inset 0 0 0 calc(8.5 * var(--u)) var(--p, #9b9cf1),
     0 0 0 1px rgb(15 23 42 / 0.08);
   translate: 0 calc(-33 * var(--u));
   margin-bottom: calc(-10 * var(--u));
@@ -8280,11 +8471,6 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
    own layout.
    ====================================================================== */
 @container lane (max-width: 860px) {
-  /* three over two, the two each half the row, so the row under is as
-     full as the row over it (three to a row left the fifth a hole) */
-  .cs-stats.is-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cs-stats.is-five > * { grid-column: span 2; }
-  .cs-stats.is-five > :nth-child(n + 4) { grid-column: span 3; }
   .cs-stats.cs-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-rollout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-rollout-web { grid-column: 1 / -1; grid-row: auto; }
@@ -8302,6 +8488,8 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   .cs-lessons, .cs-lessons.is-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-lessons.is-chain { --lesson-gap: calc(56 * var(--u)); }
   .cs-lessons.is-chain li:nth-child(2n)::after { right: 0; }
+  .cs-lessons.is-chain.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-lessons.is-chain.is-three li:nth-child(2)::after { right: calc(-1 * var(--gap)); }
   /* how it was built, two steps to a row, each its drawing beside its name
      (four to a row, "PantryPalDS" ran out of its card); the wire that runs
      along a row of four has no row to run along */
@@ -8360,10 +8548,9 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   .cs-pipes { padding: 24px; }
   .cs-belt-stats { grid-template-columns: minmax(0, 1fr); padding: 0 28px; }
   .cs-belts { padding: 28px 0; }
-  .cs-lessons.is-three { grid-template-columns: minmax(0, 1fr); }
-  .cs-stats.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-stats.is-five > *, .cs-stats.is-five > :nth-child(n + 4) { grid-column: auto; }
-  .cs-stats.is-five > :last-child { grid-column: 1 / -1; }
+  .cs-lessons.is-three, .cs-lessons.is-chain.is-three { grid-template-columns: minmax(0, 1fr); }
+  .cs-lessons.is-chain.is-three { --lesson-gap: 40px; }
+  .cs-lessons.is-chain.is-three li:nth-child(n)::after { right: 0; }
   /* one over another, each its drawing beside its word, so the three
      are three short rows (each stood a tile tall, its word at 32, and the
      three took most of a phone's screen) */
@@ -8376,11 +8563,10 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
 }
 /* the grids in a narrow lane, a phone's or a narrow window's */
 @container lane (max-width: 460px) {
-  /* the results a number to a row, as Vicino's are (two to a row, each
+  /* the results a number to a row (two to a row, each
      number's words broke a word or two to a line, and the pictures of
      the fifty dishes and the nine versions came out too small to read) */
   .cs-stats.cs-results { grid-template-columns: minmax(0, 1fr); }
-  .cs-stats.is-five { grid-template-columns: minmax(0, 1fr); }
   /* one to a row, a chain's wire ends at each lesson's own edge (it ran
      on past the column by a gap, toward a neighbour that was not there) */
   .cs-lessons, .cs-lessons.is-chain { grid-template-columns: minmax(0, 1fr); --lesson-gap: 40px; }
@@ -8421,15 +8607,11 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   [data-case='pantrypal'] .cs-chapter-num.is-sticker { width: 40px; height: 40px; }
   .cs-waste-words .cs-waste-num, .cs-endless-words .cs-endless-num { font-size: min(64px, 24cqw); }
   .cs-stat b { font-size: 60px; }
-  .cs-stats.is-five .cs-stat b { font-size: 56px; }
   .cs-results .cs-stat { min-height: 0; }
-  .cs-severity-total b { font-size: 64px; }
   .cs-type-aa { font-size: 76px; }
   .cs-pillars-row b { font-size: 24px; }
   .cs-construct { padding: 32px 20px 28px 76px; }
   .cs-construct-tag { font-size: 10px; padding: 2px 6px; }
-  .cs-severity-key dt { font-size: 10px; letter-spacing: 0; }
-  .cs-severity-key dd { font-size: 26px; }
   .cs-belt-stats dd { font-size: 44px; }
   .cs-reel-track .cs-phone { width: 210px; }
   .cs-reel-track { gap: 24px; padding: 8px 24px; }
@@ -8449,7 +8631,7 @@ html.rises .cs-construct:not(.is-risen) .cs-construct-tag { opacity: 0; }
   /* the question's mark is there as the words are */
   .cs-chapter-rule, .cs-pin-mark path, .cs-look-paint li, .cs-kitchen-chef, .cs-kitchen-food li,
   .cs-hmw-q mark, .cs-hub-dark,
-  .cs-plate img, .cs-split-bar i, .cs-nodemap-nodes li, .cs-nodemap-wire, .cs-deck-sheet, .cs-tool, .cs-orbit-wires path, .cs-orbit-port, .cs-severity-bar i,
+  .cs-plate img, .cs-split-bar i, .cs-nodemap-nodes li, .cs-nodemap-wire, .cs-deck-sheet, .cs-tool, .cs-orbit-wires path, .cs-orbit-port,
   .cs-construct-lines > *, .cs-construct-tag, .cs-pillars-row li, .cs-pin-arrow path,
   .cs-odo-d > span, .cs-storymap-pic, .cs-storymap-pic img, .cs-pin-paper, .cs-rail, .cs-rail a span {
     transition-duration: 0.01s !important;
