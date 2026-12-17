@@ -1410,6 +1410,16 @@ for (const ship of document.querySelectorAll('[data-shipped]')) {
   draw();
   if (reduced()) continue;
   new IntersectionObserver(([e]) => ship.classList.toggle('is-running', e.isIntersecting), { threshold: 0.3 }).observe(ship);
+  // the run done, the numbers' turns are over (a number rolls again when
+  // the window's width changes its size, and should not wait its turn)
+  const done = () => {
+    if (!ship.classList.contains('is-risen')) return;
+    ran.disconnect();
+    setTimeout(() => ship.classList.add('is-ran'), 4600);
+  };
+  const ran = new MutationObserver(done);
+  ran.observe(ship, { attributes: true, attributeFilter: ['class'] });
+  done();
 }
 
 // ---- the orbit ----

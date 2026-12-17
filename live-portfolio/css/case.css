@@ -8226,7 +8226,11 @@ html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-nodes li { opacity: 0; scale: 
   .cs-shipped.is-risen .cs-shipped-art { clip-path: inset(0 0 0 0); transition: clip-path 0.7s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--i) * 0.9s + 0.45s); }
   .cs-shipped.is-risen .cs-shipped-bar i { animation: cs-shipped-run 0.95s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--i) * 0.9s + 0.3s) both; }
   .cs-shipped.is-risen .cs-shipped-wire { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s var(--ease-rise) calc(var(--i) * 0.9s + 1.1s); }
-  .cs-shipped .cs-odo-d > span { transition-delay: calc(var(--k, 0) * 90ms + var(--i) * 0.9s + 0.3s); }
+  /* each node's number rolls in its own turn, the once: after the run
+     (.is-ran, js/case.js) a number rolling again, as it does when the
+     window's width changes its size, rolls at once, as the page's others
+     do, not a node's turn late */
+  .cs-shipped:not(.is-ran) .cs-odo-d > span { transition-delay: calc(var(--k, 0) * 90ms + var(--i) * 0.9s + 0.3s); }
   .cs-shipped.is-running .cs-shipped-spark { animation: cs-shipped-spark 3.6s linear infinite; animation-delay: calc(var(--i) * 0.45s + 3s); }
 }
 @keyframes cs-shipped-run {
