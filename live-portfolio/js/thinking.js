@@ -1,7 +1,8 @@
 // thinking.js — what the answer's bubble holds while the answer is on its
 // way: no word, a little drawing that moves, in the hand of the intro's
-// blocks (js/intro.js): the page's ink, round ends and joins, one stroke
-// weight, and colour taken from the theme ring's dots and the name's
+// blocks (archive/landing-intros/js/intro.js): the page's ink, round ends
+// and joins, one stroke weight, and colour taken from the theme ring's dots
+// and the name's
 // apricot. There are two, and the answers take them in turn, so a long
 // conversation is not the same film over and over.
 //
