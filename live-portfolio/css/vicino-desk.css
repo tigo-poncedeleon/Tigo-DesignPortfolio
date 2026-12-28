@@ -3,8 +3,8 @@
    Mac, before Vicino and after (js/vicino-desk.js).
 
    Which of the two it is stands on the section (data-state), and everything
-   here that changes changes from that: the screen, the two tabs that stand on
-   its top edge, and the sticky note on its side.
+   here that changes changes from that: the screen, and the sticky note on its
+   side. The section's name is the switch that turns it from one to the other.
 
    The screen is drawn once, at 744 by 520, in plain pixels, and scaled to
    whatever room it is given (--fit), so every line breaks where it was drawn
@@ -27,8 +27,7 @@
 .vx-problem {
   /* its layers are its own, so the notes pass under the site's menu */
   isolation: isolate;
-  /* the red pen, and the hand it and the sticky notes are written in */
-  --pen: #d9513c;
+  /* the hand the sticky notes are written in */
   --hand: 'Gochi Hand', 'Chalkboard SE', 'Comic Sans MS', cursive;
   --face: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
@@ -66,79 +65,67 @@
 /* the name keeps to the monitor's own edges */
 .vx-problem > .cs-chapter { width: var(--wide); margin-inline: auto; }
 
-/* after, played again: back to the desk with nothing seen of it, and the tabs
-   left where they are (js: again) */
-.vx-problem.is-cut *, .vx-problem.is-cut *::before, .vx-problem.is-cut *::after,
-.vx-problem.is-again .vx-tabs *, .vx-problem.is-again .vx-tabs::before, .vx-problem.is-again .vx-tabs::after,
-.vx-problem.is-again .vx-tabs *::before, .vx-problem.is-again .vx-tabs *::after { transition: none !important; }
+/* ---- the name is the switch: Problem and Solution at the size the name
+   would be, and a switch between them. The one that is up is in ink and the
+   other in grey, and the switch is a soft red with a cross in its knob or a
+   soft green with a check. All of it is measured in the type, so it is one
+   line of type and not a line with a control in it ---- */
+.vx-turn {
+  --knob: max(24px, 0.56em);
+  --rim: 0.07em;
+  --run: calc(var(--knob) * 0.86);
+  display: flex;
+  align-items: center;
+  gap: 0.29em;
+  width: fit-content;
+  font-size: var(--t-display);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vx-turn button { position: relative; padding: 0; border: 0; background: none; font-family: inherit; font-size: inherit; color: var(--ink-2); cursor: pointer; transition: color 0.25s ease; }
+.vx-turn button[aria-selected='true'] { color: var(--ink); }
+.vx-turn button:focus-visible { outline: 2px solid var(--deep); outline-offset: 6px; border-radius: 6px; }
+/* (a little more to press than there is to see) */
+.vx-turn button::before, .vx-switch::before { content: ''; position: absolute; inset: -9px -0.14em; }
+.vx-switch {
+  --track: #fbcfc6;
+  position: relative;
+  top: 0.04em;
+  flex: none;
+  box-sizing: content-box;
+  width: calc(var(--knob) + var(--run));
+  height: var(--knob);
+  padding: var(--rim);
+  border-radius: 99px;
+  background: var(--track);
+  cursor: pointer;
+  transition: background-color 0.35s ease;
+}
+.vx-switch b { position: relative; display: block; width: var(--knob); height: var(--knob); border-radius: 99px; background: #fff; transition: translate 0.5s var(--spring-settle), width 0.25s var(--ease-rise); }
+.vx-switch svg { position: absolute; left: 50%; top: 50%; width: calc(var(--knob) * 0.5); height: calc(var(--knob) * 0.5); margin: calc(var(--knob) * -0.25); transition: opacity 0.16s ease, scale 0.4s var(--spring-pop); }
+.vx-switch .is-bad { fill: #cc4f3b; }
+.vx-switch .is-good { fill: #238255; opacity: 0; scale: 0.4; }
+.vx-turn:has(#vx-tab-after[aria-selected='true']) .vx-switch { --track: #b4e6c9; }
+.vx-turn:has(#vx-tab-after[aria-selected='true']) .vx-switch b { translate: var(--run) 0; }
+.vx-turn:has(#vx-tab-after[aria-selected='true']) .is-bad { opacity: 0; scale: 0.4; }
+.vx-turn:has(#vx-tab-after[aria-selected='true']) .is-good { opacity: 1; scale: 1; }
+/* the other name pointed at, or the switch itself, the knob leans the way it
+   would go; once pressed it is all the way over, until it is pointed at anew */
+@media (hover: hover) {
+  .vx-turn button[aria-selected='false']:hover { color: var(--ink-3); }
+  .vx-switch:hover { background: color-mix(in oklab, var(--track), #000 5%); }
+  .vx-turn:has(#vx-tab-before[aria-selected='true']):has(#vx-tab-after:hover, .vx-switch:not(.is-pressed):hover) b { translate: calc(var(--run) * 0.16) 0; }
+  .vx-turn:has(#vx-tab-after[aria-selected='true']):has(#vx-tab-before:hover, .vx-switch:not(.is-pressed):hover) b { translate: calc(var(--run) * 0.84) 0; }
+}
+
+/* after, played again: back to the desk with nothing seen of it (js: again) */
+.vx-problem.is-cut *, .vx-problem.is-cut *::before, .vx-problem.is-cut *::after { transition: none !important; }
 
 /* ==========================================================================
    The machine
    ========================================================================== */
 .vx-mac { position: relative; width: var(--wide); margin-inline: auto; }
 .vx-problem .cs-chapter + .vx-mac { margin-top: calc(24 * var(--u)); }
-
-/* ---- before and after: two tabs standing on its top edge. The one that is
-   on is made of the monitor itself, and slides along to the other. Under it
-   each has a paler one of its own, a little lower and tucked in behind the
-   edge, and that is what shows of the one that is off ---- */
-.vx-tabs {
-  --tab: max(88px, 94 * var(--u));
-  --gap: calc(5 * var(--u));
-  --foot: calc(9 * var(--u));
-  --turned: calc(10 * var(--u));
-  --in: calc(3 * var(--u));
-  --off: color-mix(in srgb, var(--ink) 11%, transparent);
-  position: absolute;
-  z-index: 2;
-  right: calc(23 * var(--u));
-  bottom: calc(100% - var(--in));
-  display: flex;
-  gap: var(--gap);
-  height: max(32px, 34 * var(--u));
-}
-.vx-tabs::before, .vx-tabs::after { content: ''; position: absolute; top: calc(4 * var(--u)); bottom: var(--in); width: var(--tab); border-radius: var(--turned) var(--turned) 0 0; background: var(--off); transition: background-color 0.25s ease, opacity 0.3s ease; }
-.vx-tabs::before { left: 0; }
-.vx-tabs::after { right: 0; }
-/* (the one with the monitor's tab over it would show through at its feet) */
-.vx-problem:not([data-state='after']) .vx-tabs::before, .vx-problem[data-state='after'] .vx-tabs::after { opacity: 0; }
-@media (hover: hover) { .vx-tabs:has(button[aria-selected='false']:hover) { --off: color-mix(in srgb, var(--ink) 19%, transparent); } }
-.vx-tabs button {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: var(--tab);
-  padding: calc(2 * var(--u)) 0 0;
-  border: 0;
-  background: none;
-  font: 550 max(13px, 13.5 * var(--u))/1 var(--face);
-  letter-spacing: -0.01em;
-  color: color-mix(in srgb, var(--ink-3), var(--ink) 45%);
-  cursor: pointer;
-  transition: color 0.25s ease;
-}
-/* (a little more to press than there is to see) */
-.vx-tabs button::before { content: ''; position: absolute; inset: -8px 0 0; }
-.vx-tabs button[aria-selected='true'] { color: #fff; }
-@media (hover: hover) { .vx-tabs button[aria-selected='false']:hover { color: var(--ink); } }
-.vx-tabs button:focus-visible { outline: none; }
-.vx-tabs button:focus-visible span { border-radius: 4px; outline: 2px solid currentColor; outline-offset: 4px; }
-.vx-tabs button span { display: flex; align-items: center; gap: calc(6 * var(--u)); }
-/* which of them is the bad one and which is the good one: a cross and a
-   check, set as part of the word they stand before. Lit on the tab that is
-   on, and in ink on the paler one */
-.vx-tabs svg { flex: none; width: 1em; height: 1em; margin-left: -0.1em; overflow: visible; fill: var(--sign); transition: fill 0.25s ease; }
-.vx-tabs .is-bad { --sign: #cf4637; }
-.vx-tabs .is-good { --sign: #23895a; }
-:is(html[data-theme='ink'] .vx-tabs, .vx-tabs [aria-selected='true']) .is-bad { --sign: #ff7361; }
-:is(html[data-theme='ink'] .vx-tabs, .vx-tabs [aria-selected='true']) .is-good { --sign: #56d892; }
-.vx-tabs-on { position: absolute; z-index: 1; inset: 0 auto 0 0; width: var(--tab); border-radius: var(--turned) var(--turned) 0 0; background: var(--dark); transition: translate 0.5s var(--spring-settle); }
-.vx-problem[data-state='after'] .vx-tabs-on { translate: calc(100% + var(--gap)) 0; }
-/* its feet, turned out into the edge it stands on */
-.vx-tabs-on::before, .vx-tabs-on::after { content: ''; position: absolute; bottom: var(--in); width: var(--foot); height: var(--foot); background: radial-gradient(circle at 0 0, transparent var(--foot), var(--dark) calc(var(--foot) + 0.6px)); }
-.vx-tabs-on::before { right: calc(100% - 0.4px); }
-.vx-tabs-on::after { left: calc(100% - 0.4px); background: radial-gradient(circle at 100% 0, transparent var(--foot), var(--dark) calc(var(--foot) + 0.6px)); }
 
 .vx-mac-screen {
   --across: 744;
@@ -526,42 +513,16 @@
 .is-slack em { display: block; font-size: 8.4px; font-weight: 500; white-space: nowrap; color: #1d1d1f; }
 .is-slack time { position: absolute; right: 9px; top: 5px; font-size: 6.4px; color: #8a8e92; }
 
-/* ==========================================================================
-   The pen: red ink with a paper edge to it, since what it is written over is
-   a screen and not a sheet
-   ========================================================================== */
-.vx-stage .vx-pen { position: absolute; z-index: 200; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; stroke: var(--pen); stroke-width: 2.2; }
-.vx-pen .is-edge { stroke: #fff; stroke-width: 6; }
-.vx-word {
-  position: absolute;
-  z-index: 201;
-  left: calc(var(--x) * 1px);
-  top: calc(var(--y) * 1px);
-  font-family: var(--hand);
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: var(--pen);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 4.5px #fff;
-  pointer-events: none;
-}
-.vx-pen > g, .vx-word { transition: opacity 0.3s ease 0.5s; }
-.vx-pen g.is-off, .vx-word.is-off { opacity: 0; }
-.vx-problem:is(.is-telling, .is-peeking, [data-state='after']) :is(.vx-pen > g, .vx-word) { transition: opacity 0.14s ease; }
-.vx-problem:is(.is-peeking, [data-state='after']) :is(.vx-pen > g, .vx-word) { opacity: 0; }
-
 /* ---- the telling: what has not happened yet ---- */
 .vx-app.is-shut { opacity: 0; scale: 0.88; pointer-events: none; }
 .vx-app.is-slack.is-shut { translate: calc((var(--across) + 12) * 1px) calc(var(--y) * 1px); scale: 1; }
-.vx-problem.is-telling .vx-app:not(.is-slack) { transition: scale 0.42s var(--spring-pop), opacity 0.12s ease, box-shadow 0.2s ease; }
+.vx-problem.is-telling .vx-app:not(.is-slack) { transition: scale 0.3s var(--spring-pop), opacity 0.08s ease, box-shadow 0.2s ease; }
 .vx-problem.is-telling .vx-app.is-shut { transition: none; }
 /* Midjourney's four come up out of the blur, as its pictures do; and what is
    brought into CapCut goes down on its tracks one after another */
-.is-midjourney :is(.mj-takes img, .vx-shot img) { transition: filter 0.7s ease 0.1s, scale 0.9s var(--ease) var(--d, 0s); }
+.is-midjourney :is(.mj-takes img, .vx-shot img) { transition: filter 0.36s ease, scale 0.9s var(--ease) var(--d, 0s); }
 .is-midjourney.is-shut :is(.mj-takes img, .vx-shot img) { filter: blur(9px) saturate(0.5) brightness(1.2); transition: none; }
-.cc-track > span { transition: clip-path 0.5s var(--ease-rise) calc(0.5s + var(--n, 0) * 0.12s); clip-path: inset(0 0 0 0 round 2px); }
+.cc-track > span { transition: clip-path 0.34s var(--ease-rise) calc(0.16s + var(--n, 0) * 0.06s); clip-path: inset(0 0 0 0 round 2px); }
 .cc-track.is-voice { --n: 2; } .cc-track.is-song { --n: 3; } .cc-track.is-title { --n: 4; }
 .is-capcut.is-shut .cc-track > span { clip-path: inset(0 100% 0 0 round 2px); transition: none; }
 
@@ -871,9 +832,8 @@
 .is-portrait { display: none; }
 @container lane (max-width: 540px) {
   .vx-problem > .cs-chapter, .vx-mac { --wide: 100cqw; width: min(100%, 430px); }
-  /* (no room for the tabs beside the name, so they are under it) */
-  .vx-problem .cs-chapter + .vx-mac { margin-top: 54px; }
-  .vx-tabs { --foot: 8px; --turned: 10px; --in: 3px; right: 22px; height: 36px; }
+  .vx-problem .cs-chapter + .vx-mac { margin-top: 20px; }
+  .vx-turn { font-size: min(11cqw, 46px); }
   .vx-mac-screen { --across: 400; --down: 800; --room: 392; border-width: 6px; border-radius: 22px; background-size: auto 100%; background-position: 34% 0; }
   .is-landscape { display: none; }
   .is-portrait { display: block; }
@@ -895,7 +855,6 @@
   .vx-board :is(.vx-board-rail, .vx-board-map) { display: none; }
   .vx-board-acts { right: 10px; }
   .vx-board-acts em:not(.is-run) { display: none; }
-  .vx-word { left: calc(var(--tx) * 1px); top: calc(var(--ty) * 1px); font-size: 17px; }
   /* CapCut's player is narrower, and its film goes further to the left */
   .cc-play > small { display: none; }
   .vx-shot.is-film { --shot-x: 226; }

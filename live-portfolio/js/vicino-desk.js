@@ -1,8 +1,8 @@
 // vicino-desk.js — the Problem in Vicino's case study: one launch on one Mac,
 // before Vicino and after (css/vicino-desk.css).
 //
-//   the tabs      before and after, on the monitor's top edge. They are the
-//                 only way from one to the other, and they turn the screen
+//   the name      Problem and Solution, with a switch between them. It is the
+//                 only way from one to the other, and it turns the screen
 //                 and the note stuck to it over together. Pressing one plays
 //                 its side from the start, the one that is on as well: before
 //                 is worked through again, and after is put together again
@@ -11,9 +11,9 @@
 //                 on the board, a card does
 //   the telling   seen for the first time, the job is worked through once: a
 //                 hand goes from app to app with whatever it has to carry,
-//                 each app opens as it is needed, and the pen names the
-//                 hand-off. Pointing at the Dock puts it all out on the desk
-//                 at once, and it is not told again until its tab is pressed
+//                 and each app opens as it is needed. Pointing at the Dock
+//                 puts it all out on the desk at once, and it is not told
+//                 again until its name is pressed
 //
 // Where things stand is written on them, in the page; this only says which
 // of the two it is, and what is being pointed at.
@@ -161,10 +161,10 @@ for (const root of $$('[data-desk]')) {
   const screen = $('.vx-mac-screen', root);
   const dock = $('[data-desk-dock]', root);
   const tabs = $$('[data-desk-to]', root);
+  const flip = $('[data-desk-flip]', root);
   const clip = $('[data-desk-clip]', root);
   const hand = $('[data-desk-hand]', root);
   const brief = $('[data-desk-brief]', root);
-  const marks = $$('[data-pen]', root);
   const lines = $$('.vx-links [data-ends]', root);
   const apps = Object.fromEntries($$('[data-app]', root).map((a) => [a.dataset.app, a]));
   const icon = (id) => $(`[data-dock="${id}"]`, dock);
@@ -241,7 +241,7 @@ for (const root of $$('[data-desk]')) {
   });
   stage.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') near(null); });
 
-  // ---- the tabs ----
+  // ---- the name ----
   const go = (to) => {
     if (root.dataset.state === to) return;
     peek(null);
@@ -268,14 +268,13 @@ for (const root of $$('[data-desk]')) {
   };
 
   // ---- the telling ----
-  const pen = (id) => { for (const m of marks) if (m.dataset.pen === id) m.classList.remove('is-off'); };
   const open = (id) => {
     const a = apps[id];
     if (a.classList.contains('is-shut')) {
       a.classList.remove('is-shut');
       icon(id).classList.add('is-open');
       if (id !== 'slack') {
-        $('img', icon(id)).animate({ translate: ['0 0', '0 -9px', '0 0', '0 -3px', '0 0'] }, { duration: 620, easing: 'ease-out' });
+        $('img', icon(id)).animate({ translate: ['0 0', '0 -9px', '0 0', '0 -3px', '0 0'] }, { duration: 420, easing: 'ease-out' });
       }
     }
     if (id !== 'slack') forward(id);
@@ -286,7 +285,6 @@ for (const root of $$('[data-desk]')) {
       a.classList.add('is-shut');
       if (id !== 'finder') icon(id).classList.remove('is-open');
     }
-    for (const m of marks) m.classList.add('is-off');
     brief.classList.add('is-off');
     root.classList.add('is-telling');
     forward('chatgpt');
@@ -296,7 +294,6 @@ for (const root of $$('[data-desk]')) {
   const settle = () => {
     telling += 1;
     for (const a of Object.values(apps)) a.classList.remove('is-shut');
-    for (const m of marks) m.classList.remove('is-off');
     brief.classList.remove('is-off', 'is-picked');
     for (const d of $$('[data-dock]', dock)) d.classList.add('is-open');
     root.classList.remove('is-telling');
@@ -320,8 +317,10 @@ for (const root of $$('[data-desk]')) {
   };
   const tell = async () => {
     const run = ++telling;
-    // It starts at a walk and ends in a hurry, as the night does (pace: the
-    // share of its time a thing takes, going down a little with each app).
+    // All of it is over in about four seconds: long enough to see one app
+    // after another having to be opened, and no longer. It starts quick and
+    // ends in a hurry, as the night does (pace: the share of its time a thing
+    // takes, going down a little with each app).
     let pace = 1;
     const wait = (ms) => new Promise((done, stop) => { setTimeout(() => (run === telling ? done() : stop(new Error('told no further'))), ms * pace); });
     // (told again, the hand is wherever the last one left it)
@@ -335,7 +334,7 @@ for (const root of $$('[data-desk]')) {
     const move = async (to, load, ms) => {
       const [x, y] = place(to);
       const far = Math.hypot(x - at[0], y - at[1]);
-      const t = (ms ?? Math.min(500, 210 + far * 1.05)) * pace;
+      const t = (ms ?? Math.min(250, 120 + far * 0.45)) * pace;
       const bow = Math.min(26, far * 0.12);
       const mx = (x + at[0]) / 2 + ((at[1] - y) / (far || 1)) * bow;
       const my = (y + at[1]) / 2 + ((x - at[0]) / (far || 1)) * bow;
@@ -348,81 +347,76 @@ for (const root of $$('[data-desk]')) {
       hand.classList.remove('is-full');
     };
     try {
-      await wait(700);
+      await wait(180);
       // the words, out of one and into the next
       brief.classList.remove('is-off');
       brief.classList.add('is-picked');
-      await move(['.gp-code code', 0.62, 0.86], null, 420);
-      await move(['.gp-code small', 0.5, 0.6], null, 260);
+      await move(['.gp-code code', 0.62, 0.86], null, 200);
+      await move(['.gp-code small', 0.5, 0.6], null, 120);
       open('midjourney');
       hour('10:44', 33, 2);
-      pen('copy');
       await move(['.mj-ask', 0.24, 0.6], 'glass pyramid on a salt flat…');
       brief.classList.remove('is-picked');
-      await wait(620);
+      await wait(200);
       // the picture, down to the desk and up again, twice
       await move(['.mj-get', 0.4, 0.5]);
       pace *= 0.92;
       open('finder');
       hour('10:52', 30, 3);
-      pen('download');
       await move(['.fd-list .is-on', 0.3, 0.6], 'picture');
-      await wait(420);
+      await wait(130);
       pace *= 0.92;
       open('photoshop');
       hour('11:08', 25, 4);
-      pen('drag');
       await move(['.vx-shot.is-poster', 0.5, 0.75], 'picture');
-      await wait(260);
+      await wait(80);
       await move(['.fd-list .is-on', 0.8, 0.6]);
       pace *= 0.92;
       open('higgsfield');
       hour('11:24', 20, 5);
-      pen('upload');
       await move(['.hf-ask img', 0.5, 0.5], 'picture');
-      await wait(260);
+      await wait(80);
       // the sounds, each by the same road
       pace *= 0.92;
       open('elevenlabs');
       hour('11:36', 17, 6);
       await move(['.el-foot > u', 0.5, 0.5]);
       open('finder');
-      pen('voice');
       await move(['.fd-list li:nth-child(5)', 0.3, 0.6], 'ElevenLabs_2026-07-14…mp3');
-      await wait(90);
+      await wait(40);
       pace *= 0.92;
       open('suno');
       hour('11:42', 14, 7);
       await move(['.su-foot em', 0.5, 0.5]);
       open('finder');
-      pen('song');
       await move(['.fd-list li:nth-child(6)', 0.3, 0.6], 'One Beam In (v2) (1).mp3');
-      await wait(90);
+      await wait(40);
       // and all of it into the last one
       pace *= 0.92;
       open('capcut');
       hour('11:46', 12, 8);
-      pen('import');
       await move(['.cc-bin .is-in', 0.5, 0.4], '4 files');
       pace = 1;
-      await wait(980);
+      await wait(380);
       // it's done; and then somebody has one small thing
       open('slack');
       hour('11:47', 11, 9);
-      await wait(1050);
+      await wait(560);
       open('chatgpt');
-      await move(['.gp-code u', 0.5, 0.6], null, 620);
-      await wait(700);
+      await move(['.gp-code u', 0.5, 0.6], null, 280);
+      await wait(220);
       settle();
-      // the other tab says it's there, once, and it is left to be pressed
-      $('#vx-tab-after span', root).animate({ translate: ['0 0', '0 -0.34em', '0 0', '0 -0.1em', '0 0'] }, { duration: 1000, delay: 500, easing: 'ease-in-out' });
+      // the switch leans the other way, once, and is left to be pressed
+      const knob = flip.firstElementChild;
+      const lean = (share) => `${(knob.offsetWidth * share).toFixed(1)}px 0`;
+      knob.animate({ translate: ['0 0', lean(0.34), '0 0', lean(0.1), '0 0'] }, { duration: 900, delay: 250, easing: 'ease-in-out' });
     } catch (e) { /* somebody has a hand on it: settle() has already put it right */ }
   };
 
   // ---- told again ----
   // Before starts over with the one app open. After goes back to the desk and
   // out of it again between two frames, so all that is seen of it is the
-  // board being put together; the tabs, which have not moved, stay out of it.
+  // board being put together.
   const again = (to) => {
     mine();
     if (reduced()) { go(to); return; }
@@ -437,14 +431,18 @@ for (const root of $$('[data-desk]')) {
     }
     if (before()) { go('after'); return; }
     near(null);
-    root.classList.add('is-cut', 'is-again');
+    root.classList.add('is-cut');
     root.dataset.state = 'before';
     root.getBoundingClientRect();
     root.classList.remove('is-cut');
     root.dataset.state = 'after';
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-again')));
   };
 
+  flip.addEventListener('click', () => {
+    flip.classList.add('is-pressed');
+    again(before() ? 'after' : 'before');
+  });
+  flip.addEventListener('pointerleave', () => flip.classList.remove('is-pressed'));
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => again(t.dataset.deskTo));
     t.addEventListener('keydown', (e) => {
