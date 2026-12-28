@@ -10,7 +10,6 @@ built or served: Vercel's Root Directory is `live-portfolio/`, and the root
 | `v2-live-portfolio/` | the one-page site with the rail, the palettes and the typed header, with its own chat and site-wide game records (`api/scores.js`, kept in Vercel Blob) | 24 Jul – 30 Sep 2026 |
 | `v2-og-src/` | the source of v2's link-preview card, `Media/og-card.png` | |
 | `v3-draft-explorations/` | "About, eight ways": the scratch page About's direction was chosen from while the current site was still a draft | |
-| `landing-intros/` | Home's four landing intros (Typed, Chorus, Blocks, Pills), set aside from the current site; its README says how to put them back | until 21 Dec 2026 |
 
 What moved on rather than into here: v2's chat proxy (`api/chat.js`), its
 `package.json` and `vercel.json`, and the résumé PDF went into

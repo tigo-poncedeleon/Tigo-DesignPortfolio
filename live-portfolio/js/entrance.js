@@ -14,8 +14,7 @@
 // in its final state before the animation has it. If script never runs, a CSS
 // failsafe shows the page after 1.4s (css/base.css).
 //
-// The landing intros (set aside for now in archive/landing-intros/, and not
-// on the live site) hand over to this when they play. They start it at once
+// The landing intros (js/intro.js) hand over to this. They start it at once
 // with a delay, so the masthead holds hidden through the intro and then
 // comes in exactly as it always does; and with intro set, the bottom line
 // stays where it is, since the intro has already brought the caret down to

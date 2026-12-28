@@ -25,6 +25,7 @@ import { watchKeyboard } from './keyboard.js';
 import { initNav } from './nav.js';
 import { startRouter, parse, VIEWS } from './router.js';
 import { playEntrance } from './entrance.js';
+import { startIntro } from './intro.js';
 import { initAbout } from './about.js';
 import { initBluejayFilm } from './bluejay-film.js';
 import { initTheme } from './theme.js';
@@ -307,15 +308,15 @@ setSection(router.current.view, { initial: true });
 // and if that disagrees with the hash, what you can see is where you are.
 addEventListener('load', () => requestAnimationFrame(() => setSection(whereAmI())), { once: true });
 
-// Every visit opens on the entrance. (A fresh visit to Home used to open on
-// one of four landing intros first, which then handed over to the entrance.
-// They are set aside for now in archive/landing-intros/, whose README says
-// how to bring them back.)
+// A fresh visit to Home may open on one of the landing intros, which hands
+// over to the entrance itself; otherwise the entrance plays on its own.
 // Until the page has fully arrived the composer is inert: a pointer that
 // happens to rest over it does not open its pill or slide its tools in, and
 // it cannot be clicked or tabbed to. It answers only once it is in place.
 promptForm.inert = true;
-playEntrance({ caret: prompt.caret, section }).then(() => {
+const intro = section === 'home' && !frame.hasAttribute('data-chat')
+  && startIntro({ caret: prompt.caret, field: document.querySelector('.prompt-field') });
+(intro || playEntrance({ caret: prompt.caret, section })).then(() => {
   booting = false;
   promptForm.inert = false;
   // not over a conversation restored by a reload, which is there to be read
