@@ -1,0 +1,905 @@
+/* ==========================================================================
+   vicino-desk.css — the Problem in Vicino's case study: one launch on one
+   Mac, before Vicino and after (js/vicino-desk.js).
+
+   Which of the two it is stands on the section (data-state), and everything
+   here that changes changes from that: the screen, the two tabs that stand on
+   its top edge, and the sticky note on its side.
+
+   The screen is drawn once, at 744 by 520, in plain pixels, and scaled to
+   whatever room it is given (--fit), so every line breaks where it was drawn
+   to at any width, the way a picture's would. A phone gets a second drawing
+   of the same windows, 400 across and stood on end.
+
+   Every window has two places, on the desk (--b-…) and on the board (--a-…),
+   and going from one to the other is a transition between them. They are
+   written on the windows themselves, in vicino.html, and so are the paths of
+   the wires between them: move a card and its wires have to be moved too.
+   (--tb-… and --ta-… are the same two on a phone.)
+   What is inside a window is two layers, the app (.vx-ui) and the card it
+   turns into (.vx-card), one fading over the other; the work itself, the
+   picture, the poster, the clip and the film (.vx-shot), belongs to both and
+   is only ever carried.
+
+   A stylesheet of its own, linked only from vicino.html. Its names begin
+   vx-, and what is inside a window begins with its app's own two letters.
+   ========================================================================== */
+.vx-problem {
+  /* its layers are its own, so the notes pass under the site's menu */
+  isolation: isolate;
+  /* the red pen, and the hand it and the sticky notes are written in */
+  --pen: #d9513c;
+  --hand: 'Gochi Hand', 'Chalkboard SE', 'Comic Sans MS', cursive;
+  --face: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  /* what a wire can carry, as Canvas colours it */
+  --w-text: #9b9cf1;
+  --w-image: #8bd6d9;
+  --w-video: #ffb366;
+  --dark: #0b0c0e;
+  --w-audio: #aab7bf;
+  /* How wide the Mac is: the column's width, but no more than it takes for
+     all of it to be seen at once, with the section's name
+     over it (1.43 is its width over its height, and the 160 is the rest). */
+  --wide: min(100cqw, max(680 * var(--u), (100svh - 26px - 160 * var(--u)) * 1.43));
+}
+
+/* ---- a wire on the board, and the spark that runs along it ---- */
+.vx-wire { fill: none; stroke: var(--p); stroke-width: 2.1; stroke-linecap: round; }
+.vx-spark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 1.4;
+  stroke-dashoffset: 0.08;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--p)) drop-shadow(0 0 5px var(--p));
+}
+@keyframes vx-spark {
+  0% { stroke-dashoffset: 0.08; opacity: 0; }
+  6% { opacity: 1; }
+  30% { stroke-dashoffset: -0.98; opacity: 1; }
+  34%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
+}
+
+/* the name keeps to the monitor's own edges */
+.vx-problem > .cs-chapter { width: var(--wide); margin-inline: auto; }
+
+/* after, played again: back to the desk with nothing seen of it, and the tabs
+   left where they are (js: again) */
+.vx-problem.is-cut *, .vx-problem.is-cut *::before, .vx-problem.is-cut *::after,
+.vx-problem.is-again .vx-tabs *, .vx-problem.is-again .vx-tabs::before, .vx-problem.is-again .vx-tabs::after,
+.vx-problem.is-again .vx-tabs *::before, .vx-problem.is-again .vx-tabs *::after { transition: none !important; }
+
+/* ==========================================================================
+   The machine
+   ========================================================================== */
+.vx-mac { position: relative; width: var(--wide); margin-inline: auto; }
+.vx-problem .cs-chapter + .vx-mac { margin-top: calc(24 * var(--u)); }
+
+/* ---- before and after: two tabs standing on its top edge. The one that is
+   on is made of the monitor itself, and slides along to the other. Under it
+   each has a paler one of its own, a little lower and tucked in behind the
+   edge, and that is what shows of the one that is off ---- */
+.vx-tabs {
+  --tab: max(88px, 94 * var(--u));
+  --gap: calc(5 * var(--u));
+  --foot: calc(9 * var(--u));
+  --turned: calc(10 * var(--u));
+  --in: calc(3 * var(--u));
+  --off: color-mix(in srgb, var(--ink) 11%, transparent);
+  position: absolute;
+  z-index: 2;
+  right: calc(23 * var(--u));
+  bottom: calc(100% - var(--in));
+  display: flex;
+  gap: var(--gap);
+  height: max(32px, 34 * var(--u));
+}
+.vx-tabs::before, .vx-tabs::after { content: ''; position: absolute; top: calc(4 * var(--u)); bottom: var(--in); width: var(--tab); border-radius: var(--turned) var(--turned) 0 0; background: var(--off); transition: background-color 0.25s ease, opacity 0.3s ease; }
+.vx-tabs::before { left: 0; }
+.vx-tabs::after { right: 0; }
+/* (the one with the monitor's tab over it would show through at its feet) */
+.vx-problem:not([data-state='after']) .vx-tabs::before, .vx-problem[data-state='after'] .vx-tabs::after { opacity: 0; }
+@media (hover: hover) { .vx-tabs:has(button[aria-selected='false']:hover) { --off: color-mix(in srgb, var(--ink) 19%, transparent); } }
+.vx-tabs button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--tab);
+  padding: calc(2 * var(--u)) 0 0;
+  border: 0;
+  background: none;
+  font: 550 max(13px, 13.5 * var(--u))/1 var(--face);
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--ink-3), var(--ink) 45%);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+/* (a little more to press than there is to see) */
+.vx-tabs button::before { content: ''; position: absolute; inset: -8px 0 0; }
+.vx-tabs button[aria-selected='true'] { color: #fff; }
+@media (hover: hover) { .vx-tabs button[aria-selected='false']:hover { color: var(--ink); } }
+.vx-tabs button:focus-visible { outline: none; }
+.vx-tabs button:focus-visible span { border-radius: 4px; outline: 2px solid currentColor; outline-offset: 4px; }
+.vx-tabs button span { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+/* which of them is the bad one and which is the good one: a cross and a
+   check, set as part of the word they stand before. Lit on the tab that is
+   on, and in ink on the paler one */
+.vx-tabs svg { flex: none; width: 1em; height: 1em; margin-left: -0.1em; overflow: visible; fill: var(--sign); transition: fill 0.25s ease; }
+.vx-tabs .is-bad { --sign: #cf4637; }
+.vx-tabs .is-good { --sign: #23895a; }
+:is(html[data-theme='ink'] .vx-tabs, .vx-tabs [aria-selected='true']) .is-bad { --sign: #ff7361; }
+:is(html[data-theme='ink'] .vx-tabs, .vx-tabs [aria-selected='true']) .is-good { --sign: #56d892; }
+.vx-tabs-on { position: absolute; z-index: 1; inset: 0 auto 0 0; width: var(--tab); border-radius: var(--turned) var(--turned) 0 0; background: var(--dark); transition: translate 0.5s var(--spring-settle); }
+.vx-problem[data-state='after'] .vx-tabs-on { translate: calc(100% + var(--gap)) 0; }
+/* its feet, turned out into the edge it stands on */
+.vx-tabs-on::before, .vx-tabs-on::after { content: ''; position: absolute; bottom: var(--in); width: var(--foot); height: var(--foot); background: radial-gradient(circle at 0 0, transparent var(--foot), var(--dark) calc(var(--foot) + 0.6px)); }
+.vx-tabs-on::before { right: calc(100% - 0.4px); }
+.vx-tabs-on::after { left: calc(100% - 0.4px); background: radial-gradient(circle at 100% 0, transparent var(--foot), var(--dark) calc(var(--foot) + 0.6px)); }
+
+.vx-mac-screen {
+  --across: 744;
+  --down: 520;
+  /* how far across a window can grow before it is under the note */
+  --room: 714;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border: calc(8 * var(--u)) solid var(--dark);
+  border-radius: calc(22 * var(--u));
+  background: #17606c url(../assets/case/vicino/desk/desk-wall.webp) 50% 0 / cover no-repeat;
+  background-clip: padding-box;
+  background-origin: padding-box;
+  box-shadow:
+    0 0 0 calc(1 * var(--u)) #2f3438,
+    0 0 0 calc(1.8 * var(--u)) #0a0b0c,
+    0 calc(2 * var(--u)) calc(4 * var(--u)) calc(1 * var(--u)) rgb(6 40 48 / 0.3),
+    0 calc(34 * var(--u)) calc(60 * var(--u)) calc(-26 * var(--u)) rgb(6 58 68 / 0.62);
+}
+.vx-mac-screen::before { content: ''; display: block; height: calc(100cqw * var(--down) / var(--across)); }
+.vx-stage {
+  --fit: tan(atan2(100cqw, calc(var(--across) * 1px)));
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--across) * 1px);
+  height: calc(var(--down) * 1px);
+  scale: var(--fit);
+  transform-origin: 0 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 7.4px;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  color: #1d1d1f;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* the desk behind the windows goes dim when one of them has come right up */
+.vx-stage::before { content: ''; position: absolute; z-index: 0; inset: 0; background: rgb(2 22 30 / 0.5); opacity: 0; transition: opacity 0.35s ease; }
+:where(.vx-stage) :where(p, ul, pre, b, em, small, i, u, s, q, code, mark, hr) { margin: 0; padding: 0; }
+:where(.vx-stage) :where(em, i) { font-style: normal; }
+:where(.vx-stage) :where(u, s, mark) { text-decoration: none; color: inherit; background: none; }
+:where(.vx-stage) :where(ul) { list-style: none; }
+:where(.vx-stage) :where(svg) { display: block; flex: none; width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+:where(.vx-stage) :where(img) { display: block; }
+.vx-defs { position: absolute; }
+
+/* ---- the menu bar, and the notch it runs behind ---- */
+.vx-bar {
+  position: absolute;
+  z-index: 220;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 16px;
+  padding: 0 10px 0 11px;
+  background: linear-gradient(rgb(4 34 42 / 0.34), rgb(4 34 42 / 0.1));
+  font-size: 7.6px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.94);
+}
+.vx-bar b { margin-right: 1px; font-weight: 700; }
+.vx-bar svg { width: 10px; height: 8px; stroke: none; }
+.vx-bar svg.is-line { stroke: currentColor; stroke-width: 1.4; }
+.vx-bar .is-apple { width: 9.5px; height: 9.5px; margin-top: -1.5px; fill: currentColor; }
+.vx-bar .is-right { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.vx-bar .is-low { margin-right: -3px; }
+.vx-bar .is-battery { position: relative; width: 15px; height: 7.4px; border-radius: 2.4px; box-shadow: inset 0 0 0 0.8px rgb(255 255 255 / 0.55); }
+.vx-bar .is-battery::before { content: ''; position: absolute; left: 1.5px; top: 1.5px; width: calc(var(--left, 11) * 0.12px + 0.9px); height: 4.4px; border-radius: 1px; background: #ff5b4d; transition: width 0.4s ease; }
+.vx-bar .is-battery.is-fine::before { background: rgb(255 255 255 / 0.9); }
+.vx-bar .is-battery::after { content: ''; position: absolute; right: -1.7px; top: 2.5px; width: 1px; height: 2.4px; border-radius: 0 1px 1px 0; background: rgb(255 255 255 / 0.55); }
+.vx-bar::after { content: ''; position: absolute; left: 50%; top: -1px; width: 86px; height: 13px; margin-left: -43px; border-radius: 0 0 6px 6px; background: var(--dark); }
+
+/* ---- what is lying about on the desktop ---- */
+.vx-loose { position: absolute; z-index: 0; right: 10px; display: grid; justify-items: center; gap: 2px; width: 60px; }
+.vx-loose img { width: 32px; height: 32px; }
+.vx-loose b { padding: 0 3px; border-radius: 3px; font-size: 7.2px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-align: center; white-space: nowrap; color: #fff; text-shadow: 0 0.6px 2px rgb(0 0 0 / 0.6); }
+.vx-loose.is-folder { top: 352px; }
+.vx-loose.is-grab { top: 408px; }
+.vx-loose.is-grab img { height: 21px; margin: 4px 0 3px; border-radius: 1.5px; box-shadow: 0 0 0 1.2px #fff, 0 2px 5px rgb(0 0 0 / 0.35); }
+
+/* ==========================================================================
+   A window
+   ========================================================================== */
+.vx-app {
+  --x: var(--b-x);
+  --y: var(--b-y);
+  --w: var(--b-w);
+  --h: var(--b-h);
+  --ease: var(--spring-settle);
+  position: absolute;
+  z-index: var(--lift, var(--b-z));
+  left: 0;
+  top: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  border-radius: 10px;
+  translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+  /* grown, it grows into the screen and never off it: about its left edge
+     if it stands at the left, its middle if it is in the middle */
+  transform-origin: calc(var(--x) / (var(--room) - var(--w)) * 100%) calc((var(--y) - 18) / (var(--down) - 64 - var(--h)) * 100%);
+  background: #fff;
+  box-shadow:
+    0 0 0 0.6px rgb(0 0 0 / 0.22),
+    0 2px 5px rgb(3 32 40 / 0.16),
+    0 12px 26px rgb(3 32 40 / 0.3);
+  cursor: default;
+  transition:
+    translate 0.9s var(--ease) var(--d, 0s),
+    width 0.9s var(--ease) var(--d, 0s),
+    height 0.9s var(--ease) var(--d, 0s),
+    scale 0.52s var(--spring-settle),
+    z-index 0s linear 0.3s,
+    border-radius 0.5s ease var(--d, 0s),
+    box-shadow 0.4s ease,
+    opacity 0.3s ease var(--d, 0s);
+}
+.vx-app.is-front { box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.26), 0 3px 8px rgb(3 32 40 / 0.2), 0 20px 42px rgb(3 32 40 / 0.46); }
+/* in the shade of whichever has come up */
+.vx-app::after { content: ''; position: absolute; z-index: 6; inset: -0.6px; border-radius: inherit; background: rgb(2 22 30 / 0.56); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.vx-ui, .vx-card { position: absolute; inset: 0; border-radius: inherit; }
+.vx-ui { overflow: hidden; background: #fff; transition: opacity 0.32s ease var(--d, 0s); }
+.vx-card { opacity: 0; transition: opacity 0.32s ease var(--d, 0s); }
+.vx-lights { display: flex; gap: 4px; }
+.vx-lights i { width: 6.4px; height: 6.4px; border-radius: 50%; background: rgb(0 0 0 / 0.14); transition: background-color 0.2s ease; }
+.is-front .vx-lights i:nth-child(1), .vx-board .vx-lights i:nth-child(1) { background: #ff5f57; }
+.is-front .vx-lights i:nth-child(2), .vx-board .vx-lights i:nth-child(2) { background: #febc2e; }
+.is-front .vx-lights i:nth-child(3), .vx-board .vx-lights i:nth-child(3) { background: #28c840; }
+:is(.is-photoshop, .is-higgsfield, .is-suno, .is-capcut):not(.is-front) .vx-lights i { background: rgb(255 255 255 / 0.2); }
+/* the work in it: the same picture in the app and on the card */
+.vx-shot {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  width: calc(var(--shot-w) * 1px);
+  height: calc(var(--shot-h) * 1px);
+  translate: calc(var(--shot-x) * 1px) calc(var(--shot-y) * 1px);
+  border-radius: 3px;
+  background: #0b0b16;
+  transition: translate 0.9s var(--ease) var(--d, 0s), width 0.9s var(--ease) var(--d, 0s), height 0.9s var(--ease) var(--d, 0s), border-radius 0.4s ease var(--d, 0s), box-shadow 0.3s ease var(--d, 0s);
+}
+.vx-shot :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vx-wave { flex: 1; min-width: 0; width: auto; height: 11px; stroke-width: 1.3; }
+.vx-wave path { vector-effect: non-scaling-stroke; }
+
+/* ---- ChatGPT ---- */
+.gp-top { display: flex; align-items: center; gap: 4px; height: 19px; padding: 0 8px; }
+.gp-top .is-side { width: 10px; height: 9px; margin: 0 2px 0 5px; color: #6b6b6b; }
+.gp-top b { font-size: 8.4px; font-weight: 600; }
+.gp-top .is-down { width: 7px; height: 7px; margin-left: -2px; color: #8f8f8f; }
+.gp-me { position: absolute; right: 9px; top: 21px; padding: 4px 8px 4.6px; border-radius: 9px; background: #f3f3f3; font-size: 8px; line-height: 1.3; color: #0d0d0d; white-space: nowrap; }
+.gp-code { position: absolute; left: 9px; right: 9px; top: 57px; overflow: hidden; border-radius: 7px; background: #f9f9f9; box-shadow: inset 0 0 0 0.7px #e6e6e6; }
+.gp-code > span { display: flex; justify-content: space-between; padding: 4px 7px 0; font-size: 6.8px; color: #6e6e6e; }
+.gp-code small { display: flex; align-items: center; gap: 2px; font-size: 6.8px; color: #0d0d0d; }
+.gp-code small svg { width: 7px; height: 7px; stroke-width: 1.4; }
+.gp-code code { display: block; padding: 3.5px 7px 6px; font: 500 7.5px/1.42 var(--mono); letter-spacing: -0.02em; color: #1f1f1f; }
+.gp-code code i { color: #0b7a75; }
+/* what is being taken from it, and the two words that will have to change */
+.gp-code code > span { padding: 0.6px 0; background: linear-gradient(#b9dcfb, #b9dcfb) 0 0 / 0 100% no-repeat; }
+.gp-code code > .is-picked { background-size: 100% 100%; transition: background-size 0.36s linear; }
+.gp-code code u { padding: 0.6px 0; background: linear-gradient(#ffe08a, #ffe08a) 0 0 / 100% 100% no-repeat; transition: background-size 0.3s ease; }
+.gp-code code :is(.is-picked, .is-off) u { background-size: 0 100%; }
+.gp-ask { position: absolute; left: 9px; right: 9px; bottom: 7px; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 3px 0 7px; border-radius: 11px; box-shadow: inset 0 0 0 0.7px rgb(0 0 0 / 0.12), 0 2px 7px rgb(0 0 0 / 0.07); color: #55555a; }
+.gp-ask span { flex: 1; font-size: 8px; color: #9b9b9f; }
+.gp-ask i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #0d0d0d; color: #fff; }
+.gp-ask i svg { stroke-width: 1.4; }
+
+/* ---- Midjourney ---- */
+.is-midjourney .vx-ui { font-family: 'Manrope', system-ui, sans-serif; letter-spacing: -0.015em; }
+.mj-side { position: absolute; left: 0; top: 0; bottom: 0; width: 53px; padding: 7px 5px 0; font-size: 7px; font-weight: 600; color: #3a3f47; }
+.mj-side b { display: block; margin: 17px 0 7px 3px; font-size: 8.2px; font-weight: 600; letter-spacing: -0.03em; color: #16181d; }
+.mj-side .vx-lights { padding-left: 2px; }
+.mj-side > span:not(.vx-lights) { display: flex; align-items: center; gap: 3.5px; height: 13px; padding: 0 3px; border-radius: 5px; }
+.mj-side svg { width: 8px; height: 8px; }
+.mj-side .is-on { background: #ffe9e4; color: #ee4a2b; }
+.mj-main { position: absolute; left: 53px; top: 0; right: 0; bottom: 0; padding: 7px 8px; background: #f6f6f8; }
+.mj-ask { display: flex; align-items: center; gap: 5px; height: 18px; padding: 0 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 0.6px rgb(20 22 30 / 0.08), 0 2px 8px rgb(20 22 30 / 0.08); color: #6a7079; }
+.mj-ask span { flex: 1; overflow: hidden; font-size: 7.4px; font-weight: 500; white-space: nowrap; color: #1c1f25; }
+.mj-takes { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5px; margin-top: 6px; }
+.mj-takes img, .mj-takes i { display: block; width: 100%; height: 50px; border-radius: 3px; object-fit: cover; }
+.vx-shot.is-key { --shot-x: 158.7; --shot-y: 83.5; --shot-w: 95.3; --shot-h: 50; box-shadow: 0 0 0 1.4px #ee4a2b; }
+.vx-shot.is-key img { scale: 1.34; transform-origin: 50% 0; transition: scale 0.9s var(--ease) var(--d, 0s); }
+.mj-get { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 4.5px; background: #fff; color: #16181d; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); transition: opacity 0.2s ease; }
+.mj-get svg { stroke-width: 1.5; }
+
+/* ---- the Finder ---- */
+.fd-side { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 63px; padding: 6px 3px; border-radius: 8px; background: #f3f5f7; box-shadow: inset 0 0 0 0.6px rgb(0 0 0 / 0.07), 0 1px 4px rgb(0 0 0 / 0.06); font-size: 7.1px; font-weight: 500; }
+.fd-side .vx-lights { padding: 0 0 0 1.5px; }
+.fd-side small { display: block; margin: 7px 0 2px 3px; font-size: 6.2px; font-weight: 700; color: #9a9ea4; }
+.fd-side > span:not(.vx-lights) { display: flex; align-items: center; gap: 4px; height: 13.5px; padding: 0 3px; border-radius: 4.5px; white-space: nowrap; }
+.fd-side svg { color: #0a7cff; }
+.fd-side .is-on { background: rgb(0 0 0 / 0.09); }
+.fd-main { position: absolute; left: 71px; top: 0; right: 0; bottom: 0; padding: 0 5px 0 2px; }
+.fd-top { display: flex; align-items: center; gap: 5px; height: 23px; }
+.fd-top b { flex: 1; font-size: 8.8px; font-weight: 700; }
+.fd-go, .fd-look { display: flex; align-items: center; gap: 4px; height: 13px; padding: 0 4px; border-radius: 7px; background: #fff; box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08); color: #4a4d52; }
+.fd-go { gap: 2px; }
+.fd-go svg:last-child { opacity: 0.35; }
+.fd-top svg { width: 8px; height: 8px; }
+.fd-head, .fd-list li { display: flex; align-items: center; }
+.fd-head { justify-content: space-between; height: 11px; padding: 0 4px; border-bottom: 0.6px solid rgb(0 0 0 / 0.09); font-size: 6.4px; font-weight: 500; color: #7d8187; }
+.fd-head span:last-child { width: 33px; white-space: nowrap; }
+.fd-list { padding-top: 2px; }
+.fd-list li { gap: 4px; height: 15.4px; padding: 0 4px; border-radius: 4px; }
+.fd-list li:nth-child(even) { background: #f5f6f8; }
+.fd-list img { flex: none; width: 13px; height: 10px; border-radius: 1.4px; object-fit: cover; }
+.fd-list .is-sheet { width: 7px; height: 12px; margin: 0 3px; object-position: 50% 0; }
+.fd-list img[src*='apps/'] { object-fit: contain; height: 12px; }
+.fd-list span { flex: 1; overflow: hidden; font-size: 7.8px; white-space: nowrap; text-overflow: ellipsis; }
+.fd-list small { width: 27px; font-size: 6.6px; white-space: nowrap; color: #85898f; }
+.fd-list .is-on { background: #c9ddf7; }
+.is-front .fd-list .is-on { background: #0a69f5; }
+.is-front .fd-list .is-on small { color: rgb(255 255 255 / 0.85); }
+.fd-list .is-on span { flex: none; margin-right: auto; padding: 1.2px 2px; border-radius: 1.5px; background: #fff; box-shadow: 0 0 0 1.4px #7db4ff; }
+.fd-list mark { background: #a8cdfd; box-shadow: 0 1px #a8cdfd, 0 -1px #a8cdfd; }
+
+/* ---- Photoshop ---- */
+.is-photoshop .vx-ui { background: #1f1f1f; color: #d4d4d4; letter-spacing: -0.02em; }
+.ps-bar { display: flex; align-items: center; gap: 5px; height: 16px; padding: 0 7px; background: #323232; border-bottom: 0.6px solid #191919; font-size: 6.6px; color: #b9b9b9; }
+.ps-bar .is-home { margin-left: 4px; }
+.ps-bar > i { width: 0.6px; height: 9px; background: #4b4b4b; }
+.ps-bar u { padding: 1.4px 5px; border-radius: 2px; background: #252525; box-shadow: inset 0 0 0 0.5px #4a4a4a; color: #dcdcdc; }
+.ps-tab { position: absolute; left: 0; right: 68px; top: 16.6px; height: 11px; background: #272727; }
+.ps-tab em { display: inline-flex; align-items: center; height: 100%; padding: 0 7px; background: #323232; font-size: 6.5px; color: #ededed; white-space: nowrap; }
+.ps-tools { position: absolute; left: 0; top: 27.6px; bottom: 0; width: 15px; display: grid; align-content: start; justify-items: center; gap: 1.5px; padding-top: 3px; background: #323232; border-right: 0.6px solid #191919; color: #c4c4c4; }
+.ps-tools svg { width: 11px; height: 11px; padding: 1.5px; border-radius: 2px; stroke-width: 1.2; }
+.ps-tools .is-on { background: #161616; color: #fff; }
+.ps-tools b { position: relative; width: 11px; height: 11px; margin-top: 2px; }
+.ps-tools b i { position: absolute; width: 7px; height: 7px; box-shadow: 0 0 0 0.6px #8a8a8a; background: #0f1030; }
+.ps-tools b i:last-child { right: 0; bottom: 0; background: #fff; z-index: -1; }
+.ps-side { position: absolute; right: 0; top: 16.6px; bottom: 0; width: 68px; background: #323232; border-left: 0.6px solid #191919; font-size: 6.6px; }
+.ps-tabs { display: flex; height: 11px; background: #272727; }
+.ps-tabs > * { display: flex; align-items: center; padding: 0 5px; font-weight: 500; color: #9a9a9a; }
+.ps-tabs b { background: #323232; color: #f2f2f2; }
+.ps-mix { display: flex; justify-content: space-between; gap: 3px; padding: 4px 4px 3px; }
+.ps-mix em { padding: 1.4px 4px; border-radius: 2px; background: #252525; box-shadow: inset 0 0 0 0.5px #4a4a4a; font-size: 6.2px; }
+.ps-mix em:first-child { flex: 1; }
+.ps-layers li { display: flex; align-items: center; gap: 3px; height: 17.6px; padding: 0 2px 0 3px; letter-spacing: -0.03em; border-top: 0.6px solid #272727; white-space: nowrap; }
+.ps-layers svg { width: 7.5px; height: 7.5px; color: #bdbdbd; }
+.ps-layers i, .ps-layers img { display: grid; place-items: center; flex: none; width: 13px; height: 13px; border-radius: 1px; background: #232323; box-shadow: 0 0 0 0.5px #5a5a5a; font: 600 7.5px/1 Georgia, 'Times New Roman', serif; object-fit: cover; }
+.ps-layers .is-fill { background: #07070d; }
+.ps-layers .is-on { background: #55585c; color: #fff; }
+.ps-layers .is-lock { width: 6.5px; height: 6.5px; margin-left: auto; }
+.ps-next { position: absolute; z-index: 2; left: 66px; top: 149.5px; display: flex; align-items: center; gap: 6px; height: 14px; padding: 0 6px; border-radius: 4px; background: #3c3c3c; box-shadow: 0 0 0 0.5px #575757, 0 3px 9px rgb(0 0 0 / 0.5); font-size: 6.4px; font-weight: 500; white-space: nowrap; color: #e3e3e3; }
+.ps-next b { display: flex; align-items: center; gap: 2.5px; font-weight: 600; color: #fff; }
+.ps-next svg { width: 7.5px; height: 7.5px; }
+.vx-shot.is-poster { --shot-x: 73; --shot-y: 32; --shot-w: 63; --shot-h: 113; overflow: visible; border-radius: 0; box-shadow: 0 0 0 0.8px #3f9bff; }
+.vx-shot.is-poster img { border-radius: inherit; }
+.vx-shot.is-poster > i { position: absolute; width: 4px; height: 4px; background: #fff; box-shadow: 0 0 0 0.8px #3f9bff; transition: opacity 0.2s ease; }
+.vx-shot.is-poster > i:nth-of-type(1) { left: -2px; top: -2px; } .vx-shot.is-poster > i:nth-of-type(2) { right: -2px; top: -2px; }
+.vx-shot.is-poster > i:nth-of-type(3) { left: -2px; bottom: -2px; } .vx-shot.is-poster > i:nth-of-type(4) { right: -2px; bottom: -2px; }
+/* the bar of suggestions floats over the picture it is about */
+.is-photoshop .vx-ui:has(> .ps-next) { overflow: hidden; }
+
+/* ---- Higgsfield ---- */
+.is-higgsfield .vx-ui { background: #0f1113; font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #9a9fa6; }
+.hf-top { display: flex; align-items: center; gap: 6.5px; height: 18px; padding: 0 8px; font-size: 7px; font-weight: 500; }
+.hf-top img { width: 12px; height: 12px; margin-left: 3px; }
+.hf-top b { font-weight: 600; color: #d1fe17; }
+.hf-top em { margin-left: auto; color: #6d7279; }
+.hf-ask { position: absolute; left: 7px; right: 7px; bottom: 6px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 1px 6px; align-items: center; padding: 4px; border-radius: 9px; background: #1d2023; box-shadow: inset 0 0 0 0.6px rgb(255 255 255 / 0.08); }
+.hf-ask img { grid-row: 1 / 3; width: 28px; height: 23px; border-radius: 5px; object-fit: cover; }
+.hf-ask p { font-size: 7.4px; color: #f1f2f4; white-space: nowrap; }
+.hf-ask > span { grid-column: 2; display: flex; gap: 3px; }
+.hf-ask small { padding: 1.4px 4px; border-radius: 3.5px; background: #2c3034; font-size: 6.2px; font-weight: 500; }
+.hf-ask > b { grid-column: 3; grid-row: 1 / 3; align-self: stretch; display: grid; place-items: center; padding: 0 8px; border-radius: 6px; background: #d1fe17; font-size: 6.8px; font-weight: 750; letter-spacing: 0.02em; color: #0f1113; }
+.vx-shot.is-clip { background: #10151d; }
+.vx-shot.is-clip video { object-position: 50% 0; transition: translate 0.3s ease var(--d, 0s); }
+/* (up a little, so that the strip has nothing of the title under it) */
+.vx-problem[data-state='after'] .vx-shot.is-clip video { translate: 0 -8px; }
+.vx-shot.is-clip { --shot-x: 7; --shot-y: 18.5; --shot-w: 200; --shot-h: 74; border-radius: 6px; }
+
+/* ---- ElevenLabs ---- */
+.is-elevenlabs .vx-ui { font-family: 'Inter', -apple-system, system-ui, sans-serif; }
+.el-side { position: absolute; left: 0; top: 0; bottom: 0; width: 62px; padding: 7px 3px 0 5px; background: #fafafa; border-right: 0.6px solid #ececee; font-size: 7px; font-weight: 500; color: #6f6f76; }
+.el-side b { display: flex; align-items: center; gap: 1.4px; margin: 9px 0 6px 2px; font-size: 8px; font-weight: 700; letter-spacing: -0.03em; color: #0b0b0c; }
+.el-side b i { flex: none; width: 1.7px; height: 6px; background: currentColor; }
+.el-side b i + i { margin-right: 0.5px; }
+.el-side > span:not(.vx-lights) { display: flex; align-items: center; height: 12.5px; padding: 0 3px; border-radius: 4px; white-space: nowrap; }
+.el-side .vx-lights { padding-left: 1.5px; }
+.el-side .is-on { background: #ececee; color: #0b0b0c; }
+.el-main { position: absolute; left: 62px; top: 0; right: 0; bottom: 0; padding: 9px; }
+.el-voice { display: inline-flex; align-items: center; gap: 4px; height: 13px; padding: 0 6px 0 3px; border-radius: 7px; box-shadow: inset 0 0 0 0.7px #e1e1e4; font-size: 7.2px; font-weight: 600; }
+.el-voice i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #ffe3a8, #f39b57 36%, #7a4bd8 72%, #2b1a66); }
+.el-main p { margin-top: 6px; font-size: 9.2px; font-weight: 500; line-height: 1.34; letter-spacing: -0.03em; color: #0b0b0c; }
+.el-main > b { position: absolute; right: 9px; bottom: 27px; padding: 3.4px 6px; border-radius: 5px; background: #0b0b0c; font-size: 6.8px; font-weight: 600; white-space: nowrap; color: #fff; }
+.el-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-top: 0.6px solid #ececee; color: #0b0b0c; }
+.el-foot > i { display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: #0b0b0c; color: #fff; }
+.el-foot > i svg { width: 7px; height: 7px; }
+.el-foot small { font-size: 6.6px; color: #6f6f76; }
+.el-foot > u { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; background: #ececee; }
+
+/* ---- Suno ---- */
+.is-suno .vx-ui { background: #101012; font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #a5a5aa; }
+.su-side { position: absolute; left: 0; top: 0; bottom: 25px; width: 46px; padding: 7px 4px 0; border-right: 0.6px solid #232327; font-size: 7px; font-weight: 500; }
+.su-side .vx-lights { padding-left: 2.5px; }
+.su-side b { display: block; margin: 9px 0 7px 3px; font-size: 9.5px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; color: #fff; }
+.su-side > span:not(.vx-lights) { display: flex; align-items: center; gap: 4px; height: 14px; padding: 0 3px; border-radius: 4px; }
+.su-side svg { width: 7.5px; height: 7.5px; }
+.su-side .is-on { background: #232327; color: #fff; }
+.su-make { position: absolute; left: 46px; top: 0; bottom: 25px; width: 78px; padding: 7px 6px; border-right: 0.6px solid #232327; }
+.su-mode { display: flex; padding: 1.5px; border-radius: 8px; background: #1d1d21; font-size: 6.5px; font-weight: 500; }
+.su-mode > * { flex: 1; padding: 2.4px 0; border-radius: 7px; text-align: center; }
+.su-mode b { background: #35353b; font-weight: 600; color: #fff; }
+.su-style { height: 91px; margin-top: 6px; padding: 6px 7px; border-radius: 7px; background: #1d1d21; }
+.su-style small { font-size: 6.6px; font-weight: 600; color: #8d8d94; }
+.su-style p { margin-top: 4px; font-size: 8px; line-height: 1.42; color: #f4f4f5; }
+.su-go { position: absolute; left: 6px; right: 6px; bottom: 7px; display: flex; align-items: center; justify-content: center; gap: 3px; height: 18px; border-radius: 9px; background: radial-gradient(60% 180% at 62% 110%, #ff3d8b, transparent), linear-gradient(95deg, #ff9d1c, #ff5a2a 60%, #ff4b2b); font-size: 8px; font-weight: 700; color: #fff; }
+.su-go svg { width: 8px; height: 8px; }
+.su-list { position: absolute; left: 124px; top: 0; right: 0; bottom: 25px; padding: 7px 5px; }
+.su-list li { display: flex; align-items: center; gap: 5px; padding: 4px; border-radius: 6px; }
+.su-list .is-on { background: #1d1d21; }
+.su-list li > span { position: relative; flex: none; width: 27px; height: 36px; overflow: hidden; border-radius: 4px; }
+.su-list img { width: 100%; height: 100%; object-fit: cover; }
+.su-list i { position: absolute; right: 1.5px; bottom: 1.5px; padding: 0.6px 2px; border-radius: 2px; background: rgb(0 0 0 / 0.65); font: 600 5.4px/1.2 var(--mono); letter-spacing: -0.04em; color: #fff; }
+.su-list div { min-width: 0; }
+.su-list b { display: block; font-size: 7.8px; font-weight: 600; white-space: nowrap; color: #fff; }
+.su-list small { display: block; margin-top: 1px; overflow: hidden; font-size: 6.4px; line-height: 1.25; color: #8d8d94; }
+.su-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 5px; height: 25px; padding: 0 7px 0 5px; background: #19191c; border-top: 0.6px solid #2a2a2f; }
+.su-foot > img { width: 17px; height: 17px; border-radius: 3px; }
+.su-foot > span { margin-right: 3px; line-height: 1.2; }
+.su-foot b { display: block; font-size: 7px; font-weight: 600; white-space: nowrap; color: #fff; }
+.su-foot small { display: block; font-size: 6px; }
+.su-foot > svg { width: 7px; height: 7px; }
+.su-foot > i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; color: #101012; }
+.su-foot > i svg { width: 7.5px; height: 7.5px; }
+.su-foot > u { flex: 1; height: 2px; border-radius: 1px; background: #3a3a40; }
+.su-foot s { display: block; width: 38%; height: 100%; border-radius: 1px; background: #fff; }
+.su-foot em { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: #2e2e34; color: #fff; }
+
+/* ---- CapCut ---- */
+.is-capcut .vx-ui { background: #0c0c0d; color: #a9a9ad; }
+.cc-top { display: flex; align-items: center; gap: 3.5px; height: 15px; padding: 0 5px 0 7px; background: #19191b; font-size: 7px; }
+.cc-top .is-mark { width: 9px; height: 9px; margin-left: 5px; color: #fff; }
+.cc-top b { font-size: 7.4px; font-weight: 700; color: #fff; }
+.cc-top em { position: absolute; left: 50%; translate: -50% 0; font-weight: 500; color: #e9e9ea; }
+.cc-top u { display: flex; align-items: center; gap: 3px; height: 10.5px; margin-left: auto; padding: 0 7px; border-radius: 3px; background: #00c1cd; font-size: 6.8px; font-weight: 650; color: #fff; }
+.cc-top u svg { width: 7px; height: 7px; stroke-width: 1.4; }
+.cc-media { position: absolute; left: 3px; top: 17px; width: 206px; height: 60px; overflow: hidden; border-radius: 4px; background: #19191b; }
+.cc-tabs { display: flex; justify-content: space-between; padding: 3.5px 9px 2.5px; border-bottom: 0.6px solid #2a2a2d; font-size: 6.2px; line-height: 1.1; }
+.cc-tabs span { display: grid; justify-items: center; gap: 1.5px; }
+.cc-tabs svg { width: 8px; height: 8px; }
+.cc-tabs .is-on { color: #00d6e2; }
+.cc-bin { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 5px 6px 0; }
+.cc-bin > span { overflow: hidden; font-size: 5.8px; line-height: 1; text-align: center; white-space: nowrap; }
+.cc-bin :is(i, img) { display: grid; place-items: center; width: 100%; height: 21px; margin-bottom: 2.5px; border-radius: 2.5px; background: #2a2a2e; object-fit: cover; color: #a9a9ad; }
+.cc-bin .is-in { color: #00d6e2; }
+.cc-bin .is-in i { background: rgb(0 193 205 / 0.14); box-shadow: inset 0 0 0 0.6px rgb(0 214 226 / 0.6); color: #00d6e2; }
+.cc-bin .is-sound i { background: linear-gradient(135deg, #1b3f7c, #2f6bd0); color: #cfe0ff; }
+.cc-play { position: absolute; left: 211px; right: 3px; top: 17px; height: 60px; border-radius: 4px; background: #19191b; font-size: 6.2px; }
+.cc-play > small { position: absolute; left: 7px; top: 5px; font-size: 6.4px; font-weight: 600; color: #d6d6d8; }
+.cc-play > span { position: absolute; right: 8px; top: 24px; display: grid; justify-items: end; gap: 2px; font-family: var(--mono); font-size: 6px; letter-spacing: -0.03em; }
+.cc-play b { font-weight: 500; color: #00d6e2; }
+.cc-play svg { width: 9px; height: 9px; margin-top: 2px; color: #fff; }
+.cc-line { position: absolute; left: 3px; right: 3px; top: 79px; bottom: 3px; border-radius: 4px; background: #19191b; }
+.cc-tools { position: absolute; left: 6px; top: 4px; display: flex; gap: 6px; }
+.cc-tools svg { width: 7.5px; height: 7.5px; }
+.cc-rule { position: absolute; left: 54px; right: 26px; top: 3.5px; display: flex; justify-content: space-between; font: 5.4px/1 var(--mono); letter-spacing: -0.03em; color: #6d6d73; }
+.cc-track { position: absolute; left: 54px; right: 26px; border-radius: 2px; }
+.cc-track > span { position: relative; display: block; overflow: hidden; height: 100%; padding: 1px 3px; border-radius: 2px; font-size: 5.6px; font-weight: 500; line-height: 1.2; white-space: nowrap; color: rgb(255 255 255 / 0.9); }
+.cc-track.is-title { top: 12.5px; height: 8.5px; }
+.cc-track.is-title > span { width: 22%; background: #b5662a; line-height: 1.35; }
+.cc-track.is-clips { top: 22px; height: 18px; }
+.cc-track.is-clips > span { position: absolute; left: calc(var(--from) * 1%); width: calc((var(--to) - var(--from)) * 1% - 1px); top: 0; padding: 0.6px 3px; background: linear-gradient(#0f6b72, #0f6b72) 0 0 / 100% 7px no-repeat, url(../assets/case/vicino/desk/film-strip.webp) calc(var(--from) / (100 - (var(--to) - var(--from))) * 100%) 100% / calc(100 / (var(--to) - var(--from)) * 100%) 11.5px no-repeat; }
+.cc-track.is-voice { top: 41px; height: 11px; }
+.cc-track.is-voice > span { width: 47%; margin-left: 7%; background: #1d4f97; }
+.cc-track.is-song { top: 53px; height: 11px; }
+.cc-track.is-song > span { width: 99.500%; background: #2a3f8f; }
+.cc-track .vx-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 7px; stroke-width: 0.9; color: rgb(170 205 255 / 0.75); }
+.cc-head { position: absolute; left: calc(54px + (100% - 80px) * 0.52); top: 3px; bottom: 0; width: 0.9px; background: #fff; }
+.cc-head::before { content: ''; position: absolute; left: -2.3px; top: 0; width: 5.5px; height: 6px; border-radius: 1.2px 1.2px 3px 3px; background: #fff; }
+.vx-shot.is-film { --shot-x: 262; --shot-y: 20; --shot-w: 96; --shot-h: 54; border-radius: 2px; }
+
+/* ---- Slack ---- */
+.vx-app.is-slack { display: flex; align-items: center; gap: 6px; padding: 0 9px 0 6px; border-radius: 11px; background: rgb(250 252 252 / 0.9); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); transition: translate 0.55s var(--spring-settle), scale 0.52s var(--spring-settle), opacity 0.2s ease; }
+.is-slack > img { width: 24px; height: 24px; }
+.is-slack span { flex: 1; font-size: 7px; line-height: 1.32; color: #6c7074; }
+.is-slack b { font-size: 7.6px; font-weight: 700; color: #1d1d1f; }
+.is-slack small { font-size: 7px; }
+.is-slack em { display: block; font-size: 8.4px; font-weight: 500; white-space: nowrap; color: #1d1d1f; }
+.is-slack time { position: absolute; right: 9px; top: 5px; font-size: 6.4px; color: #8a8e92; }
+
+/* ==========================================================================
+   The pen: red ink with a paper edge to it, since what it is written over is
+   a screen and not a sheet
+   ========================================================================== */
+.vx-stage .vx-pen { position: absolute; z-index: 200; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; stroke: var(--pen); stroke-width: 2.2; }
+.vx-pen .is-edge { stroke: #fff; stroke-width: 6; }
+.vx-word {
+  position: absolute;
+  z-index: 201;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  font-family: var(--hand);
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--pen);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4.5px #fff;
+  pointer-events: none;
+}
+.vx-pen > g, .vx-word { transition: opacity 0.3s ease 0.5s; }
+.vx-pen g.is-off, .vx-word.is-off { opacity: 0; }
+.vx-problem:is(.is-telling, .is-peeking, [data-state='after']) :is(.vx-pen > g, .vx-word) { transition: opacity 0.14s ease; }
+.vx-problem:is(.is-peeking, [data-state='after']) :is(.vx-pen > g, .vx-word) { opacity: 0; }
+
+/* ---- the telling: what has not happened yet ---- */
+.vx-app.is-shut { opacity: 0; scale: 0.88; pointer-events: none; }
+.vx-app.is-slack.is-shut { translate: calc((var(--across) + 12) * 1px) calc(var(--y) * 1px); scale: 1; }
+.vx-problem.is-telling .vx-app:not(.is-slack) { transition: scale 0.42s var(--spring-pop), opacity 0.12s ease, box-shadow 0.2s ease; }
+.vx-problem.is-telling .vx-app.is-shut { transition: none; }
+/* Midjourney's four come up out of the blur, as its pictures do; and what is
+   brought into CapCut goes down on its tracks one after another */
+.is-midjourney :is(.mj-takes img, .vx-shot img) { transition: filter 0.7s ease 0.1s, scale 0.9s var(--ease) var(--d, 0s); }
+.is-midjourney.is-shut :is(.mj-takes img, .vx-shot img) { filter: blur(9px) saturate(0.5) brightness(1.2); transition: none; }
+.cc-track > span { transition: clip-path 0.5s var(--ease-rise) calc(0.5s + var(--n, 0) * 0.12s); clip-path: inset(0 0 0 0 round 2px); }
+.cc-track.is-voice { --n: 2; } .cc-track.is-song { --n: 3; } .cc-track.is-title { --n: 4; }
+.is-capcut.is-shut .cc-track > span { clip-path: inset(0 100% 0 0 round 2px); transition: none; }
+
+/* ==========================================================================
+   The Dock. Its icons are swelled by the script (--slip, --grow), a frame at
+   a time; what a tab does to it is only ever done to the pictures in them
+   ========================================================================== */
+.vx-dock {
+  position: absolute;
+  z-index: 190;
+  left: 50%;
+  bottom: 5px;
+  display: flex;
+  align-items: flex-end;
+  height: 38px;
+  padding: 0 6px 4.5px;
+  translate: -50% 0;
+}
+.vx-dock-plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  background: rgb(214 240 243 / 0.34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: inset 0 0 0 0.7px rgb(255 255 255 / 0.5), inset 0 1px 1px rgb(255 255 255 / 0.4), 0 8px 22px rgb(3 32 40 / 0.34);
+}
+.vx-dock > span {
+  position: relative;
+  width: 32px;
+  height: 30px;
+  translate: calc(var(--slip, 0) * 1px) 0;
+  scale: calc(1 + var(--grow, 0));
+  transform-origin: 50% 100%;
+  transition: width 0.6s var(--spring-settle);
+}
+.vx-dock img { position: absolute; left: 50%; top: 0; width: 30px; height: 30px; margin-left: -15px; transform-origin: 50% 100%; transition: scale 0.5s var(--spring-settle), opacity 0.25s ease; }
+/* the light under an app that is open does not grow with it */
+.vx-dock > .is-open::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 2.2px; height: 2.2px; margin-left: -1.1px; border-radius: 50%; scale: calc(1 / (1 + var(--grow, 0))); background: rgb(4 34 42 / 0.75); }
+.vx-dock hr { width: 0.8px; height: 26px; margin: 0 5px 1.5px; border: 0; background: rgb(4 34 42 / 0.28); }
+.vx-dock > span > i { position: absolute; right: 0; top: -1.5px; display: grid; place-items: center; min-width: 10.5px; height: 10.5px; border-radius: 6px; background: #ff3b30; font-size: 7px; font-weight: 600; letter-spacing: 0; color: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); }
+.vx-dock-tip {
+  position: absolute;
+  left: 0;
+  bottom: 40px;
+  padding: 3px 8px 3.4px;
+  border-radius: 6.5px;
+  translate: calc(var(--tip-x, 0) * 1px - 50%) calc(var(--tip-y, 0) * -1px);
+  background: rgb(240 247 248 / 0.96);
+  box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.12), 0 5px 14px rgb(3 32 40 / 0.34);
+  font-size: 8.6px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.vx-dock-tip::after { content: ''; position: absolute; left: 50%; bottom: -2.6px; width: 6px; height: 6px; margin-left: -3px; rotate: 45deg; border-radius: 0 0 1.2px 0; background: inherit; }
+.vx-dock-tip.is-on { opacity: 1; }
+/* ours is only there once it is wanted */
+.vx-dock .is-ours { width: 0; }
+.vx-dock .is-ours img { scale: 0; opacity: 0; }
+.vx-dock .is-ours::after { opacity: 0; }
+.vx-dock .is-bin img { transition: opacity 0.3s ease; }
+.vx-dock .is-bin img:last-of-type { opacity: 0; }
+
+/* ---- the hand ---- */
+.vx-cursor { position: absolute; z-index: 300; left: 0; top: 0; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.vx-cursor > svg { width: 14px; height: 20px; fill: #0b0c0e; stroke: #fff; stroke-width: 1.3; filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.35)); }
+.vx-load { position: absolute; left: 9px; top: 11px; display: block; opacity: 0; scale: 0.6; transform-origin: 0 0; transition: opacity 0.15s ease, scale 0.3s var(--spring-pop); }
+.vx-load img { width: 40px; height: 25px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px #fff, 0 6px 14px rgb(0 0 0 / 0.4); }
+.vx-load em { display: none; padding: 3px 7px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.14), 0 6px 14px rgb(0 0 0 / 0.3); font-size: 7.6px; white-space: nowrap; }
+.vx-cursor.has-words em { display: block; } .vx-cursor.has-words img { display: none; }
+.vx-cursor.is-full .vx-load { opacity: 1; scale: 1; }
+
+/* ==========================================================================
+   The board
+   ========================================================================== */
+.vx-board {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 22px;
+  width: 720px;
+  height: 452px;
+  overflow: hidden;
+  border-radius: 11px;
+  background-color: #eef3f3;
+  background-image: radial-gradient(circle, rgb(15 23 42 / 0.17) 0.7px, transparent 0.95px);
+  background-size: 28px 28px;
+  background-position: 10px 14px;
+  box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.26), 0 3px 8px rgb(3 32 40 / 0.2), 0 22px 44px rgb(3 32 40 / 0.46);
+  font-family: var(--face);
+  letter-spacing: -0.01em;
+  color: #1d2327;
+  opacity: 0;
+  scale: 0.5;
+  transform-origin: 43% 104%;
+  pointer-events: none;
+  transition: opacity 0.25s ease, scale 0.4s var(--ease-rise);
+}
+.vx-board > * { position: absolute; }
+.vx-board > .vx-lights { left: 10px; top: 9.5px; }
+.vx-board-name { left: 47px; top: 5px; display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; }
+.vx-board-name svg { width: 13px; height: 13px; stroke-width: 1.9; }
+.vx-board-name .is-down { width: 8px; height: 8px; stroke-width: 1.2; color: #68747a; }
+.vx-board-acts { right: 11px; top: 6px; display: flex; gap: 5px; font-size: 7.8px; font-weight: 600; color: #7b8389; }
+.vx-board-acts em { display: flex; align-items: center; gap: 3px; height: 15px; padding: 0 7px; border-radius: 5px; background: rgb(255 255 255 / 0.5); box-shadow: inset 0 0 0 0.7px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.05); }
+.vx-board-acts svg { width: 8.5px; height: 8.5px; stroke-width: 1.4; }
+.vx-board-acts .is-cost svg { color: #0d7685; }
+.vx-board-acts .is-run { background: #f0fdff; box-shadow: inset 0 0 0 0.8px #9cebf3, 0 2px 6px rgb(15 23 42 / 0.05); color: #0d7685; }
+/* the rail stands at the middle of the board's left edge, whatever its
+   height. It and the bar at the foot are Canvas's own, piece for piece, at a
+   little over half their size */
+.vx-board-rail { left: 12px; top: 50%; display: grid; justify-items: center; gap: 4.4px; width: 35px; padding: 5.5px 0; border-radius: 10px; background: #fff; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.08), 0 2px 7px rgb(15 23 42 / 0.09); translate: 0 -50%; }
+.vx-board-rail i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7.2px; color: #5f6369; }
+.vx-board-rail svg { width: 12.5px; height: 12.5px; stroke-width: 2; }
+.vx-board-rail .is-add { background: #141416; color: #fff; }
+.vx-board-rail .is-add svg { stroke-width: 2.8; }
+.vx-board-rail .is-agent { background: linear-gradient(to bottom right, #3b82f6, #8b5cf6); box-shadow: 0 1px 6px rgb(139 92 246 / 0.5); color: #fff; }
+.vx-board-rail hr { width: 15.5px; height: 0.7px; margin: 2px 0; border: 0; background: rgb(15 23 42 / 0.14); }
+.vx-board-rail .is-me { border-radius: 50%; background: #e5fbff; box-shadow: inset 0 0 0 0.7px rgb(15 23 42 / 0.12); font-size: 9.6px; font-weight: 700; color: #0d7685; }
+.vx-board-map { left: 12px; bottom: 11px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 6.6px; background: #fff; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.08), 0 3px 9px rgb(15 23 42 / 0.07); color: #5f6369; }
+.vx-board-map svg { width: 9.5px; height: 9.5px; stroke-width: 1.4; }
+.vx-board-foot { left: 50%; bottom: 9px; display: flex; align-items: center; gap: 2.2px; translate: -50% 0; padding: 4px 6.5px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.08), 0 8px 10px rgb(15 23 42 / 0.08), 0 1px 1px rgb(15 23 42 / 0.05); white-space: nowrap; }
+.vx-board-foot i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #5f6369; }
+.vx-board-foot svg { width: 10px; height: 10px; stroke-width: 2; }
+.vx-board-foot hr { width: 0.7px; height: 13px; margin: 0 2.2px; border: 0; background: rgb(15 23 42 / 0.14); }
+.vx-board-foot .is-on { background: #f0fdff; color: #0d7685; }
+.vx-board-foot .is-idle { color: #bdbdbd; opacity: 0.7; }
+.vx-board-foot b { display: flex; align-items: center; gap: 2.5px; padding: 0 6px; font-size: 8px; font-weight: 550; }
+.vx-board-foot b svg { width: 6px; height: 6px; }
+
+/* a card: what each window turns into */
+.vx-card { font-family: var(--face); letter-spacing: -0.01em; }
+.vx-card-top { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; }
+.vx-card-top i { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 5.3px; background: var(--t); box-shadow: inset 0 0 0 0.7px color-mix(in srgb, var(--g) 12%, transparent); color: var(--g); }
+.vx-card-top svg { width: 10.5px; height: 10.5px; stroke-width: 1.5; }
+.vx-card.is-audio .vx-card-top svg { stroke-width: 2; }
+.vx-card-top b { font-size: 9.6px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.vx-card-top small { padding: 1.2px 5px; border-radius: 5px; background: color-mix(in srgb, var(--t), #fff 20%); font-size: 7.2px; font-weight: 600; white-space: nowrap; color: var(--g); }
+.vx-card.is-text { --t: rgb(155 156 241 / 0.18); --g: #5557d6; }
+.vx-card.is-image { --t: rgb(139 214 217 / 0.26); --g: #17838a; }
+.vx-card.is-video { --t: rgb(255 179 102 / 0.24); --g: #b9620f; }
+.vx-card.is-audio { --t: rgb(188 198 204 / 0.32); --g: #55636b; }
+.vx-card:is(.is-text, .is-audio) p { margin: 0 7px; border-radius: 8px; background: #f7f9f9; box-shadow: inset 0 0 0 0.7px rgb(15 23 42 / 0.09); }
+.vx-card.is-text p { height: calc(100% - 35px); padding: 7px 4px 7px 8px; font-size: 8.4px; letter-spacing: -0.03em; line-height: 1.5; color: #3b4348; }
+.vx-card.is-audio p { display: flex; align-items: center; gap: 7px; height: calc(100% - 35px); padding: 0 10px 0 8px; color: #55636b; }
+.vx-card.is-audio u { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1d2327; color: #fff; }
+.vx-card .vx-wave { height: 18px; stroke-width: 1.7; }
+.vx-card.is-audio p small { font-size: 7.4px; font-weight: 600; }
+/* a clip on the board has its length in one corner and its film along the foot */
+.vx-shot.is-clip > :is(small, u) { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
+.vx-shot.is-clip > small { right: 5px; top: 5px; padding: 1.4px 5px; border-radius: 99px; background: rgb(15 23 42 / 0.55); font: 600 6.4px/1.3 var(--face); color: rgb(255 255 255 / 0.92); }
+.vx-shot.is-clip > u { inset: auto 0 0; display: flex; align-items: center; justify-content: space-evenly; height: 8.6px; background: rgb(15 23 42 / 0.78); text-decoration: none; }
+.vx-shot.is-clip s { width: 8px; height: 4px; border-radius: 1.3px; background: rgb(255 255 255 / 0.85); }
+.vx-problem[data-state='after'] .vx-shot.is-clip > :is(small, u) { opacity: 1; transition: opacity 0.3s ease calc(var(--d) + 0.4s); }
+/* the handles */
+.vx-dot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--y) * 1px);
+  width: 6.5px;
+  height: 17px;
+  border-radius: 4px;
+  translate: 0 -50%;
+  scale: 0;
+  background: var(--p);
+  box-shadow: 0 0 0 1.3px #fff, 0 2px 5px rgb(15 23 42 / 0.18);
+  pointer-events: none;
+  transition: scale 0.15s ease;
+}
+.vx-dot.is-in { left: -3.2px; }
+.vx-dot.is-out { right: -3.2px; }
+.vx-dot.is-free { background: #fff; box-shadow: inset 0 0 0 1.3px var(--p), 0 2px 5px rgb(15 23 42 / 0.16); }
+
+.vx-stage .vx-links { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vx-links .vx-wire { stroke-width: 1.9; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s ease, opacity 0.15s ease; }
+.vx-links .vx-spark { stroke-width: 2.6; }
+
+/* ==========================================================================
+   Going over
+   ========================================================================== */
+.vx-problem[data-state='after'] .vx-board { opacity: 1; scale: 1; transition: opacity 0.18s ease, scale 0.7s var(--spring-settle); }
+.vx-problem[data-state='after'] .vx-app { --x: var(--a-x); --y: var(--a-y); --w: var(--a-w); --h: var(--a-h); z-index: 3; border-radius: 12px; box-shadow: 0 0 0 0.7px rgb(15 23 42 / 0.09), 0 2px 7px rgb(15 23 42 / 0.09), 0 0 0 transparent; }
+.vx-app.is-chatgpt { --d: 0.05s; } .vx-app.is-midjourney { --d: 0.09s; } .vx-app.is-photoshop { --d: 0.15s; } .vx-app.is-higgsfield { --d: 0.13s; }
+.vx-app.is-elevenlabs { --d: 0.17s; } .vx-app.is-suno { --d: 0.21s; } .vx-app.is-capcut { --d: 0.25s; }
+.vx-problem[data-state='after'] .vx-app:has(> .vx-card) > .vx-shot { --shot-x: 7; --shot-y: 28; --shot-w: calc(var(--w) - 14); --shot-h: calc(var(--h) - 35); border-radius: 8px; box-shadow: 0 0 0 0 transparent; }
+
+.vx-problem[data-state='after'] .vx-shot.is-key img { scale: 1; }
+.vx-problem[data-state='after'] .vx-shot > i { opacity: 0; }
+.vx-problem[data-state='after'] .vx-app:has(> .vx-card) > .vx-ui { opacity: 0; }
+.vx-problem[data-state='after'] .vx-card { opacity: 1; transition-delay: calc(var(--d) + 0.2s); }
+/* what a board has no use for goes into the card its work is on, or the wire
+   it stood in for */
+.vx-problem[data-state='after'] .vx-app:is(.is-finder, .is-slack, .is-photoshop, .is-capcut) { opacity: 0; pointer-events: none; transition: translate 0.55s var(--ease-rise), scale 0.55s var(--ease-rise), opacity 0.25s ease 0.06s; }
+.vx-problem[data-state='after'] .vx-app:is(.is-finder, .is-photoshop, .is-capcut) { scale: 0.2; }
+.vx-problem[data-state='after'] .vx-dot { scale: 1; transition: scale var(--t-pop) var(--spring-pop) calc(var(--d, 0s) + 0.5s); }
+.vx-problem[data-state='after'] .vx-links .vx-wire { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s var(--ease-rise) calc(0.75s + var(--k) * 0.22s), opacity 0.1s linear calc(0.75s + var(--k) * 0.22s); }
+.vx-problem[data-state='after'].is-running .vx-spark { animation: vx-spark 3s cubic-bezier(0.45, 0, 0.4, 1) calc(1.5s + var(--k) * 0.7s) infinite; }
+.vx-problem[data-state='after'] .vx-dock > span:not(.is-kept, .is-ours) { width: 0; }
+.vx-problem[data-state='after'] .vx-dock > span:not(.is-kept, .is-ours) img { scale: 0; opacity: 0; }
+.vx-problem[data-state='after'] .vx-dock > span:not(.is-kept, .is-ours)::after { opacity: 0; }
+.vx-problem[data-state='after'] .vx-dock .is-ours { width: 32px; }
+.vx-problem[data-state='after'] .vx-dock .is-ours img { scale: 1; opacity: 1; }
+.vx-problem[data-state='after'] .vx-dock .is-ours::after { opacity: 1; }
+.vx-problem[data-state='after'] .vx-dock > span > i { display: none; }
+.vx-problem[data-state='after'] .vx-dock .is-bin img { opacity: 0; }
+.vx-problem[data-state='after'] .vx-dock .is-bin img:last-of-type { opacity: 1; }
+
+/* ==========================================================================
+   Pointed at
+   ========================================================================== */
+.vx-problem .vx-app:is(.is-near, .is-peeked) { z-index: calc(100 + var(--turn, 0)); transition-delay: 0s; }
+/* from the Dock, it comes right up and the rest goes dim */
+.vx-app.is-peeked { --big: 1.5; scale: var(--big); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 4px 10px rgb(2 22 30 / 0.24), 0 30px 60px rgb(2 22 30 / 0.6); }
+.vx-app.is-peeked.is-capcut { --big: 1.42; }
+.vx-problem.is-peeking .vx-stage::before { opacity: 1; }
+.vx-problem.is-peeking .vx-app:not(.is-peeked)::after { opacity: 1; }
+/* (the light goes on in it at once, and off in the others in their own time) */
+.vx-app.is-peeked::after { transition-duration: 0.12s; }
+.vx-problem.is-peeking .vx-app:not(.is-peeked) { scale: 0.985; }
+.vx-problem.is-peeking .vx-loose { opacity: 0.6; }
+.vx-loose { transition: opacity 0.3s ease; }
+/* on the board, a card comes up off it and what it is wired to stays lit */
+.vx-problem[data-state='after'] .vx-app.is-near { scale: 1.07; box-shadow: 0 0 0 1.4px var(--w-hold, #8bd6d9), 0 4px 10px rgb(15 23 42 / 0.1), 0 16px 32px rgb(15 23 42 / 0.2); }
+.vx-app:is(.is-chatgpt, .is-elevenlabs) { --w-hold: var(--w-text); }
+.vx-app.is-higgsfield { --w-hold: var(--w-video); }
+.vx-app.is-suno { --w-hold: var(--w-audio); }
+.vx-problem.is-tracing .vx-links .vx-wire { transition: opacity 0.2s ease, stroke-width 0.2s ease; stroke-width: 2.8; }
+.vx-problem.is-tracing .vx-links .is-far { opacity: 0.22; stroke-width: 1.9; }
+.vx-problem.is-tracing .vx-links .vx-spark.is-far { opacity: 0; }
+
+/* ==========================================================================
+   The notes: what is going on, on a square of sticky paper, one for before
+   and one for after. They are stuck to the same place on the monitor's right
+   edge, where there is only wallpaper under them, and hang out into the
+   margin. The one that is not up is in the hand: a little off the screen,
+   nearer, and gone. Only the paper moves; what is written on it stays put.
+   (--n: the note's own unit)
+   ========================================================================== */
+.vx-notes { --n: var(--u); position: absolute; z-index: 5; left: calc(100% - 27 * var(--n)); top: calc(92 * var(--n)); display: grid; grid-template-columns: minmax(0, 1fr); width: calc(226 * var(--n)); }
+.vx-note {
+  --a: #ffe97f; --b: #fff1a0; --c: #ffe069; --lit: #fffadb; --mark: #c93d28; --lean: 2.6deg;
+  position: relative;
+  isolation: isolate;
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: space-between;
+  gap: calc(9 * var(--n));
+  min-height: calc(232 * var(--n));
+  padding: calc(18 * var(--n)) calc(15 * var(--n)) calc(22 * var(--n)) calc(17 * var(--n));
+  font-family: var(--hand);
+  font-size: calc(18 * var(--n));
+  line-height: 1.14;
+  letter-spacing: 0;
+  color: #35312a;
+  transform-origin: 40% 0;
+  rotate: var(--lean);
+  transition: opacity 0.16s ease 0.14s, translate 0.5s var(--spring-settle) 0.14s, scale 0.5s var(--spring-settle) 0.14s, rotate 0.6s var(--spring-settle) 0.14s;
+}
+.vx-note.is-now { --a: #aeeae8; --b: #cbf6f3; --c: #97e0df; --lit: #f0fefd; --mark: #11707b; --lean: -2.2deg; }
+.vx-problem:not([data-state='after']) .vx-note.is-now, .vx-problem[data-state='after'] .vx-note.is-was {
+  opacity: 0;
+  visibility: hidden;
+  translate: calc(20 * var(--n)) calc(-24 * var(--n));
+  scale: 1.1;
+  rotate: calc(var(--lean) + 9deg);
+  transition: opacity 0.2s ease, translate 0.26s ease-in, scale 0.26s ease-in, rotate 0.26s ease-in, visibility 0s 0.26s;
+}
+/* the paper: flat where its glue is, along the top, and lifting off at the
+   foot, more at the one corner than the other */
+.vx-note-paper { position: absolute; z-index: -1; inset: 0; }
+.vx-note-paper::before { content: ''; position: absolute; left: 3%; right: 3%; bottom: calc(12 * var(--n)); height: 40%; border-radius: 50% / 12%; rotate: 2.4deg; transform-origin: 0 100%; box-shadow: 0 calc(13 * var(--n)) calc(15 * var(--n)) rgb(14 32 38 / 0.42); }
+.vx-note-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1px 1px calc(46 * var(--n)) calc(5 * var(--n)) / 1px 1px calc(8 * var(--n)) calc(3 * var(--n));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .1 -.02'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60% at 100% 100%, color-mix(in srgb, var(--lit), transparent 25%), transparent 46%),
+    linear-gradient(176deg, var(--c), var(--a) 15%, var(--b) 58%, var(--a) 88%, var(--c));
+  box-shadow: 0 1px 2px rgb(40 40 20 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(255 255 255 / 0.4);
+}
+.vx-note p { margin: 0; text-wrap: pretty; }
+.vx-note .vx-note-name { font-size: calc(22.6 * var(--n)); line-height: 1; white-space: nowrap; color: var(--mark); }
+.vx-note-art { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vx-note-art .is-line { stroke: var(--mark); stroke-width: 1.9; }
+.vx-note-art .is-box { fill: var(--lit); stroke: currentColor; stroke-width: 1.7; }
+.vx-note-art .is-play { fill: var(--mark); }
+.vx-note u { position: relative; text-decoration: none; white-space: nowrap; color: var(--mark); }
+.vx-note u svg { position: absolute; left: 0; bottom: calc(-5 * var(--n)); width: 100%; height: calc(6 * var(--n)); overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.vx-note u path { vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: reduce) { .vx-note.vx-note { translate: 0 0; scale: 1; rotate: var(--lean); transition: opacity 0.2s ease, visibility 0.2s; } }
+/* no room beside the monitor: it hangs from the foot of it instead */
+@media (max-width: 1179px) {
+  .vx-notes { --n: 1.08px; position: relative; left: auto; top: auto; margin: -7px 5% 0 auto; }
+  /* (on the frame only: the Dock over it is there to be tapped) */
+  .vx-note { --lean: 1.6deg; }
+  .vx-note.is-now { --lean: -1.4deg; }
+  .vx-mac-screen { --room: 736; }
+}
+
+/* ---- a phone: the same windows in an upright pile, 400 across ---- */
+.is-portrait { display: none; }
+@container lane (max-width: 540px) {
+  .vx-problem > .cs-chapter, .vx-mac { --wide: 100cqw; width: min(100%, 430px); }
+  /* (no room for the tabs beside the name, so they are under it) */
+  .vx-problem .cs-chapter + .vx-mac { margin-top: 54px; }
+  .vx-tabs { --foot: 8px; --turned: 10px; --in: 3px; right: 22px; height: 36px; }
+  .vx-mac-screen { --across: 400; --down: 800; --room: 392; border-width: 6px; border-radius: 22px; background-size: auto 100%; background-position: 34% 0; }
+  .is-landscape { display: none; }
+  .is-portrait { display: block; }
+  .vx-bar { gap: 8px; padding: 0 9px; }
+  .vx-bar > span:not(.is-right):nth-of-type(n + 3) { display: none; }
+  .vx-bar .is-right svg { display: none; }
+  .vx-bar::after { width: 78px; margin-left: -39px; }
+  .vx-dock { padding-inline: 4px; }
+  .vx-dock > span { width: 30px; }
+  .vx-dock img { width: 28.5px; height: 28.5px; margin-left: -14.25px; top: 1.5px; }
+  .vx-dock hr { margin-inline: 3px; }
+  .vx-problem[data-state='after'] .vx-dock .is-ours { width: 30px; }
+  .vx-loose { display: none; }
+
+  .vx-app { --x: var(--tb-x); --y: var(--tb-y); --w: var(--tb-w); --h: var(--tb-h); z-index: var(--lift, var(--tb-z)); }
+  .vx-problem[data-state='after'] .vx-app { --x: var(--ta-x); --y: var(--ta-y); --w: var(--ta-w); --h: var(--ta-h); }
+  .vx-dot { top: calc(var(--ty, var(--y)) * 1px); }
+  .vx-board { left: 6px; top: 21px; width: 388px; height: 732px; transform-origin: 34% 104%; }
+  .vx-board :is(.vx-board-rail, .vx-board-map) { display: none; }
+  .vx-board-acts { right: 10px; }
+  .vx-board-acts em:not(.is-run) { display: none; }
+  .vx-word { left: calc(var(--tx) * 1px); top: calc(var(--ty) * 1px); font-size: 17px; }
+  /* CapCut's player is narrower, and its film goes further to the left */
+  .cc-play > small { display: none; }
+  .vx-shot.is-film { --shot-x: 226; }
+  .vx-app.is-peeked { --big: 1.62; }
+  .vx-app.is-peeked:is(.is-midjourney, .is-finder) { --big: 1.42; }
+  .vx-app.is-peeked.is-capcut { --big: 1; }
+}

@@ -356,8 +356,17 @@ them saying where they go.
     `tools/pantry-app.sh` rebuilds everything the page takes from the
     app's repository.
   - Vicino's hero board runs when **Run the board** is pressed (the
-    replica's own Run). The two ways to build play out as they come into
-    view. The System chapter reads Canvas for its rules, and numbers
+    replica's own Run). The Problem, after the overview, is one launch on
+    one Mac: before Vicino it goes through seven real apps, each drawn in
+    the page, and after it is five cards on one board. Two tabs on the
+    monitor turn it over, and with it the sticky note on its side that
+    says what is going on; the first time it is seen the job is worked
+    through once, an app at a time, until somebody touches it, pressing a
+    tab plays its side again, and an app pointed at in the Dock comes
+    right up (`css/vicino-desk.css`,
+    `js/vicino-desk.js`, pictures in `assets/case/vicino/desk/`, linked
+    from `vicino.html` alone). The two ways to build play out as they come
+    into view. The System chapter reads Canvas for its rules, and numbers
     none of them: a rule is pointed at where it stands and named. The
     board is drawn again, large, with a handle for every wire as Canvas
     draws them, and a cursor reads it a rule at a time, selecting each part
