@@ -65,17 +65,44 @@
 .intro-menu { position: absolute; display: grid; place-items: center; background: #fffec9; }
 .intro-menu svg { flex: none; overflow: visible; }
 .intro-menu line { stroke-dasharray: 1; }
-.intro-prompt { position: absolute; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(30 30 30 / 0.1); }
+.intro-prompt { position: absolute; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(30 30 30 / 0.1); will-change: transform; }
 .intro-prompt > * { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; }
+.intro-prompt > .intro-wash { inset: 0; translate: none; }
 .intro-hint { font-size: 17px; line-height: var(--lh); color: var(--ink-2); }
 .intro-chip { display: flex; align-items: center; gap: 1px; font-size: 16px; line-height: 1; }
 .intro-chip svg { width: 13.12px; height: 13.12px; color: var(--ink-2); }
 .intro-send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(30 30 30 / 0.06); color: var(--ink-4); }
 .intro-send svg { width: 58%; height: 58%; }
 
-/* Toss: what falls in */
-.intro-thing {
+/* Autocorrect: the keyboard, the line, and the finger that puts it right */
+.intro-key, .intro-callout, .intro-guess, .intro-typed, .intro-revert, .intro-thing { letter-spacing: var(--track); }
+.intro-key {
   position: absolute; left: 0; top: 0; display: grid; place-items: center;
-  letter-spacing: var(--track); line-height: 1; white-space: nowrap; will-change: transform;
+  border-radius: 11px; font-size: 21px; line-height: 1; will-change: transform;
 }
+.intro-key.is-small { font-size: 16px; }
+.intro-key svg { width: 21px; height: 21px; }
+.intro-callout {
+  position: absolute; left: 0; top: 0; z-index: 8; display: grid; place-items: center;
+  border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgb(30 30 30 / 0.1);
+  font-size: 32px; line-height: 1; transform-origin: 50% 100%; will-change: transform, opacity;
+}
+.intro-guess { position: absolute; display: grid; place-items: center; border-radius: 10px; font-size: 17px; line-height: 1; color: var(--ink-3); }
+.intro-rule { position: absolute; width: 1px; background: rgb(30 30 30 / 0.12); }
+.intro-typed { position: absolute; left: 0; top: 0; line-height: var(--lh); white-space: pre; transform-origin: 0 0; }
+.intro-cursor { position: absolute; background: var(--ink); }
+.intro-under { position: absolute; z-index: -1; border-radius: 9px; background: #a9cbf8; }
+.intro-revert {
+  position: absolute; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 17px 0 13px;
+  border-radius: 23px; background: #fff; box-shadow: 0 0 0 1px rgb(30 30 30 / 0.1);
+  font-size: 21px; line-height: 1; white-space: nowrap; transform-origin: 50% 0; will-change: transform, opacity;
+}
+.intro-revert svg { width: 18px; height: 18px; color: var(--ink-2); }
+.intro-finger {
+  position: absolute; left: -23px; top: -23px; z-index: 30; width: 46px; height: 46px; border-radius: 50%; will-change: transform, opacity;
+  background: rgb(68 67 67 / 0.16); box-shadow: inset 0 0 0 1.5px rgb(68 67 67 / 0.14);
+}
+
+/* Toss: what falls in */
+.intro-thing { position: absolute; left: 0; top: 0; display: grid; place-items: center; line-height: 1; white-space: nowrap; will-change: transform; }
 .intro-thing svg { display: block; overflow: visible; }

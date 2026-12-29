@@ -19,8 +19,9 @@
 // is the composer's own, blinking from lit. They were worked out in
 // explorations/landing-intros.html, and the numbers here are those.
 //
-// A phone has two, Unfold and Toss, made for its own shape. They are in
-// js/intro-phone.js, and are chosen and played from here.
+// A phone has three, Unfold, Autocorrect and Toss, made for its own shape
+// and for thumbs. They are in js/intro-phone.js, and are chosen and played
+// from here.
 //
 // Only where they were made for: Home, opened fresh at the top (not a
 // reload's restored conversation, nor a way back from a case study), on a
@@ -32,8 +33,8 @@
 // plays, and a wheel, a trackpad or a scrolling key does nothing until it
 // is over. (On a phone a swipe is a touch, so it cuts the intro short and
 // scrolls the page.) ?intro=typed (or chorus, blocks, pills) asks for one,
-// and ?intro=off for none; ?intro=unfold (or toss) asks for one of the
-// phone's, in any window as narrow as a phone.
+// and ?intro=off for none; ?intro=unfold (or autocorrect, toss) asks for one
+// of the phone's, in any window as narrow as a phone.
 
 import { playEntrance } from './entrance.js';
 import { reduced } from './motion.js';
@@ -930,7 +931,7 @@ const IDEAS = [
 const names = (ideas) => ideas.map((idea) => idea.title.toLowerCase());
 const NAMES = names(IDEAS), PHONES = names(PHONE);
 // as narrow as a phone, which is all one asked for by name needs; and a
-// phone itself, held upright, and tall enough for a pile
+// phone itself, held upright, with the room for a keyboard on its glass
 const NARROW = '(max-width: 600px)';
 const HELD = `${NARROW} and (min-height: 480px) and (orientation: portrait) and (hover: none) and (pointer: coarse)`;
 
@@ -960,12 +961,10 @@ function choose() {
   const nav = performance.getEntriesByType('navigation')[0];
   if (nav && nav.type === 'back_forward') return no('back or forward');
   try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return no('came from another page of the site'); } catch { /* no referrer */ }
-  // any of them, but not the one this browser saw last time, as long as that
-  // leaves a choice: a phone has only two, which would just take turns
+  // any of them, but not the one this browser saw last time
   let last = null;
   try { last = localStorage.getItem('intro.last'); } catch { /* private mode */ }
-  const all = phone ? PHONES : NAMES, rest = all.filter((n) => n !== last);
-  const pool = rest.length > 1 ? rest : all;
+  const pool = (phone ? PHONES : NAMES).filter((n) => n !== last);
   const pick = pool[Math.floor(Math.random() * pool.length)];
   try { localStorage.setItem('intro.last', pick); } catch { /* private mode */ }
   return pick;
