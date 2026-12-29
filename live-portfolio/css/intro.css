@@ -28,6 +28,9 @@
   background: var(--pastel-ink);
 }
 
+/* Chorus: the canvas it is all drawn on */
+.intro-sheet { position: absolute; left: 0; top: 0; }
+
 /* Blocks: the washes, and the drawings in some of them */
 .intro-block { position: absolute; z-index: 12; }
 .intro-art { position: absolute; z-index: 14; color: var(--pastel-ink); }

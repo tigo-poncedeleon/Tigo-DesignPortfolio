@@ -5,10 +5,12 @@
 //   Typed    a line typed in the middle of the page, a slip on "design"
 //            caught and fixed, then a pointer in from the right edge that
 //            selects it all and deletes it; the caret curves down home
-//   Chorus   carets peel off the composer's, say hello across the page in
-//            twelve languages, and stream back into it
-//   Blocks   the same, in blocks of nine pastels, most with a drawing
-//            instead of a word; each block folds back into its caret
+//   Chorus   carets peel off the composer's and open into hello in eight
+//            languages, each in lettering of its own, which lock into one
+//            block; then they stream back into it (js/intro-chorus.js)
+//   Blocks   carets peel off the same way, and open blocks of nine pastels,
+//            most with a drawing instead of a word; each block folds back
+//            into its caret
 //   Pills    pills of every colour say hello, then draw in to the caret
 //
 // Every one ends exactly on the page as it is, and hands over to the site's
@@ -36,6 +38,7 @@
 import { playEntrance } from './entrance.js';
 import { reduced } from './motion.js';
 import { C, SITE, bezier, curve, clamp, h, seeded } from './intro-kit.js';
+import { chorus } from './intro-chorus.js';
 import { PHONE, lay } from './intro-phone.js';
 
 /* ---- the intro's own clock: everything it starts is pinned to one start
@@ -454,21 +457,20 @@ const ART = {
 //   erase: 'hold'   backspace held down, the key repeat taking it back
 //          'select' ⌘A, a flash of the site's blue, and one delete
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-function chorus(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger = 62 } = {}) {
+function carets(H, voices, { erase = 'hold', pace = [50, 60], seed = 3, stagger = 62 } = {}) {
   const W = innerWidth, Ht = innerHeight;
   const fs = parseFloat(getComputedStyle(H.composer).fontSize);
   const target = rect(H.caret);
-  const inks = ['#f08a45', '#e8739d', '#8f86ee', '#4eaee0', '#5bb782'];
   const rnd = seeded(seed);
   const SPLIT = 620;
-  const vs = voices.map(([text, cx, cy, m, ink, tile, art], i) => {
+  const vs = voices.map(([text, cx, cy, m, ink, tile, art]) => {
     // in a block, the word is kept to four fifths of the block's width
     let F = fs * m;
     if (tile && text) { const m0 = measurer(fs); F = Math.min(F, fs * tile.w * 0.8 / m0(text)); m0.done(); }
     const lineH = F * 1.1944, caretTop = F * 0.2676;
     const meas = measurer(F), w = meas(text);
     const L = Math.round(cx * W - w / 2), T = Math.round(cy * Ht - lineH / 2);
-    return { text, F, lineH, caretTop, meas, L, T, tile, art, ink: ink || inks[i % inks.length], d: Math.hypot(L - target.left, T + caretTop - target.top) };
+    return { text, F, lineH, caretTop, meas, L, T, tile, art, ink, d: Math.hypot(L - target.left, T + caretTop - target.top) };
   });
   // they peel off nearest first, and come home nearest first
   const order = [...vs].sort((a, b) => a.d - b.d);
@@ -799,14 +801,10 @@ const IDEAS = [
   {
     title: 'Chorus',
     play(H) {
-      // a composition, not a scatter: one large voice in the middle, the
-      // rest smaller and set around it, clear of the name, the menu and the composer
-      chorus(H, [
-        ['Hello', 0.50, 0.47, 2.5], ['Hola', 0.16, 0.33, 1.6], ['Bonjour', 0.79, 0.30, 1.45],
-        ['Ciao', 0.85, 0.63, 1.8], ['Olá', 0.27, 0.60, 1.35], ['Hallo', 0.60, 0.76, 1.15],
-        ['Hej', 0.38, 0.24, 1.1], ['こんにちは', 0.63, 0.19, 1.0], ['안녕하세요', 0.27, 0.88, 1.0],
-        ['你好', 0.47, 0.90, 1.3], ['Привет', 0.13, 0.75, 1.2], ['Γεια σου', 0.70, 0.52, 1.05],
-      ]);
+      const { show, first, last } = chorus(stage, H.caret);
+      draw(show);
+      H.light(first, last);
+      entrance(H, last - 640);
     },
   },
 
@@ -849,7 +847,7 @@ const IDEAS = [
         ['', 1.5, tile(3, 2, 1, 1, 'periwinkle'), ART.pi],
         ['', 1.5, tile(4, 2, 1, 1, 'coral'), ART.face],
       ];
-      chorus(H, layout.map(([text, m, b, art]) => [text, (b.x + b.w / 2) / W, (b.y + b.h / 2) / Ht, m, b.ink, b, art]), { seed: 5, stagger: 90 });
+      carets(H, layout.map(([text, m, b, art]) => [text, (b.x + b.w / 2) / W, (b.y + b.h / 2) / Ht, m, b.ink, b, art]), { seed: 5, stagger: 90 });
     },
   },
 
