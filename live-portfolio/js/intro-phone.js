@@ -1,44 +1,36 @@
-// intro-phone.js — the landing intros on a phone: one of three, picked at
+// intro-phone.js — the landing intros on a phone: one of two, picked at
 // random for each visit (js/intro.js does the picking and the playing). The
 // laptop's are a wide page with a mouse on it. These are made of what a
-// phone has instead: a tall sheet that opens a fold at a time, a keyboard
-// under two thumbs, and a glass with a floor that things can pile up on.
+// phone has instead: a tall sheet that opens a fold at a time, and a glass
+// with a floor that things can pile up on.
 //
-//   Unfold        a yellow square opens, fold by fold, into a sheet of
-//                 pastels the size of the screen, and folds itself away
-//                 into the menu square
-//   Autocorrect   the keyboard types the name, corrects it to Tiger, and
-//                 is put right; its space bar widens into the prompt
-//   Toss          hellos pour in and pile up on the prompt, which throws
-//                 them out of the top; the menu bounces back to its corner
+//   Unfold   a yellow square opens, fold by fold, into a sheet of pastels
+//            the size of the screen, and folds itself away into the menu
+//            square
+//   Toss     hellos pour in and pile up on the prompt, which throws them
+//            out of the top; the menu bounces back to its corner
 //
 // Each plays on a sheet of paper laid over the whole page, which is already
 // there underneath, and brings in a likeness of the name, the menu and the
 // prompt, read off the real ones. So the last frame is the page, and when
 // the sheet is taken away nothing moves. Every picture is worked out from
-// the time alone. They were made in explorations/mobile-intros.html.
+// the time alone. They were made in explorations/mobile-intros.html, with a
+// third, a keyboard typing the name, that Tigo took out.
 
 import { C, SITE, bezier, curve, seeded, h } from './intro-kit.js';
 
 // the site's springs, by the millisecond
 const by = (spring) => { const f = curve(spring); return (ms) => f(ms / spring.duration); };
-const settle = by(SITE.settle), pop = by(SITE.pop), snap = by(SITE.snap);
-const rise = bezier(0.22, 1, 0.36, 1), drawn = bezier(0.4, 0, 0.2, 1), exit = bezier(0.4, 0, 1, 1), go = bezier(0.5, 0, 0.1, 1);
+const settle = by(SITE.settle), pop = by(SITE.pop);
+const rise = bezier(0.22, 1, 0.36, 1), drawn = bezier(0.4, 0, 0.2, 1);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, p) => a + (b - a) * p;
 // how far along a stretch that starts at a and lasts d
 const seg = (t, a, d) => clamp((t - a) / d);
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a, b, p) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * p)).join(' ')})`; };
 const px = (n) => n.toFixed(2) + 'px';
 const box = (el, x, y, w, hh) => Object.assign(el.style, { left: px(x), top: px(y), width: px(w), height: px(hh) });
 const icon = (d, w = 2, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ARROW = '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>';
 const LINES = '<line pathLength="1" x1="1.5" x2="22.5" y1="4.5" y2="4.5"/><line pathLength="1" x1="1.5" x2="22.5" y1="12" y2="12"/><line pathLength="1" x1="1.5" x2="22.5" y1="19.5" y2="19.5"/>';
-// the keyboard's greys, warm like the paper: a letter, a key that does
-// something, and either one under a thumb; and the ink Send wears once
-// there is something to send, as the page's own button does
-const KEY = { letter: '#efeeec', tool: '#e2e1de', down: '#c9c7c3', send: '#1e1e1e' };
 // the menu's four pages, in its own icons
 const PAGE = {
   home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -87,7 +79,6 @@ function page(stage) {
   const glyph = at(button.querySelector('svg')).width;
   Object.assign(menu.firstChild.style, { width: px(glyph), height: px(glyph) });
   const prompt = h('div', 'intro-prompt', home);
-  const wash = h('div', 'intro-wash', prompt, { opacity: 0 });
   const hint = h('div', 'intro-hint', prompt, { left: px(at(field).left - pr.left) });
   hint.textContent = field.dataset.hint;
   // the prompt's two tools slide in as the page opens (css/home.css), and may
@@ -97,7 +88,7 @@ function page(stage) {
   const send = h('div', 'intro-send', prompt, { right: inset(disc, disc) }, disc.innerHTML);
   const strokes = [...menu.querySelectorAll('line')];
   const P = {
-    W, H, fs, lh, screen, home, name, sub, dot, menu, prompt, wash, hint, chip, send, R, measure,
+    W, H, fs, lh, screen, home, name, sub, dot, menu, prompt, hint, chip, send, R, measure,
     setMenu(r) { box(menu, r.x, r.y, r.w, r.h); menu.style.borderRadius = px(r.r); },
     setPrompt(r) { box(prompt, r.x, r.y, r.w, r.h); prompt.style.borderRadius = px(r.r); },
     // text: rising a little, sharpening as it comes
@@ -364,212 +355,6 @@ function unfold(P) {
 }
 
 /* ======================================================================
-   Autocorrect. The laptop types with a caret and fixes its slip with a
-   mouse; a phone does it with two thumbs and a keyboard that thinks it
-   knows better. It mends "Im", which is kind of it, and then turns Tigo
-   into Tiger. A finger puts it back. Send, and the keys drop into the
-   space bar, which was the prompt all along, and the name being typed
-   goes up to be the name on the page.
-   ====================================================================== */
-function autocorrect(P) {
-  const { W, H, R, fs, screen } = P;
-  const kb = h('div', 'intro-layer', screen, { zIndex: 5 }), top = h('div', 'intro-layer', screen, { zIndex: 25 });
-  const gap = 6, side = 6, kw = (W - side * 2 - gap * 9) / 10, kh = clamp(H * 0.062, 42, 50), vg = 9;
-  const pr = R.prompt, rowY = (i) => pr.y - vg * 1.4 - (3 - i) * kh - (2 - i) * vg;
-
-  /* ---- the keys ---- */
-  const keys = [], byName = {};
-  const add = (id, label, x, y, w, hh, r, cls = '') => {
-    const soft = /^[a-z,]$/.test(id) ? KEY.letter : KEY.tool, deep = KEY.down;
-    const el = h('div', 'intro-key ' + cls, kb, { width: px(w), height: px(hh), background: soft }, label);
-    const k = { id, el, x, y, w, h: hh, r, cx: x + w / 2, cy: y + hh / 2, soft, deep };
-    keys.push(k); byName[id] = k;
-    return k;
-  };
-  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((row, r) => {
-    const n = row.length, x0 = (W - n * kw - (n - 1) * gap) / 2;
-    [...row].forEach((ch, i) => add(ch, ch, x0 + i * (kw + gap), rowY(r), kw, kh, r));
-  });
-  const bigW = (W - 7 * kw - 6 * gap) / 2 - side - gap * 2;
-  add('shift', icon('<path d="M12 4 4 12.5h4V19h8v-6.500h4z"/>', 1.9), side, rowY(2), bigW, kh, 2);
-  add('delete', icon('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m12 9.500 5 5M17 9.500l-5 5"/>', 1.9), W - side - bigW, rowY(2), bigW, kh, 2);
-  add('123', '123', side, pr.y, bigW + 4, pr.h, 3, 'is-small');
-  add(',', ',', side + bigW + 4 + gap, pr.y, kw, pr.h, 3);
-  const ret = add('return', icon(ARROW, 2.2), W - side - (bigW + kw), pr.y, bigW + kw, pr.h, 3);
-  ret.el.style.zIndex = 40; screen.appendChild(ret.el);
-  const sp = { x: side + bigW + 4 + gap * 2 + kw, y: pr.y, h: pr.h, r: 14 };
-  sp.w = ret.x - gap - sp.x;
-
-  /* ---- the words over the keys ---- */
-  const sugY = rowY(0) - 48, sugW = (W - side * 2) / 3;
-  const sugs = [0, 1, 2].map((i) => h('div', 'intro-guess', kb, { left: px(side + i * sugW + 4), top: px(sugY), width: px(sugW - 8), height: '38px' }));
-  const rules = [1, 2].map((i) => h('div', 'intro-rule', kb, { left: px(side + i * sugW), top: px(sugY + 9), height: '20px' }));
-
-  /* ---- the script: what is pressed, and when ---- */
-  const beat = [['h', 0], ['i', 104], [',', 150], [' ', 92], ['i', 170], ['m', 96], [' ', 104], ['t', 210], ['i', 104], ['g', 98], ['o', 112], [' ', 190]];
-  const presses = [];
-  let clock = 580, said = '';
-  const states = [[0, '']], words = [[0, null]];
-  const SUG = {
-    H: ['“H”', 'Hey', 'He'], Hi: ['“Hi”', 'His', 'Him'], I: ['“I”', 'I’m', 'I’ll'], Im: ['“Im”', '*I’m', 'In'],
-    T: ['“T”', 'The', 'To'], Ti: ['“Ti”', 'Time', 'Tim'], Tig: ['“Tig”', 'Tiger', 'Tight'], Tigo: ['“Tigo”', '*Tiger', 'Tig'],
-  };
-  for (const [ch, wait] of beat) {
-    clock += wait;
-    presses.push({ t: clock, id: ch, up: 78 });
-    const cap = !said || /[\s]$/.test(said);
-    said += cap ? ch.toUpperCase() : ch;
-    if (said.endsWith('Im ')) said = 'Hi, I’m ';
-    states.push([clock, said]);
-    words.push([clock, SUG[said.split(/[ ,]+/).pop()] || null]);
-  }
-  const WRONG = clock, TAP = WRONG + 830, FIX = TAP + 520, SEND = FIX + 500;
-  presses.push({ t: SEND, id: 'return', up: 130 });
-  const before = 'Hi, I’m ';
-
-  /* ---- the line, set where it will finish, so its left edge never moves ---- */
-  // as big as the line allows with the longer word in it, the space after
-  // it and the caret after that
-  const probe = P.measure('Hi, I’m Tiger', 100) / 100;
-  const F = Math.min(74, (W - 40) / (probe + 0.55));
-  const wide = (x) => P.measure(x, F);
-  const lineH = F * 1.1944, L = Math.min((W - wide('Hi, I’m Tigo') - F * 0.3) / 2, W - 20 - F * (probe + 0.55)), T = sugY * 0.44 - lineH / 2;
-  const lead = h('div', 'intro-typed', top, { fontSize: px(F) }), word = h('div', 'intro-typed', top, { fontSize: px(F) }), wrong = h('div', 'intro-typed', top, { fontSize: px(F) });
-  const caret = h('div', 'intro-cursor', top, { width: px(F * 0.25), height: px(F * 0.7046) });
-  const cache = new Map(), width = (x) => { if (!cache.has(x)) cache.set(x, wide(x + '|') - wide('|')); return cache.get(x); };
-  const wx = L + width(before), wrongW = width('Tiger'), rightW = width('Tigo');
-  const under = h('div', 'intro-under', top, { left: px(wx), top: px(T + F * 1.06), height: px(Math.max(4, F * 0.075)) });
-  wrong.textContent = 'Tiger';
-  const revert = h('div', 'intro-revert', top, null, icon('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>', 2.1) + '<span>Tigo</span>');
-  const rw = P.measure('Tigo', 21) + 56, rx = clamp(wx + wrongW / 2 - rw / 2, 12, W - rw - 12), ry = T + lineH + F * 0.14;
-  Object.assign(revert.style, { left: px(rx), top: px(ry), width: px(rw) });
-  const finger = h('div', 'intro-finger', top);
-  const pool = presses.filter((p) => /^[a-z,]$/.test(p.id)).map((p) => {
-    const k = byName[p.id], up = states.find(([t]) => t === p.t)[1].slice(-1), big = kh * 1.22;
-    const el = h('div', 'intro-callout', top, { left: px(clamp(k.cx - kw * 0.75, 4, W - 4 - kw * 1.5)), top: px(k.y - big - 5), width: px(kw * 1.5), height: px(big) }, up);
-    return { ...p, el };
-  });
-  P.wash.style.background = KEY.tool;
-
-  const last = (list, t) => { let v = list[0][1]; for (const [a, x] of list) { if (a <= t) v = x; else break; } return v; };
-  const FLY = 700;
-  return {
-    end: SEND + 1720,
-    render(t) {
-      const out = t - SEND - 90;
-
-      /* the keys: up from under the glass, pressed, and dropped into the bar */
-      for (const k of keys) {
-        const inn = settle((t - 40 - k.r * 34 - Math.abs(k.cx - W / 2) * 0.32) * 0.9);
-        let y = (1 - inn) * (H - k.y + 40), x = 0, sc = 1, o = 1, hit = 0;
-        for (const p of presses) if (p.id === k.id && t >= p.t - 30 && t < p.t + p.up + 160) hit = Math.max(hit, t < p.t ? seg(t, p.t - 30, 30) : 1 - rise(seg(t, p.t + p.up, 160)));
-        const el = k.el;
-        if (k === ret) {
-          // the send key is the send button, once it is the size of one
-          const m = settle(out * 0.9), q = { x: W - 48, y: pr.y + 10, w: 32, h: 32 };
-          box(el, 0, 0, lerp(k.w, q.w, m), lerp(k.h, q.h, m));
-          el.style.borderRadius = px(lerp(11, 16, clamp(m)));
-          el.style.transform = `translate(${px(lerp(k.x, q.x, m))}, ${px(lerp(k.y, q.y, m) + y)}) scale(${(1 - 0.07 * hit).toFixed(3)})`;
-          // grey until there is something to send, ink while there is,
-          // and grey again once it has gone
-          const full = drawn(seg(t, presses[0].t, 220)), sent = drawn(seg(out, 120, 420));
-          el.style.background = sent > 0 ? mix(KEY.send, '#f1f1f1', sent) : mix(KEY.tool, KEY.send, full);
-          el.style.color = sent > 0 ? mix('#ffffff', '#b6b5b5', sent) : mix(C.ink, '#ffffff', full);
-          el.style.opacity = out > 1300 ? 0 : 1;
-          el.firstChild.style.width = el.firstChild.style.height = px(lerp(21, 32 * 0.58, clamp(m)));
-          continue;
-        }
-        if (out > 0) {
-          // the row nearest the bar goes first, and the rest come down
-          // after it, each a little later the further it is from Send
-          const wait = k.r === 3 ? 0 : (2 - k.r) * 74 + (W - k.cx) * 0.34;
-          const p = bezier(0.5, -0.12, 0.7, 1)(seg(out, wait, 330));
-          y = p * (pr.y + pr.h / 2 - k.cy);
-          x = p * (clamp(k.cx, 40, W - 40) - k.cx);
-          sc = lerp(1, k.r === 3 ? 0.7 : 0.46, clamp(p));
-          o = p >= 1 ? 0 : 1;
-        }
-        el.style.transform = `translate(${px(k.x + x)}, ${px(k.y + y)}) scale(${(sc * (1 - 0.06 * hit)).toFixed(3)})`;
-        el.style.opacity = o;
-        el.style.background = hit > 0 ? `color-mix(in oklab, ${k.soft}, ${k.deep} ${(hit * 80).toFixed(0)}%)` : k.soft;
-      }
-      for (const c of pool) {
-        const v = snap((t - c.t + 24) * 1.9), gone = seg(t, c.t + c.up, 90);
-        c.el.style.opacity = t < c.t - 24 ? 0 : 1 - gone;
-        c.el.style.transform = `scale(${lerp(0.62, 1, v).toFixed(3)}) translateY(${px(6 * gone)})`;
-      }
-
-      /* the space bar, and the prompt it turns into */
-      const inn = settle((t - 142) * 0.9), m = settle(out * 0.86);
-      let hit = 0;
-      for (const p of presses) if (p.id === ' ') hit = Math.max(hit, t < p.t ? seg(t, p.t - 30, 30) : 1 - rise(seg(t, p.t + p.up, 160)));
-      const gulp = Math.sin(Math.PI * seg(out, 210, 420)) * 3;
-      P.setPrompt({ x: lerp(sp.x, pr.x, m) + hit * 2, y: pr.y - gulp / 2 + hit, w: lerp(sp.w, pr.w, m) - hit * 4, h: pr.h + gulp - hit * 2, r: lerp(sp.r, 26 + gulp / 2, clamp(m)) });
-      P.prompt.style.transform = `translateY(${px((1 - inn) * 120)})`;
-      P.prompt.style.zIndex = 6;
-      P.wash.style.opacity = hit * 0.9 + 0.3 * drawn(seg(out, 60, 240)) * (1 - drawn(seg(out, 520, 620)));
-      P.rise(P.hint, t, SEND + 640, 8); P.rise(P.chip, t, SEND + 700, 8);
-      P.send.style.opacity = out > 1300 ? 1 : 0;
-
-      /* what the keyboard thinks he means */
-      const guess = last(words, t), fade = 1 - seg(t, SEND, 140);
-      sugs.forEach((el, i) => {
-        const x = guess ? guess[i] : '', hot = x[0] === '*';
-        if (el.textContent !== x.replace('*', '')) el.textContent = x.replace('*', '');
-        el.style.background = hot ? 'rgb(30 30 30 / 0.06)' : '';
-        el.style.color = hot ? C.ink : '';
-        el.style.opacity = fade;
-      });
-      rules.forEach((el) => (el.style.opacity = guess && !guess.some((x) => x[0] === '*') ? fade : 0));
-
-      /* the line */
-      const text = last(states, t), cut = text.startsWith(before) ? before.length : text.length;
-      lead.textContent = text.slice(0, cut);
-      const name = t >= WRONG ? 'Tigo' : text.slice(cut).trimEnd();
-      if (word.textContent !== name) word.textContent = name;
-      const fly = go(seg(t, SEND + 60, FLY)), flyY = bezier(0.4, 0, 0.1, 1)(seg(t, SEND + 60, FLY * 0.9));
-      lead.style.transform = `translate(${px(L)}, ${px(T)})`;
-      lead.style.opacity = 1 - exit(seg(t, SEND, 200)); lead.style.filter = t > SEND ? `blur(${(5 * seg(t, SEND, 200)).toFixed(1)}px)` : '';
-      // Tigo is swapped for Tiger, and swapped back
-      const bad = t < FIX ? snap(t - WRONG) : 1 - snap(t - FIX), showing = clamp(bad);
-      const shake = Math.sin(seg(t, TAP - 20, 260) * Math.PI * 3) * (1 - seg(t, TAP - 20, 260)) * 3;
-      wrong.style.transform = `translate(${px(wx + shake)}, ${px(T + (1 - bad) * F * 0.34 * (t < FIX ? 1 : 1))})`;
-      wrong.style.opacity = showing; wrong.style.filter = showing > 0 && showing < 0.98 ? `blur(${(4 * (1 - showing)).toFixed(1)}px)` : '';
-      const k = lerp(1, fs / F, fly);
-      word.style.transform = `translate(${px(lerp(wx, R.name.x, fly))}, ${px(lerp(T, R.name.y, flyY) - bad * F * 0.34)}) scale(${k.toFixed(5)})`;
-      word.style.opacity = t >= SEND + 60 + FLY ? 0 : t < WRONG ? 1 : 1 - showing;
-      word.style.filter = showing > 0.02 && showing < 1 ? `blur(${(4 * showing).toFixed(1)}px)` : '';
-      const line = rise(seg(t, WRONG + 60, 260)) * (1 - seg(t, FIX, 120));
-      under.style.width = px(wrongW * line); under.style.opacity = line > 0.01 ? 1 : 0;
-      // the caret: solid while keys land, and gone with the line
-      const tail = t < WRONG ? width(text) : lerp(width(before) + rightW, width(before) + wrongW, clamp(bad)) + F * 0.24;
-      caret.style.transform = `translate(${px(L + tail + F * 0.05)}, ${px(T + F * 0.2676)})`;
-      const idle = t < 580 ? t - 200 : t < WRONG ? 0 : t - WRONG - 530;
-      caret.style.opacity = t < 200 || t > SEND ? 0 : idle > 0 && idle % 1060 > 530 ? 0 : 1;
-
-      /* the finger, and the way back it is offered */
-      const come = rise(seg(t, TAP - 330, 320)), over = go(seg(t, TAP + 170, 270)), press = (a) => Math.sin(Math.PI * seg(t, a - 80, 190));
-      const fx = lerp(wx + wrongW * 0.62, rx + rw * 0.56, over) + (1 - come) * 46, fy = lerp(T + lineH * 0.56, ry + 24, over) + (1 - come) * 90;
-      const p = Math.max(press(TAP), press(FIX));
-      finger.style.transform = `translate(${px(fx)}, ${px(fy)}) scale(${(1 - 0.24 * p).toFixed(3)})`;
-      finger.style.opacity = come * (1 - seg(t, FIX + 110, 160));
-      const b = pop((t - TAP - 20) * 1.2), off = seg(t, FIX + 20, 170);
-      revert.style.opacity = t < TAP + 20 ? 0 : 1 - off;
-      revert.style.transform = `scale(${(lerp(0.5, 1, b) * (1 - 0.05 * press(FIX)) - off * 0.12).toFixed(3)})`;
-      revert.style.background = mix('#ffffff', '#d0e4fd', press(FIX));
-
-      /* and the page: the rest of the name slides out from behind the first */
-      const land = SEND + 60 + FLY;
-      const show = rise(seg(t, land - 40, 620)), whole = P.measured || (P.measured = [P.measure('Tigo', fs), P.measure(P.name.textContent, fs)]);
-      P.name.style.opacity = t >= land ? 1 : 0;
-      P.name.style.clipPath = show >= 1 ? '' : `inset(-10% ${px(Math.max(0, (whole[1] - whole[0]) * (1 - show)))} -10% 0)`;
-      P.rise(P.sub, t, land + 10); P.pop(P.dot, t, land + 330, 0.4);
-      P.pop(P.menu, t, land - 80); P.lines(t, land + 20);
-    },
-  };
-}
-
-/* ======================================================================
    Toss. A phone is a glass, tall and narrow, and it has a floor: the
    prompt. Hellos from all over pour in at the top with the menu's four
    pages and a few faces, and pile up on it, and it bends under them.
@@ -828,7 +613,6 @@ function toss(P) {
 
 export const PHONE = [
   { title: 'Unfold', build: unfold },
-  { title: 'Autocorrect', build: autocorrect },
   { title: 'Toss', build: toss },
 ];
 // Lays one out on the stage, and gives back what draws it at a moment
