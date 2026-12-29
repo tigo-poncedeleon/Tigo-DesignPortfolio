@@ -361,6 +361,10 @@ html[data-theme='sage'] {
     --edge-b: 20px;
     --pill-btn: 40px;
     --pill-icon: 26px;
+    /* the words in the pill are a size down from the page's here, so they
+       sit easily beside the mood and send. Never under 16px: iOS zooms the
+       whole page into a field whose type is smaller than that. */
+    --pill-fs: 17px;
     --pill-small: 16px;
     --send-disc: 32px;
   }

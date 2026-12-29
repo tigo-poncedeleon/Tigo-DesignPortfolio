@@ -778,6 +778,9 @@ html[data-keyboard='held'] .masthead {
   .turn { gap: 8px; }
   .turn + .turn { margin-top: 24px; }
   .turn-photo { height: 120px; border-radius: 16px; }
+  /* the mood brings 12px of its own air, so the field leaves only a little
+     more: on the narrowest phones that is what lets the hint fit whole */
+  .prompt-field { margin-right: 8px; }
   /* with the microphone gone the field has room for the word here too */
   .composer-chip { padding: 0 7px 0 12px; gap: 1px; }
   .mood-menu { min-width: 0; width: min(260px, calc(100vw - 40px)); }
