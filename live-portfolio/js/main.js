@@ -308,8 +308,9 @@ setSection(router.current.view, { initial: true });
 // and if that disagrees with the hash, what you can see is where you are.
 addEventListener('load', () => requestAnimationFrame(() => setSection(whereAmI())), { once: true });
 
-// A fresh visit to Home may open on one of the landing intros, which hands
-// over to the entrance itself; otherwise the entrance plays on its own.
+// A fresh visit to Home may open on one of the landing intros, a laptop's or
+// a phone's. A laptop's hands over to the entrance itself, and a phone's
+// leaves the page in place; otherwise the entrance plays on its own.
 // Until the page has fully arrived the composer is inert: a pointer that
 // happens to rest over it does not open its pill or slide its tools in, and
 // it cannot be clicked or tabbed to. It answers only once it is in place.

@@ -1,5 +1,6 @@
-// intro.js — a way into Home, before the entrance: one of four, picked at
-// random for each visit, so coming back is not the same film twice.
+// intro.js — a way into Home, before the entrance: one of a few, picked at
+// random for each visit, so coming back is not the same film twice. A laptop
+// has four of its own, which are here:
 //
 //   Typed    a line typed in the middle of the page, a slip on "design"
 //            caught and fixed, then a pointer in from the right edge that
@@ -16,18 +17,27 @@
 // is the composer's own, blinking from lit. They were worked out in
 // explorations/landing-intros.html, and the numbers here are those.
 //
+// A phone has three, Unfold, Autocorrect and Toss, made for its own shape
+// and for thumbs. They are in js/intro-phone.js, and are chosen and played
+// from here.
+//
 // Only where they were made for: Home, opened fresh at the top (not a
 // reload's restored conversation, nor a way back from a case study), on a
-// laptop or desktop with a mouse, in the paper theme, and not under reduced
-// motion. Anywhere else the entrance plays as it always has. A click, a key
+// laptop or desktop with a mouse, or a phone held upright, in the paper
+// theme, and not under reduced motion. Anywhere else, a tablet or a phone on
+// its side, the entrance plays as it always has. A click, a tap, a key
 // or a window made wider or narrower cuts an intro short, and the entrance
 // plays then. Scrolling does not: the page is held still while an intro
 // plays, and a wheel, a trackpad or a scrolling key does nothing until it
-// is over. ?intro=typed (or chorus, blocks, pills) asks for one, and
-// ?intro=off for none.
+// is over. (On a phone a swipe is a touch, so it cuts the intro short and
+// scrolls the page.) ?intro=typed (or chorus, blocks, pills) asks for one,
+// and ?intro=off for none; ?intro=unfold (or autocorrect, toss) asks for one
+// of the phone's, in any window as narrow as a phone.
 
 import { playEntrance } from './entrance.js';
 import { reduced } from './motion.js';
+import { C, SITE, bezier, curve, clamp, h, seeded } from './intro-kit.js';
+import { PHONE, lay } from './intro-phone.js';
 
 /* ---- the intro's own clock: everything it starts is pinned to one start
    time on the document's timeline, and anything drawn by hand reads the
@@ -52,23 +62,9 @@ function entrance(H, t0) {
   H.entrance = playEntrance({ caret: null, section: 'home', delay: Math.max(0, t0), intro: true });
 }
 
-const C = {
-  paper: '#fafafa', ink: '#444343', ink2: '#8a8989', night: '#1c1c1e',
-  // the theme ring's dots: each wash taken a step deeper
-  apricot: '#fca263', rose: '#f7a6c0', lilac: '#aea9f7', sky: '#8dcff2', sage: '#8fd1a6',
-  // the menu's pastels
-  yellow: '#fffec9', blue: '#c9f0ff', pink: '#ffc9c9', lavender: '#cdcbfd', green: '#c9fecb',
-};
 // the washes each theme pours over the page
 const WASH = { apricot: '#fde2c8', rose: '#fbe1ea', lilac: '#e9e6fb', sky: '#dfeef8', sage: '#dcece2' };
 
-/* ---- the site's motion (css/tokens.css, js/motion.js), verbatim ---- */
-const SITE = {
-  settle: { duration: 560, easing: 'linear(0, 0.0166, 0.0602, 0.1228, 0.1977, 0.2795, 0.3638, 0.4474, 0.5278, 0.6032, 0.6725, 0.735, 0.7905, 0.8388, 0.8802, 0.9152, 0.9442, 0.9678, 0.9866, 1.0011, 1.012, 1.0198, 1.0251, 1.0282, 1.0297, 1.0299, 1.0291, 1.0275, 1.0255, 1.0232, 1.0207, 1.0181, 1.0157, 1.0133, 1.0111, 1.0091, 1.0073, 1.0057, 1.0044, 1.0032, 1)' },
-  out: { duration: 440, easing: 'linear(0, 0.033, 0.1101, 0.2077, 0.311, 0.4114, 0.504, 0.5867, 0.6586, 0.7202, 0.7721, 0.8154, 0.8512, 0.8805, 0.9044, 0.9238, 0.9394, 0.9519, 0.962, 0.97, 0.9764, 0.9814, 0.9854, 0.9886, 0.991, 0.993, 0.9945, 0.9957, 0.9967, 0.9974, 0.998, 0.9984, 1)' },
-  pop: { duration: 560, easing: 'linear(0, 0.0262, 0.0951, 0.1935, 0.3095, 0.4333, 0.5569, 0.674, 0.7804, 0.8732, 0.9508, 1.013, 1.0601, 1.0933, 1.1141, 1.1244, 1.126, 1.121, 1.111, 1.0978, 1.0828, 1.0671, 1.0516, 1.0372, 1.0242, 1.013, 1.0038, 0.9965, 0.991, 0.9873, 0.9851, 0.9841, 0.9842, 0.985, 0.9864, 0.9882, 0.9901, 0.9921, 0.994, 0.9958, 1)' },
-  snap: { duration: 380, easing: 'linear(0, 0.0404, 0.1363, 0.2585, 0.3873, 0.5105, 0.6211, 0.716, 0.7943, 0.8567, 0.905, 0.9411, 0.9672, 0.9854, 0.9974, 1.0049, 1.009, 1.0108, 1.0111, 1.0104, 1.0092, 1.0078, 1.0064, 1.0051, 1.0039, 1.0029, 1.0021, 1)' },
-};
 const EASE = { exit: 'cubic-bezier(0.4, 0, 1, 1)', rise: 'cubic-bezier(0.22, 1, 0.36, 1)', draw: 'cubic-bezier(0.4, 0, 0.2, 1)' };
 
 // One more spring from the same equation, for the long moves across the
@@ -89,37 +85,7 @@ function spring(k, c, m = 1) {
 }
 const GLIDE = spring(110, 21);
 
-// a cubic-bezier as a function, for canvas work on the same curves
-function bezier(x1, y1, x2, y2) {
-  const B = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-  return (x) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let lo = 0, hi = 1, t = x;
-    for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (B(t, x1, x2) < x) lo = t; else hi = t; }
-    return B(t, y1, y2);
-  };
-}
-// one of the site's sampled springs, as a function of progress
-function curve({ easing }) {
-  const ys = easing.slice(7, -1).split(',').map(Number);
-  return (p) => {
-    if (p >= 1) return 1;
-    if (p <= 0) return 0;
-    const f = p * (ys.length - 1), i = Math.floor(f);
-    return ys[i] + (ys[i + 1] - ys[i]) * (f - i);
-  };
-}
 const rise = bezier(0.22, 1, 0.36, 1);
-const clamp = (x) => Math.max(0, Math.min(1, x));
-
-function h(tag, cls, parent, css) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (css) Object.assign(e.style, css);
-  if (parent) parent.appendChild(e);
-  return e;
-}
 const rect = (el) => el.getBoundingClientRect();
 const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const u = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
@@ -151,15 +117,6 @@ function arc({ ox, oy }, dx, dy, t) {
    site's own blue, and a caret that jumps to the end of the text with
    every key. Everything is laid out up front, so it scrubs like the rest. */
 
-// a small seeded random, so a human's rhythm comes out the same every time
-function seeded(a) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 // widths of text at a size, read off the type itself
 function measurer(F) {
   const m = h('span', 'intro-field', stage, { visibility: 'hidden', fontSize: F + 'px' });
@@ -973,7 +930,12 @@ const IDEAS = [
 
 
 /* ---- which, and whether ---- */
-const NAMES = IDEAS.map((idea) => idea.title.toLowerCase());
+const names = (ideas) => ideas.map((idea) => idea.title.toLowerCase());
+const NAMES = names(IDEAS), PHONES = names(PHONE);
+// as narrow as a phone, which is all one asked for by name needs; and a
+// phone itself, held upright, with the room for a keyboard on its glass
+const NARROW = '(max-width: 600px)';
+const HELD = `${NARROW} and (min-height: 480px) and (orientation: portrait) and (hover: none) and (pointer: coarse)`;
 
 // What became of this visit's intro, kept for the tab, so that when one does
 // not play, sessionStorage['intro.why'] in the console says why.
@@ -985,11 +947,13 @@ function choose() {
   const no = (why) => { note(why); return null; };
   const asked = new URLSearchParams(location.search).get('intro');
   if (asked === 'off') return no('asked for none');
-  if (NAMES.includes(asked)) return asked;
+  if (NAMES.includes(asked) || (PHONES.includes(asked) && matchMedia(NARROW).matches)) return asked;
   if (reduced()) return no('reduced motion');
-  // a laptop or desktop with a mouse, wide enough for the desktop composer
-  if (!matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches) {
-    return no(`not a wide window with a mouse (${innerWidth}px wide)`);
+  // a phone, or a laptop or desktop with a mouse, wide enough for the
+  // desktop composer
+  const phone = matchMedia(HELD).matches;
+  if (!phone && !matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches) {
+    return no(`neither a phone held upright nor a wide window with a mouse (${innerWidth}px wide)`);
   }
   // in the paper the intros are drawn on
   const theme = document.documentElement.dataset.theme;
@@ -999,10 +963,10 @@ function choose() {
   const nav = performance.getEntriesByType('navigation')[0];
   if (nav && nav.type === 'back_forward') return no('back or forward');
   try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return no('came from another page of the site'); } catch { /* no referrer */ }
-  // any of the four, but not the one this browser saw last time
+  // any of them, but not the one this browser saw last time
   let last = null;
   try { last = localStorage.getItem('intro.last'); } catch { /* private mode */ }
-  const pool = NAMES.filter((n) => n !== last);
+  const pool = (phone ? PHONES : NAMES).filter((n) => n !== last);
   const pick = pool[Math.floor(Math.random() * pool.length)];
   try { localStorage.setItem('intro.last', pick); } catch { /* private mode */ }
   return pick;
@@ -1022,9 +986,20 @@ export function startIntro({ caret, field }) {
   live = []; draws = []; cues = [];
   T0 = document.timeline.currentTime;
 
-  // The page's own caret is the one every intro lands on. It is hidden
+  // A phone's plays on paper laid over the whole page, which can be in place
+  // underneath from the start, and is there when the paper is taken away.
+  const phone = PHONES.includes(name);
+  let film = null;
+  if (phone) {
+    stage.classList.add('is-sheet');
+    film = lay(PHONE[PHONES.indexOf(name)], stage);
+    draw(film.render);
+    document.documentElement.classList.add('entered');
+  }
+
+  // The page's own caret is the one every laptop intro lands on. It is hidden
   // until then, and lit, then set blinking from lit, when the intro says.
-  caret.style.visibility = 'hidden';
+  if (!phone) caret.style.visibility = 'hidden';
   const H = {
     caret, composer: field, entrance: null,
     light(first, last) {
@@ -1039,9 +1014,11 @@ export function startIntro({ caret, field }) {
       });
     },
   };
-  IDEAS[NAMES.indexOf(name)].play(H);
+  if (!phone) IDEAS[NAMES.indexOf(name)].play(H);
   cues.sort((a, b) => a.t - b.t);
-  const end = Math.max(...live.map((a) => a.effect.getComputedTiming().endTime).filter(Number.isFinite), ...cues.map((c) => c.t)) + 60;
+  const last = phone ? 0 : Math.max(...live.map((a) => a.effect.getComputedTiming().endTime).filter(Number.isFinite), ...cues.map((c) => c.t)) + 60;
+  // (Toss only knows when it ends once it has got to the throw)
+  const end = () => (phone ? film.end : last);
 
   return new Promise((resolve) => {
     let over = false, held = false, raf = 0;
@@ -1064,11 +1041,13 @@ export function startIntro({ caret, field }) {
     // shows and hides bars of its own at the top as a page opens (the
     // bookmarks bar that only shows on a new tab, an extension's), and the
     // intro would never be seen. The composer it lands on sits at the foot
-    // of the window, so the whole intro moves with the foot instead.
+    // of the window, so the whole intro moves with the foot instead. A
+    // phone's bars come and go over the page and leave its composer where it
+    // is (css/base.css), so there nothing has to move.
     const W0 = innerWidth, H0 = innerHeight;
     const resized = () => {
       if (Math.abs(innerWidth - W0) > 1 && !asked) cut({ type: 'resize' });
-      else if (!over) stage.style.translate = `0 ${innerHeight - H0}px`;
+      else if (!over && !phone) stage.style.translate = `0 ${innerHeight - H0}px`;
     };
     const stop = () => {
       over = true;
@@ -1088,9 +1067,23 @@ export function startIntro({ caret, field }) {
       note(`played ${name}`);
       Promise.resolve(H.entrance).then(resolve);
     };
+    // A tap that skips a phone's intro is spent on that: the menu may well be
+    // under the finger, behind the paper, and must not open for it.
+    const spend = (e) => {
+      e.stopImmediatePropagation();
+      const click = (c) => { c.preventDefault(); c.stopImmediatePropagation(); free(); };
+      const free = () => {
+        removeEventListener('click', click, true);
+        removeEventListener('pointerdown', free, true);
+      };
+      addEventListener('click', click, true);
+      // and only that tap: the next one is the page's
+      setTimeout(() => addEventListener('pointerdown', free, true));
+    };
     // cut short: the intro goes, and the page comes in as it always does
     const cut = (e) => {
       if (over) return;
+      if (phone && e?.type === 'pointerdown') spend(e);
       note(`${name}, cut short by ${e?.type || 'something'}`);
       stop();
       H.entrance?.animations?.forEach((a) => a.cancel());
@@ -1103,22 +1096,33 @@ export function startIntro({ caret, field }) {
     addEventListener('resize', resized);
     if (asked) {
       window.__intro = {
-        name, end,
+        name, get end() { return end(); },
         seek(t) {
           held = true;
           for (const a of [...live, ...(H.entrance?.animations || [])]) { a.pause(); a.currentTime = t; }
           draws.forEach((d) => d(t));
           while (cues.length && cues[0].t <= t) cues.shift().fn();
-          return end;
+          return end();
         },
       };
     }
+    // A phone still has the rest of the page to load while its intro plays,
+    // and may miss a frame or several. Its film waits when that happens and
+    // goes on from where it was, so nothing in it is ever jumped over.
+    let shown = 0, was = null;
+    const clock = () => {
+      const now = document.timeline.currentTime;
+      if (!phone) return now - T0;
+      shown += was === null ? 0 : Math.min(now - was, 50);
+      was = now;
+      return shown;
+    };
     const tick = () => {
       if (over || held) return;
-      const t = document.timeline.currentTime - T0;
+      const t = clock();
       draws.forEach((d) => d(t));
       while (cues.length && cues[0].t <= t) cues.shift().fn();
-      if (t >= end) finish();
+      if (t >= end()) finish();
       else raf = requestAnimationFrame(tick);
     };
     tick();
