@@ -360,8 +360,10 @@ them saying where they go.
     one Mac: before Vicino it goes through seven real apps, each drawn in
     the page, and after it is five cards on one board. Its name turns it
     over, Problem and Solution with a switch between them, and with it the
-    sticky note on its side that says what is going on, and an app pointed
-    at in the Dock comes right up
+    sticky note on its side that says what is going on. An app pointed at
+    in the Dock comes right up, any window can be dragged about the desk,
+    and so can any card on the board, its wires with it; each side stays as
+    it was left until its name is pressed while it is up
     (`css/vicino-desk.css`, `js/vicino-desk.js`, pictures in
     `assets/case/vicino/desk/`, linked from `vicino.html` alone). Wherever
     a wire is about to divide the page, the chapter before it is summed up

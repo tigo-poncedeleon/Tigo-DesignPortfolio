@@ -14,8 +14,10 @@
    Every window has two places, on the desk (--b-…) and on the board (--a-…),
    and going from one to the other is a transition between them. They are
    written on the windows themselves, in vicino.html, and so are the paths of
-   the wires between them: move a card and its wires have to be moved too.
-   (--tb-… and --ta-… are the same two on a phone.)
+   the wires between them: move a card there and its wires have to be moved
+   too. (--tb-… and --ta-… are the same two on a phone.) How far somebody has
+   dragged one from its place is kept beside it (--b-dx, --a-dx and the rest),
+   so each side is found again as it was left.
    What is inside a window is two layers, the app (.vx-ui) and the card it
    turns into (.vx-card), one fading over the other; the work itself, the
    picture, the poster, the clip and the film (.vx-shot), belongs to both and
@@ -184,7 +186,6 @@
   gap: 9px;
   height: 16px;
   padding: 0 10px 0 11px;
-  background: linear-gradient(rgb(4 34 42 / 0.34), rgb(4 34 42 / 0.1));
   font-size: 7.6px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -213,8 +214,8 @@
    A window
    ========================================================================== */
 .vx-app {
-  --x: var(--b-x);
-  --y: var(--b-y);
+  --x: calc(var(--b-x) + var(--b-dx, 0));
+  --y: calc(var(--b-y) + var(--b-dy, 0));
   --w: var(--b-w);
   --h: var(--b-h);
   --ease: var(--spring-settle);
@@ -234,7 +235,10 @@
     0 0 0 0.6px rgb(0 0 0 / 0.22),
     0 2px 5px rgb(3 32 40 / 0.16),
     0 12px 26px rgb(3 32 40 / 0.3);
-  cursor: default;
+  cursor: grab;
+  /* (a finger going up or down is reading the page, not moving a window) */
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
   transition:
     translate 0.9s var(--ease) var(--d, 0s),
     width 0.9s var(--ease) var(--d, 0s),
@@ -253,10 +257,12 @@
 .vx-card { opacity: 0; transition: opacity 0.32s ease var(--d, 0s); }
 .vx-lights { display: flex; gap: 4px; }
 .vx-lights i { width: 6.4px; height: 6.4px; border-radius: 50%; background: rgb(0 0 0 / 0.14); transition: background-color 0.2s ease; }
-.is-front .vx-lights i:nth-child(1), .vx-board .vx-lights i:nth-child(1) { background: #ff5f57; }
-.is-front .vx-lights i:nth-child(2), .vx-board .vx-lights i:nth-child(2) { background: #febc2e; }
-.is-front .vx-lights i:nth-child(3), .vx-board .vx-lights i:nth-child(3) { background: #28c840; }
-:is(.is-photoshop, .is-higgsfield, .is-suno, .is-capcut):not(.is-front) .vx-lights i { background: rgb(255 255 255 / 0.2); }
+/* (none has its buttons in colour until it is pressed, and then it keeps
+   them until another is) */
+.is-lit .vx-lights i:nth-child(1), .vx-board .vx-lights i:nth-child(1) { background: #ff5f57; }
+.is-lit .vx-lights i:nth-child(2), .vx-board .vx-lights i:nth-child(2) { background: #febc2e; }
+.is-lit .vx-lights i:nth-child(3), .vx-board .vx-lights i:nth-child(3) { background: #28c840; }
+:is(.is-photoshop, .is-higgsfield, .is-suno, .is-capcut):not(.is-lit) .vx-lights i { background: rgb(255 255 255 / 0.2); }
 /* the work in it: the same picture in the app and on the card */
 .vx-shot {
   position: absolute;
@@ -674,7 +680,9 @@
 .vx-dot.is-out { right: -3.2px; }
 .vx-dot.is-free { background: #fff; box-shadow: inset 0 0 0 1.3px var(--p), 0 2px 5px rgb(15 23 42 / 0.16); }
 
-.vx-stage .vx-links { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* (cut to the board: a wire that has to loop round a card dragged to its
+   edge would otherwise come out over the desktop) */
+.vx-stage .vx-links { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(22px 12px 46px); pointer-events: none; }
 .vx-links .vx-wire { stroke-width: 1.9; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s ease, opacity 0.15s ease; }
 .vx-links .vx-spark { stroke-width: 2.6; }
 
@@ -682,7 +690,7 @@
    Going over
    ========================================================================== */
 .vx-problem[data-state='after'] .vx-board { opacity: 1; scale: 1; transition: opacity 0.18s ease, scale 0.7s var(--spring-settle); }
-.vx-problem[data-state='after'] .vx-app { --x: var(--a-x); --y: var(--a-y); --w: var(--a-w); --h: var(--a-h); z-index: 3; border-radius: 12px; box-shadow: 0 0 0 0.7px rgb(15 23 42 / 0.09), 0 2px 7px rgb(15 23 42 / 0.09), 0 0 0 transparent; }
+.vx-problem[data-state='after'] .vx-app { --x: calc(var(--a-x) + var(--a-dx, 0)); --y: calc(var(--a-y) + var(--a-dy, 0)); --w: var(--a-w); --h: var(--a-h); z-index: var(--a-lift, 3); border-radius: 12px; box-shadow: 0 0 0 0.7px rgb(15 23 42 / 0.09), 0 2px 7px rgb(15 23 42 / 0.09), 0 0 0 transparent; }
 .vx-app.is-chatgpt { --d: 0.05s; } .vx-app.is-midjourney { --d: 0.09s; } .vx-app.is-photoshop { --d: 0.15s; } .vx-app.is-higgsfield { --d: 0.13s; }
 .vx-app.is-elevenlabs { --d: 0.17s; } .vx-app.is-suno { --d: 0.21s; } .vx-app.is-capcut { --d: 0.25s; }
 .vx-problem[data-state='after'] .vx-app:has(> .vx-card) > .vx-shot { --shot-x: 7; --shot-y: 28; --shot-w: calc(var(--w) - 14); --shot-h: calc(var(--h) - 35); border-radius: 8px; box-shadow: 0 0 0 0 transparent; }
@@ -712,6 +720,14 @@
    Pointed at
    ========================================================================== */
 .vx-problem .vx-app:is(.is-near, .is-peeked) { z-index: calc(100 + var(--turn, 0)); transition-delay: 0s; }
+/* one that has been dragged down behind the Dock, or under the note, comes
+   clear of it to be seen */
+.vx-app.is-peeked:not(.is-slack) {
+  --in-x: clamp(0, var(--x), var(--room) - var(--w));
+  --in-y: clamp(18, var(--y), var(--down) - 46 - var(--h));
+  translate: calc(var(--in-x) * 1px) calc(var(--in-y) * 1px);
+  transform-origin: calc(var(--in-x) / (var(--room) - var(--w)) * 100%) calc((var(--in-y) - 18) / (var(--down) - 64 - var(--h)) * 100%);
+}
 /* from the Dock, it comes right up and the rest goes dim */
 .vx-app.is-peeked { --big: 1.5; scale: var(--big); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 4px 10px rgb(2 22 30 / 0.24), 0 30px 60px rgb(2 22 30 / 0.6); }
 .vx-app.is-peeked.is-capcut { --big: 1.42; }
@@ -722,7 +738,9 @@
 .vx-problem.is-peeking .vx-app:not(.is-peeked) { scale: 0.985; }
 .vx-problem.is-peeking .vx-loose { opacity: 0.6; }
 .vx-loose { transition: opacity 0.3s ease; }
-/* on the board, a card comes up off it and what it is wired to stays lit */
+/* on the board, a card comes up off it and what it is wired to stays lit
+   (about its own middle, wherever it has been put) */
+.vx-problem[data-state='after'] .vx-app:has(> .vx-card) { transform-origin: 50% 50%; }
 .vx-problem[data-state='after'] .vx-app.is-near { scale: 1.07; box-shadow: 0 0 0 1.4px var(--w-hold, #8bd6d9), 0 4px 10px rgb(15 23 42 / 0.1), 0 16px 32px rgb(15 23 42 / 0.2); }
 .vx-app:is(.is-chatgpt, .is-elevenlabs) { --w-hold: var(--w-text); }
 .vx-app.is-higgsfield { --w-hold: var(--w-video); }
@@ -730,6 +748,24 @@
 .vx-problem.is-tracing .vx-links .vx-wire { transition: opacity 0.2s ease, stroke-width 0.2s ease; stroke-width: 2.8; }
 .vx-problem.is-tracing .vx-links .is-far { opacity: 0.22; stroke-width: 1.9; }
 .vx-problem.is-tracing .vx-links .vx-spark.is-far { opacity: 0; }
+
+/* ==========================================================================
+   Picked up: a window or a card goes where it is taken, with nothing between
+   it and the hand, so all that eases is its shadow
+   ========================================================================== */
+.vx-problem .vx-app.is-held {
+  z-index: 145;
+  will-change: translate;
+  transition:
+    width 0.9s var(--ease) var(--d, 0s),
+    height 0.9s var(--ease) var(--d, 0s),
+    scale 0.3s var(--spring-settle),
+    border-radius 0.5s ease var(--d, 0s),
+    box-shadow 0.2s ease,
+    opacity 0.3s ease var(--d, 0s);
+}
+.vx-problem[data-state='before'] .vx-app.is-held { box-shadow: 0 0 0 0.6px rgb(0 0 0 / 0.28), 0 5px 12px rgb(3 32 40 / 0.24), 0 28px 54px rgb(3 32 40 / 0.54); }
+.vx-problem.is-moving .vx-stage, .vx-problem.is-moving .vx-app { cursor: grabbing; }
 
 /* ==========================================================================
    The notes: what is going on, on a square of sticky paper, one for before
@@ -823,10 +859,11 @@
   .vx-problem[data-state='after'] .vx-dock .is-ours { width: 30px; }
   .vx-loose { display: none; }
 
-  .vx-app { --x: var(--tb-x); --y: var(--tb-y); --w: var(--tb-w); --h: var(--tb-h); z-index: var(--lift, var(--tb-z)); }
-  .vx-problem[data-state='after'] .vx-app { --x: var(--ta-x); --y: var(--ta-y); --w: var(--ta-w); --h: var(--ta-h); }
+  .vx-app { --x: calc(var(--tb-x) + var(--tb-dx, 0)); --y: calc(var(--tb-y) + var(--tb-dy, 0)); --w: var(--tb-w); --h: var(--tb-h); z-index: var(--lift, var(--tb-z)); }
+  .vx-problem[data-state='after'] .vx-app { --x: calc(var(--ta-x) + var(--ta-dx, 0)); --y: calc(var(--ta-y) + var(--ta-dy, 0)); --w: var(--ta-w); --h: var(--ta-h); }
   .vx-dot { top: calc(var(--ty, var(--y)) * 1px); }
   .vx-board { left: 6px; top: 21px; width: 388px; height: 732px; transform-origin: 34% 104%; }
+  .vx-stage .vx-links { clip-path: inset(21px 6px 47px); }
   .vx-board :is(.vx-board-rail, .vx-board-map) { display: none; }
   .vx-board-acts { right: 10px; }
   .vx-board-acts em:not(.is-run) { display: none; }

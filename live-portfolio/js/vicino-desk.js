@@ -6,11 +6,14 @@
 //                 and the note stuck to it over together. Solution pressed
 //                 while it is up is put together again
 //   the swell     an app pointed at in the Dock grows, its window comes right
-//                 up. Nothing else on the desk answers to a pointer;
-//                 on the board, a card does
+//                 up. On the board, a card does when it is pointed at
+//   the hand      any window can be picked up and put somewhere else, and any
+//                 card, which takes its wires along. Each side stays as it
+//                 was left, until its name is pressed while it is up
 //
 // Where things stand is written on them, in the page; this only says which
-// of the two it is, and what is being pointed at.
+// of the two it is, what is being pointed at, and how far a thing has been
+// moved from its place.
 
 import { reduced } from './motion.js';
 
@@ -150,6 +153,41 @@ function swell(row, { most, reach, icons, over, plate, tip }) {
   };
 }
 
+// ---- a wire, from a card's handle to another's ----
+// On the wide board it is Canvas's own curve: half the way across before it
+// turns, and a loop when it has to go back on itself.
+const curve = ([x1, y1], [x2, y2]) => {
+  const way = x2 - x1;
+  const pull = way >= 0 ? way / 2 : 6.25 * Math.sqrt(-way);
+  return `M${x1} ${y1}C${x1 + pull} ${y1}, ${x2 - pull} ${y2}, ${x2} ${y2}`;
+};
+// On a phone the cards are one over another, and a wire goes round them in
+// the gaps between: out, along the gap, and in from the other side.
+const round = (points) => {
+  const n = points.length - 1;
+  let d = `M${points[0].join(' ')}`;
+  for (let i = 1; i < n; i++) {
+    const [px, py] = points[i - 1];
+    const [x, y] = points[i];
+    const [nx, ny] = points[i + 1];
+    const a = Math.min(9, Math.hypot(x - px, y - py) / 2);
+    const b = Math.min(9, Math.hypot(nx - x, ny - y) / 2);
+    d += `L${x + Math.sign(px - x) * a} ${y + Math.sign(py - y) * a}Q${x} ${y} ${x + Math.sign(nx - x) * b} ${y + Math.sign(ny - y) * b}`;
+  }
+  return `${d}L${points[n].join(' ')}`;
+};
+const within = (low, n, high) => Math.min(high, Math.max(low, n));
+const steps = (a, b, from, to, { run, lane, off }) => {
+  const out = Math.min(392, a[0] + run);
+  const into = Math.max(8, b[0] - lane);
+  if (into >= out) { const x = (a[0] + b[0]) / 2; return round([a, [x, a[1]], [x, b[1]], b]); }
+  const top = from.y + from.h;
+  const y = to.y >= top ? within(Math.min(top + 5, (top + to.y) / 2), (top + to.y) / 2 + off, Math.max(to.y - 5, (top + to.y) / 2))
+    : to.y + to.h <= from.y ? (to.y + to.h + from.y) / 2
+      : Math.max(top, to.y + to.h) + 12;
+  return round([a, [out, a[1]], [out, y], [into, y], [into, b[1]], b]);
+};
+
 for (const root of $$('[data-desk]')) {
   const stage = $('.vx-stage', root);
   const screen = $('.vx-mac-screen', root);
@@ -163,6 +201,9 @@ for (const root of $$('[data-desk]')) {
   const before = () => root.dataset.state === 'before';
   let seen = false;
   let turn = 0;
+  // the one in front when nothing is up from the Dock
+  let first = 'finder';
+  let held = null;
 
   // the clip is running in Higgsfield as it is on the board
   const roll = () => {
@@ -171,7 +212,8 @@ for (const root of $$('[data-desk]')) {
     else clip.pause();
   };
 
-  // the window in front has its lights on, and its name is in the menu bar
+  // the window in front throws more of a shadow, and its name is in the menu
+  // bar
   const forward = (id) => {
     for (const a of Object.values(apps)) a.classList.toggle('is-front', a === apps[id]);
     $('[data-desk-front]', root).textContent = before() ? apps[id].dataset.name : 'Vicino';
@@ -195,7 +237,7 @@ for (const root of $$('[data-desk]')) {
     peeked = to;
     root.classList.toggle('is-peeking', Boolean(to));
     if (to) { lift(to); apps[to].classList.add('is-peeked'); }
-    forward(to && to !== 'slack' ? to : 'finder');
+    forward(to && to !== 'slack' ? to : first);
   };
   // It has to be meant: a pointer only crossing the Dock gets nothing up.
   // Once one is up the next is quicker, so that running along the row brings
@@ -225,7 +267,7 @@ for (const root of $$('[data-desk]')) {
     for (const l of lines) l.classList.toggle('is-far', Boolean(id) && !l.dataset.ends.split(' ').includes(id));
   };
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || lying || before()) return;
+    if (e.pointerType === 'touch' || lying || held || before()) return;
     near(e.target.closest('[data-app]')?.dataset.app ?? null);
   });
   stage.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') near(null); });
@@ -233,6 +275,7 @@ for (const root of $$('[data-desk]')) {
   // ---- the name ----
   const go = (to) => {
     if (root.dataset.state === to) return;
+    drop();
     peek(null);
     near(null);
     shelf.leave(true);
@@ -244,13 +287,173 @@ for (const root of $$('[data-desk]')) {
     }
     screen.setAttribute('aria-labelledby', `vx-tab-${to}`);
     for (const p of $$('[data-desk-tell]', root)) p.hidden = p.dataset.deskTell !== to;
-    forward('finder');
+    forward(first);
   };
+
+  // ---- the hand ----
+  // Where a thing stands is two numbers for each side and each drawing of the
+  // screen: b on the desk and a on the board, with a t before it on a phone.
+  const tall = () => stage.offsetWidth < 500;
+  const side = () => (tall() ? 't' : '') + (before() ? 'b' : 'a');
+  const moved = {};
+  const far = (s, id) => moved[s + id] ?? [0, 0];
+  const read = (el, name) => parseFloat(el.style.getPropertyValue(`--${name}`));
+  const box = (s, id) => {
+    const el = apps[id];
+    const [dx, dy] = far(s, id);
+    return { x: read(el, `${s}-x`) + dx, y: read(el, `${s}-y`) + dy, w: read(el, `${s}-w`), h: read(el, `${s}-h`) };
+  };
+  // A window stops where it meets the edge of the screen, or the menu bar:
+  // none of it is ever cut off. A card stays on the board, clear of the rail
+  // and the bars.
+  const limits = (s, { w, h }) => ({
+    b: [0, 744 - w, 17, 520 - h], tb: [0, 400 - w, 17, 800 - h],
+    a: [64, 723 - w, 46, 432 - h], ta: [13, 387 - w, 46, 708 - h],
+  }[s]);
+
+  // the ends of every wire, from how it is drawn in the page, and on a phone
+  // the way it takes round the cards
+  const wires = lines.map((el) => {
+    const n = el.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+    const [from, to] = el.dataset.ends.split(' ');
+    const wire = { el, from, to, a: n.slice(0, 2), b: n.slice(-2), s: el.closest('.is-portrait') ? 'ta' : 'a', drawn: el.getAttribute('d') };
+    if (wire.s === 'ta') {
+      const f = box('ta', from);
+      wire.way = { run: n[4] - n[0], lane: wire.b[0] - n[16], off: n[11] - (f.y + f.h + box('ta', to).y) / 2 };
+    }
+    return wire;
+  });
+  const rewire = (s, id) => {
+    for (const { el, from, to, a, b, s: on, way } of wires) {
+      if (on !== s || (from !== id && to !== id)) continue;
+      const [ax, ay] = far(s, from);
+      const [bx, by] = far(s, to);
+      const ends = [[a[0] + ax, a[1] + ay], [b[0] + bx, b[1] + by]];
+      el.setAttribute('d', way ? steps(...ends, box(s, from), box(s, to), way) : curve(...ends));
+    }
+  };
+  const put = (s, id) => {
+    const [dx, dy] = far(s, id);
+    apps[id].style.setProperty(`--${s}-dx`, dx.toFixed(3));
+    apps[id].style.setProperty(`--${s}-dy`, dy.toFixed(3));
+  };
+
+  // whatever was touched last is on top, on each side for itself
+  const drawn = (z) => Object.keys(apps).filter((id) => id !== 'slack').sort((a, b) => read(apps[a], z) - read(apps[b], z));
+  const pile = {};
+  const raise = (id) => {
+    if (id === 'slack') return;
+    const s = side();
+    const order = (pile[s] ??= s.endsWith('a') ? [] : drawn(`${s}-z`));
+    if (order.at(-1) === id) return;
+    if (order.includes(id)) order.splice(order.indexOf(id), 1);
+    order.push(id);
+    order.forEach((o, i) => apps[o].style.setProperty(before() ? '--lift' : '--a-lift', 4 + i));
+  };
+  // everything back where it was, on the side that is up
+  const tidy = () => {
+    drop();
+    const s = side();
+    delete pile[s];
+    if (before()) { forward(first = 'finder'); light(null); }
+    for (const id of Object.keys(apps)) {
+      delete moved[s + id];
+      put(s, id);
+      apps[id].style.removeProperty(before() ? '--lift' : '--a-lift');
+    }
+    for (const w of wires) if (w.s === s) w.el.setAttribute('d', w.drawn);
+  };
+  // its three buttons are in colour from when it is pressed until another is
+  const light = (id) => { for (const a of Object.values(apps)) a.classList.toggle('is-lit', a === apps[id]); };
+  const front = (id) => {
+    raise(id);
+    if (before() && id !== 'slack') { first = id; forward(id); light(id); }
+  };
+
+  // A mouse has it as soon as it is pressed. A finger is scrolling the page
+  // unless it goes sideways, or has stayed where it is for a moment.
+  let after = 0;
+  const pick = () => {
+    const { id, el } = held;
+    clearTimeout(held.wait);
+    held.up = true;
+    // from where it is seen to be: it may still be on its way there
+    const at = getComputedStyle(el).translate;
+    const [x, y = 0] = at.split(' ').map(parseFloat);
+    el.style.translate = at;
+    Object.assign(held, { s: side(), x, y, k: stage.getBoundingClientRect().width / stage.offsetWidth });
+    try { el.setPointerCapture(held.pointer); } catch { /* it has let go already */ }
+    front(id);
+    if (!before()) near(id);
+    el.classList.add('is-held');
+    root.classList.add('is-moving');
+  };
+  const carry = () => {
+    after = 0;
+    if (!held?.up) return;
+    const { id, el, s, k } = held;
+    const [left, right, top, bottom] = limits(s, box(s, id));
+    // (by whole pixels of the display, so that what is written on it is not
+    // drawn between them)
+    const dot = k * devicePixelRatio;
+    const whole = (n) => Math.round((n / k) * dot) / dot;
+    const x = within(left, held.x + whole(held.dx), right);
+    const y = within(top, held.y + whole(held.dy), bottom);
+    moved[s + id] = [x - read(el, `${s}-x`), y - read(el, `${s}-y`)];
+    el.style.translate = `${x}px ${y}px`;
+    if (!before()) rewire(s, id);
+  };
+  const drop = () => {
+    if (!held) return;
+    const { id, el, s, up, pointer, finger: touch } = held;
+    clearTimeout(held.wait);
+    if (up) {
+      // (the sides can be switched from the keyboard while the hand is down)
+      if (el.hasPointerCapture(pointer)) el.releasePointerCapture(pointer);
+      if (after) { cancelAnimationFrame(after); carry(); }
+      put(s, id);
+      el.style.translate = '';
+      root.classList.remove('is-moving');
+      if (touch) near(null);
+    }
+    el.classList.remove('is-held');
+    held = null;
+  };
+  let dragged = false;
+  stage.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    const el = e.target.closest('[data-app]');
+    if (!el || held || peeked || e.button || !e.isPrimary) return;
+    const touch = e.pointerType === 'touch';
+    held = { id: el.dataset.app, el, pointer: e.pointerId, finger: touch, from: [e.clientX, e.clientY], dx: 0, dy: 0, up: false };
+    if (touch) held.wait = setTimeout(pick, 240);
+    else pick();
+  });
+  addEventListener('pointermove', (e) => {
+    if (!held || e.pointerId !== held.pointer) return;
+    held.dx = e.clientX - held.from[0];
+    held.dy = e.clientY - held.from[1];
+    // (a hand is never quite still when it presses)
+    if (!dragged && Math.hypot(held.dx, held.dy) < (held.finger ? 7 : 3)) return;
+    if (!held.up && Math.abs(held.dy) > Math.abs(held.dx)) { drop(); return; }
+    if (!held.up) pick();
+    dragged = true;
+    after ||= requestAnimationFrame(carry);
+  });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (held && e.pointerId === held.pointer) drop(); });
+  // (the page would scroll under a window that is being held, a long press
+  // would open a menu on it, and a picture in it would be dragged out)
+  stage.addEventListener('touchmove', (e) => { if (held?.up && e.cancelable) e.preventDefault(); }, { passive: false });
+  stage.addEventListener('contextmenu', (e) => { if (held?.finger) e.preventDefault(); });
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
+
   // ---- pressed ----
-  // From one to the other everything goes to its other place. After, pressed
-  // while it is up, goes back to the desk and out of it again between two
-  // frames, so all that is seen of it is the board being put together.
+  // From one to the other everything goes to its other place. Pressed while
+  // it is up, a side is put back as it was drawn: the windows go home, and
+  // the board goes back to the desk and out of it again between two frames,
+  // so all that is seen of it is the board being put together.
   const again = (to) => {
+    if (root.dataset.state === to) tidy();
     if (to === 'before' || reduced()) { go(to); return; }
     if (before()) { go('after'); return; }
     near(null);
@@ -282,13 +485,15 @@ for (const root of $$('[data-desk]')) {
   let finger = false;
   stage.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; });
   stage.addEventListener('click', (e) => {
-    if (!finger) return;
+    if (!finger || dragged) return;
     if (!before()) {
       const card = e.target.closest('[data-app]')?.dataset.app ?? null;
       near(card === nearest ? null : card);
       return;
     }
     const id = e.target.closest('[data-dock]')?.dataset.dock.replace('downloads', 'finder') ?? null;
+    const app = e.target.closest('[data-app]')?.dataset.app;
+    if (app && !peeked) front(app);
     peek(id === peeked ? null : id);
     if (peeked) shelf.lean(icon(peeked), 0.7, true);
     else shelf.leave();
