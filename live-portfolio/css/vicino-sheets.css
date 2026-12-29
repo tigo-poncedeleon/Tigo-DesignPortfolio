@@ -159,7 +159,7 @@ html[data-theme='ink'] .vs-open:focus-visible::after { outline-color: var(--tone
 .vs-points .t { fill: color-mix(in oklab, var(--tone) 62%, #fff); }
 .vs-points .k { fill: #2c2c2c; }
 .vs-points .n { stroke: none; }
-.vs-points b { display: block; margin-top: calc(11 * var(--p)); font-size: calc(14.6 * var(--p)); font-weight: 600; letter-spacing: -0.01em; color: #252525; }
+.vs-points b { display: block; margin-top: calc(11 * var(--p)); font-size: calc(14.6 * var(--p)); font-weight: 600; letter-spacing: -0.01em; color: #252525; text-wrap: balance; }
 .vs-points li > span { display: block; margin-top: calc(2 * var(--p)); color: #686767; text-wrap: pretty; }
 
 /* ---- further down, and in the holder until it is out: the questions behind
