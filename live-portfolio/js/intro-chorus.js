@@ -16,36 +16,7 @@
 // load and they are the same on every machine. Everything is drawn on one
 // canvas from the time alone.
 
-import { C, SITE, bezier, curve, clamp, seeded } from './intro-kit.js';
-
-const lerp = (a, b, p) => a + (b - a) * p;
-// how far along a stretch that starts at a and lasts d
-const seg = (t, a, d) => clamp((t - a) / d);
-const inOut = bezier(0.65, 0, 0.35, 1), soft = bezier(0.4, 0, 0.2, 1);
-// the site's springs by the millisecond
-const timed = (s) => { const f = curve(s); return (ms, d = s.duration) => f(ms / d); };
-const settle = timed(SITE.settle), popped = timed(SITE.pop);
-const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-
-// where a thing sits on the screen's own pixels, which is where the browser
-// draws it: the page's caret takes over from one drawn here, on the spot
-function seat(el) {
-  const r = el.getBoundingClientRect(), d = devicePixelRatio || 1;
-  const [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * d) / d);
-  return { left, top, width: right - left, height: bottom - top };
-}
-
-function sheet(stage) {
-  const W = innerWidth, Ht = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
-  const cv = document.createElement('canvas');
-  cv.className = 'intro-sheet';
-  cv.style.width = W + 'px'; cv.style.height = Ht + 'px';
-  cv.width = Math.round(W * dpr); cv.height = Math.round(Ht * dpr);
-  stage.appendChild(cv);
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, W, Ht };
-}
+import { C, bezier, clamp, seeded, lerp, seg, inOut, soft, settle, popped, rgb, seat, sheet } from './intro-kit.js';
 
 // Lays Chorus out on the stage, to land on the page's own caret. Returns what
 // draws it at a time, and when the first and the last of the eight are home.

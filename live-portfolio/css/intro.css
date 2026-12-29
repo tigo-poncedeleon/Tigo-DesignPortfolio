@@ -28,7 +28,7 @@
   background: var(--pastel-ink);
 }
 
-/* Chorus: the canvas it is all drawn on */
+/* Chorus and Hello: the canvas each is all drawn on */
 .intro-sheet { position: absolute; left: 0; top: 0; }
 
 /* Blocks: the washes, and the drawings in some of them */

@@ -1,6 +1,6 @@
 // intro.js — a way into Home, before the entrance: one of a few, picked at
 // random for each visit, so coming back is not the same film twice. A laptop
-// has four of its own, which are here:
+// has five of its own, which are here:
 //
 //   Typed    a line typed in the middle of the page, a slip on "design"
 //            caught and fixed, then a pointer in from the right edge that
@@ -12,6 +12,8 @@
 //            most with a drawing instead of a word; each block folds back
 //            into its caret
 //   Pills    pills of every colour say hello, then draw in to the caret
+//   Hello    one line writes hello, and runs on under it to be the caret
+//            (js/intro-hello.js)
 //
 // Every one ends exactly on the page as it is, and hands over to the site's
 // own entrance (js/entrance.js): the name rising a line at a time, the menu
@@ -32,14 +34,15 @@
 // plays then. Scrolling does not: the page is held still while an intro
 // plays, and a wheel, a trackpad or a scrolling key does nothing until it
 // is over. (On a phone a swipe is a touch, so it cuts the intro short and
-// scrolls the page.) ?intro=typed (or chorus, blocks, pills) asks for one,
-// and ?intro=off for none; ?intro=unfold (or autocorrect, toss) asks for one
-// of the phone's, in any window as narrow as a phone.
+// scrolls the page.) ?intro=typed (or chorus, blocks, pills, hello) asks for
+// one, and ?intro=off for none; ?intro=unfold (or autocorrect, toss) asks for
+// one of the phone's, in any window as narrow as a phone.
 
 import { playEntrance } from './entrance.js';
 import { reduced } from './motion.js';
-import { C, SITE, bezier, curve, clamp, h, seeded } from './intro-kit.js';
+import { C, SITE, bezier, curve, clamp, h, seeded, seat } from './intro-kit.js';
 import { chorus } from './intro-chorus.js';
+import { hello } from './intro-hello.js';
 import { PHONE, lay } from './intro-phone.js';
 
 /* ---- the intro's own clock: everything it starts is pinned to one start
@@ -643,7 +646,7 @@ const IDEAS = [
     play(H) {
       const W = innerWidth, Ht = innerHeight, k = u();
       const fs = parseFloat(getComputedStyle(H.composer).fontSize);
-      const target = rect(H.caret);
+      const target = seat(H.caret);
       const msg = 'Hi, I’m Tigo. I design and build for people.';
       const m0 = measurer(fs);
       const w0 = m0(msg) + fs * 0.25;
@@ -665,40 +668,50 @@ const IDEAS = [
       const line = h('span', 'intro-w', field);
       const caret = h('span', 'intro-caret', field);
 
-      // A person's rhythm: words go down in quick runs, the space is a
-      // flick of the thumb, a new word takes a moment to find, a capital
-      // waits on the shift key, and a new sentence takes a breath.
+      // The keys land as they do under two hands. How long a letter takes
+      // is a matter of where the last one was: quickest from one hand to
+      // the other, slower along the same hand, slowest when one finger has
+      // to do both. Each letter is there whole the moment its key goes
+      // down, and the caret with it. Round that, the line is thought as
+      // much as typed: his own name and the small words go down in one
+      // run, a sentence takes a breath, and a new word is found first.
+      const FINGERS = ['qaz', 'wsx', 'edc', 'rfvtgb', '', 'yhnujm', 'ik,', 'ol.', 'p’'];
+      const finger = (c) => FINGERS.findIndex((f) => f.includes(c.toLowerCase()));
       const rnd = seeded(12);
       const ev = [];
-      let t = 640, text = '';
+      let t = 440, text = '';
       const key = (d, next) => { t += d; text = next; ev.push([t, text]); };
-      const type = (s, pace = 1) => {
-        for (const ch of s) {
-          const a = text.slice(-1), b = text.slice(-2, -1);
-          let d = !text ? 0
-            : ch === ' ' ? 44 + rnd() * 30
-            : a === ' ' ? (b === '.' ? 260 + rnd() * 90 : b === ',' ? 130 + rnd() * 50 : 78 + rnd() * 60)
-            : 46 + rnd() * 36;
-          if (/[A-Z’]/.test(ch)) d += 40;
-          key(d * pace, text + ch);
-        }
-      };
-      type('Hi, I’m Tigo. I des');
-      // A run too quick for the fingers: two letters land the wrong way
-      // round. It reads, a beat passes, and three deliberate taps take
+      const back = (d) => key(d, text.slice(0, -1));
+      // a run of letters: the first after however long it took to come to,
+      // the rest at the hands' own speed, times the pace of the word
+      const run = (first, s, pace = 1) => [...s].forEach((c, i) => {
+        const a = finger(s[i - 1] || ' '), b = finger(c);
+        const reach = c === ' ' ? 50 : a === b ? 96 : (a < 4) === (b < 4) ? 70 : 53;
+        key(i ? (reach + rnd() * 14 - 5) * pace : first, text + c);
+      });
+      run(0, 'Hi, ');
+      run(206, 'I’m ', 1.1);
+      run(142, 'Tigo. ', 0.95);
+      run(320, 'I ');
+      run(112, 'des');
+      // Here the hands trip: the g is one hand's and the i the other's,
+      // and the wrong one gets there first. The n is down as well before
+      // it shows. It reads, a beat passes, and three deliberate taps take
       // it back before the word goes down again, a little more carefully.
-      type('gin', 0.72);
-      key(430, text.slice(0, -1));
-      key(150 + rnd() * 30, text.slice(0, -1));
-      key(130 + rnd() * 30, text.slice(0, -1));
-      t += 150;
-      type('ign', 1.25);
-      type(' and build for people.');
+      run(66, 'g'); run(36, 'i'); run(42, 'n');
+      back(390); back(156); back(128);
+      run(204, 'ign ', 1.15);
+      run(68, 'and ', 0.92);
+      run(124, 'build ');
+      run(74, 'for ', 0.92);
+      run(104, 'people', 1.04);
+      // and the full stop, which is meant
+      run(118, '.');
       const typed = t;
 
-      // Then the hand goes to the mouse. The pointer comes in from the
-      // right edge of the page, already moving, and slows onto the last
-      // letter; presses, and draws back across the whole line, the
+      // The line stands a moment while the hand goes to the mouse, and only
+      // that long. The pointer comes in from the right edge of the page,
+      // already moving, and slows to the end of the line; presses, and draws back across the whole line, the
       // selection taking each letter as the pointer passes its middle. Let
       // go, one delete, and the hand flicks the mouse away: the pointer
       // goes straight off the nearest side of the page. It is one size
@@ -706,8 +719,9 @@ const IDEAS = [
       const bounds = [0];
       { let s = ''; for (const c of msg) { s += c; bounds.push(meas(s)); } }
       const n = bounds.length - 1;
-      const ex = L + full + 2 * k, ey = T + lineH * 0.5, sx = L - lineH * 0.22;
       const pz = lineH * 0.8;
+      // it stops clear of the caret, and not on top of it
+      const ex = L + full + caretW + pz * 0.28, ey = T + lineH * 0.5, sx = L - lineH * 0.22;
       // from just past the right edge, a little below the line
       const from = { x: W + pz, y: ey + lineH * 0.7 };
       // A reach is two movements, as a hand makes it: a quick one that
@@ -715,8 +729,8 @@ const IDEAS = [
       const past = { x: ex + 5 * k, y: ey + 3 * k };
       // the reach takes as long as its distance asks, as the way out does
       const REACH = Math.round(300 + Math.hypot(from.x - past.x, from.y - past.y) * 0.35);
-      const tShow = typed + 480, tReach = tShow + REACH, tAt = tReach + 120, tPress = tAt + 70;
-      const tLet = tPress + 540, tDel = tLet + 200, tOut = tDel + 30;
+      const tShow = typed + 230, tReach = tShow + REACH, tAt = tReach + 110, tPress = tAt + 50;
+      const tLet = tPress + 520, tDel = tLet + 140, tOut = tDel + 30;
       // and away: off the left edge and a little up, out of the caret's
       // way, starting from rest and leaving at speed, in a time set by how far it has to go
       const off = { x: -pz, y: ey - lineH * 0.4 };
@@ -749,15 +763,18 @@ const IDEAS = [
       ptr.innerHTML = IBEAM;
       hideAt(ptr, tOut + OUT);
 
-      const textAt = (t) => {
-        if (t >= tDel) return '';
-        let s = '';
-        for (const [tt, x] of ev) { if (tt <= t) s = x; else break; }
-        return s;
+      // what is on the line, and how far along it the caret is, are one
+      // answer to one question, so the two are never a frame apart
+      const keyed = ev.map(([tt, x]) => [tt, x, meas(x)]);
+      const at = (t) => {
+        let now = [0, '', 0];
+        if (t < tDel) for (const e of keyed) { if (e[0] <= t) now = e; else break; }
+        return now;
       };
       draw((t) => {
-        const s = textAt(t);
+        const [, s, x] = at(t);
         if (line.textContent !== s) line.textContent = s;
+        caret.style.translate = `${x}px 0`;
         const p = pos(t);
         ptr.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`;
         const b = edge(t);
@@ -766,19 +783,19 @@ const IDEAS = [
         sel.style.width = bounds[n] - bounds[b] + 'px';
       });
 
-      const fly = tDel + 440;
+      // one key, and the line is gone at once; the caret has the empty line to
+      // itself for a beat, and goes
+      const fly = tDel + 210;
       const keys = [...ev.map(([tt]) => tt), tDel];
-      const xs = [...ev.map(([tt, x]) => [tt, meas(x)]), [tDel, 0]];
       meas.done();
-      caretSteps(caret, xs, fly);
-      caretLight(caret, { show: 160, keys, hides: [[tSel, tDel]], solid: [[fly - 200, Infinity]], until: fly + 900 });
+      caretLight(caret, { show: 120, keys, hides: [[tSel, tDel]], solid: [[fly - 200, Infinity]], until: fly + 900 });
 
       // Home, as one move: a single soft curve down to the composer,
       // bowing so it drops first and then runs along the line. The caret
       // gets smaller at the rate it travels, evenly in scale, so its size
       // never runs ahead of its place: slow to lift, quick across, and a
       // long, soft landing on the composer's caret.
-      const FLY = 860;
+      const FLY = 800;
       const S = { x: L, y: T + caretTop }, E = { x: target.left, y: target.top };
       const B = { x: S.x + (E.x - S.x) * 0.12, y: S.y + (E.y - S.y) * 0.9 };
       const sEnd = target.width / caretW, go = bezier(0.5, 0, 0.1, 1);
@@ -794,8 +811,8 @@ const IDEAS = [
       const landed = fly + FLY;
       hideAt(car.ox, landed);
       H.light(landed, landed);
-      // and then, the page
-      entrance(H, landed + 60);
+      // and the page comes in while the caret is settling, not after
+      entrance(H, landed - 400);
     },
   },
 
@@ -921,6 +938,16 @@ const IDEAS = [
       const first = Math.min(...homes), last = Math.max(...homes);
       H.light(first, last);
       entrance(H, last - 700);
+    },
+  },
+
+  {
+    title: 'Hello',
+    play(H) {
+      const { show, home } = hello(stage, H.caret);
+      draw(show);
+      H.light(home, home);
+      entrance(H, home - 580);
     },
   },
 
