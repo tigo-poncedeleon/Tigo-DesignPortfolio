@@ -365,8 +365,9 @@ them saying where they go.
     (`css/vicino-desk.css`, `js/vicino-desk.js`, pictures in
     `assets/case/vicino/desk/`, linked from `vicino.html` alone). Wherever
     a wire is about to divide the page, the chapter before it is summed up
-    on a folded sheet of paper, a sentence and three points; pressed, it is
-    lifted off the page and opens on the thinking behind them
+    on a sheet of paper, a sentence and three points, standing in a holder
+    of the chapter's colour; pressed, the sheet comes up out of the holder
+    and opens on the thinking behind them, and it is put back the same way
     (`css/vicino-sheets.css`, `js/vicino-sheets.js`, the same way). The two
     ways to build play out as they come into view. The System chapter reads
     Canvas for its rules, and numbers none of them: a rule is pointed at

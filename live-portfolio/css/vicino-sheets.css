@@ -1,19 +1,24 @@
 /* ==========================================================================
    vicino-sheets.css — the sheet that closes a chapter of Vicino's case
    study: what the chapter came to, in one sentence and three points, and
-   under the fold the thinking behind it (js/vicino-sheets.js).
+   further down the thinking behind it (js/vicino-sheets.js).
 
    There is one wherever a wire is about to divide the page, and nowhere
    else: before Canvas, before System, before Pulse and before the results.
    A chapter in several parts has one, after its last.
 
-   In the page the sheet lies folded, its top half up, and is a button all
-   over. Pressed, it is lifted off the page to the middle of the window,
-   growing as it comes, and its lower half opens down out of the fold. It is
-   one sheet both times: everything on it is measured in the sheet's own
-   unit (--p), so the large one is the small one with a bigger unit, every
-   line breaks where it did, and there is no moment where one is swapped for
-   the other.
+   In the page the sheet stands in a holder of its chapter's colour, with
+   the chapter's name on the front of it, and the whole of it is a button.
+   Pressed, the sheet comes up out of the holder, and once it is clear of it
+   comes to the middle of the window, growing, and the rest of it runs out
+   below. Put back, it goes down into the holder again. It is one sheet both
+   times: everything on it is measured in the sheet's own unit (--p), so the
+   large one is the small one with a bigger unit, every line breaks where it
+   did, and there is no moment where one is swapped for the other.
+
+   The holder is three things in one place, as an envelope is: its back with
+   the lining, the sheet, and its front, which the foot of the sheet is
+   behind. In the front is the dip for a thumb.
 
    The sentence and the thinking are in a book's face, which nothing else on
    the page is; the points are in the page's own. Paper stays light on a
@@ -21,83 +26,125 @@
 
    (They were letters first, one after every section, each standing in an
    envelope and signed. Tigo had meant the paper and not the post, and six
-   were too many.)
+   were too many; but he missed how the paper came up out of the envelope,
+   so that much of it is back, without the post.)
 
    A stylesheet of its own, linked only from vicino.html. Its names begin
    vs-.
    ========================================================================== */
 .vs { margin-top: calc(72 * var(--u)); }
-.vs-sheet {
-  --p: calc(100cqw / 760);
+.vs, .vs-dialog {
   --tone: #8bd6d9;
   --deep-tone: #1c6f78;
   --book: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  /* a little tooth, and a little warmth toward the foot */
-  --paper:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .07 -.012'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 180px,
-    linear-gradient(#fffefb, #fffdf7);
-  position: relative;
-  border-radius: calc(5 * var(--p));
-  background: var(--paper);
-  color: #3a3a3a;
-  font-size: calc(13.6 * var(--p));
-  line-height: 1.46;
-  letter-spacing: -0.004em;
-  text-align: left;
+  --tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .07 -.012'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 180px;
+  --stock: color-mix(in oklab, var(--tone) 44%, #fff);
 }
-.is-problem .vs-sheet, .vs-sheet.is-problem { --tone: #f0a59a; --deep-tone: #a23f2f; }
-.is-system .vs-sheet, .vs-sheet.is-system { --tone: #9b9cf1; --deep-tone: #4a4bab; }
-.is-pulse .vs-sheet, .vs-sheet.is-pulse { --tone: #ffb366; --deep-tone: #97560f; }
-/* folded: the half that is under shows as an edge along the foot */
-.vs .vs-sheet {
-  box-shadow:
-    0 0 0 1px rgb(50 45 30 / 0.08),
-    0 calc(5.5 * var(--p)) 0 calc(-2.5 * var(--p)) #f6f4ec,
-    0 calc(5.5 * var(--p)) 0 calc(1px - 2.5 * var(--p)) rgb(50 45 30 / 0.13),
-    0 calc(3 * var(--p)) calc(6 * var(--p)) rgb(40 40 30 / 0.05),
-    0 calc(26 * var(--p)) calc(40 * var(--p)) calc(-24 * var(--p)) rgb(40 40 30 / 0.24);
-  transition: translate 0.5s var(--spring-settle), box-shadow 0.3s ease;
-}
-.vs-top { padding: calc(26 * var(--p)) calc(34 * var(--p)) calc(30 * var(--p)); }
+:is(.vs, .vs-dialog).is-problem { --tone: #f0a59a; --deep-tone: #a23f2f; }
+:is(.vs, .vs-dialog).is-system { --tone: #9b9cf1; --deep-tone: #4a4bab; }
+:is(.vs, .vs-dialog).is-pulse { --tone: #ffb366; --deep-tone: #8a4d0b; }
 
-/* ---- its head: which chapter, and the way to the rest of it ---- */
-.vs-head { display: flex; align-items: center; justify-content: space-between; height: calc(26 * var(--p)); }
-.vs-of { display: flex; align-items: center; gap: calc(8 * var(--p)); font-size: calc(12 * var(--p)); font-weight: 500; letter-spacing: 0; color: var(--deep-tone); }
-.vs-of::before {
-  content: '';
-  width: calc(12 * var(--p));
-  height: calc(12 * var(--p));
-  box-sizing: border-box;
-  border: calc(3 * var(--p)) solid var(--tone);
-  border-radius: calc(4 * var(--p));
-  background: color-mix(in oklab, var(--tone) 30%, #fff);
+/* ---- the holder ----
+   A grid, and not things laid over one another by position, so that the
+   button on the front can be stretched over all of it. */
+.vs-hold {
+  --p: calc(100cqw / 760);
+  --side: calc(18 * var(--p));
+  --deep: calc(92 * var(--p));
+  --foot: calc(78 * var(--p));
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
 }
+.vs-back {
+  grid-area: 1 / 1 / 3 / -1;
+  align-self: end;
+  height: calc(var(--deep) + 17 * var(--p));
+  border-radius: calc(9 * var(--p));
+  background:
+    linear-gradient(rgb(30 40 50 / 0.02), rgb(30 40 50 / 0.2) calc(17 * var(--p))) calc(5 * var(--p)) calc(5 * var(--p)) / calc(100% - 10 * var(--p)) 100% no-repeat,
+    linear-gradient(var(--tone) 0 0) calc(5 * var(--p)) calc(5 * var(--p)) / calc(100% - 10 * var(--p)) 100% no-repeat,
+    color-mix(in oklab, var(--stock), #26343d 5%);
+  box-shadow: 0 calc(1 * var(--p)) calc(2 * var(--p)) rgb(30 40 50 / 0.08), 0 calc(24 * var(--p)) calc(36 * var(--p)) calc(-22 * var(--p)) rgb(30 40 50 / 0.26);
+}
+.vs-hold > .vs-sheet { grid-area: 1 / 2; z-index: 1; }
+.vs-hold > .vs-front { grid-area: 2 / 1 / 3 / -1; z-index: 2; margin-top: calc(-1 * var(--foot)); }
+.vs-front {
+  display: grid;
+  grid-template: 100% / auto auto;
+  align-items: center;
+  justify-content: space-between;
+  --units: 92;
+  height: calc(var(--units) * var(--p));
+  font-size: calc(13 * var(--p));
+  line-height: 1;
+}
+/* (its shadow is outside the part that is cut, or it would be cut too) */
+.vs-pocket { grid-area: 1 / 1 / 2 / 3; z-index: -1; align-self: stretch; filter: drop-shadow(0 calc(-1.5 * var(--p)) calc(2.5 * var(--p)) rgb(30 40 50 / 0.16)); }
+.vs-pocket::before {
+  --dip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 26' preserveAspectRatio='none'%3E%3Cpath d='M0-1V0C11 0 15 3 19 9C25 19 34 25 48 25S71 19 77 9C81 3 85 0 96 0V-1Z'/%3E%3C/svg%3E") 50% 0 / calc(96 * var(--p)) calc(26 * var(--p)) no-repeat;
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: calc(3 * var(--p)) calc(3 * var(--p)) calc(9 * var(--p)) calc(9 * var(--p));
+  background: var(--tooth), linear-gradient(color-mix(in oklab, var(--stock), #fff 26%), var(--stock) 60%, color-mix(in oklab, var(--stock), #26343d 2.5%));
+  -webkit-mask: var(--dip), linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: var(--dip), linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* what is on the front of it: which chapter, and the way in */
+.vs-of { grid-area: 1 / 1; padding-left: calc(30 * var(--p)); font-size: calc(15 * var(--p)); font-weight: 600; letter-spacing: -0.01em; color: var(--deep-tone); }
 .vs-open {
+  grid-area: 1 / 2;
   display: flex;
   align-items: center;
   gap: calc(6 * var(--p));
-  height: calc(26 * var(--p));
-  margin-right: calc(-6 * var(--p));
-  padding: 0 calc(10 * var(--p)) 0 calc(12 * var(--p));
+  height: calc(30 * var(--p));
+  margin-right: calc(26 * var(--p));
+  padding: 0 calc(12 * var(--p)) 0 calc(14 * var(--p));
   border-radius: 99px;
-  background: color-mix(in oklab, var(--tone) 22%, #fff);
-  font-size: calc(12 * var(--p));
+  background: rgb(255 255 255 / 0.72);
+  font-size: calc(12.5 * var(--p));
   font-weight: 500;
   letter-spacing: 0;
   color: var(--deep-tone);
   cursor: zoom-in;
   transition: background 0.2s ease;
 }
-/* the button is the whole sheet */
-.vs-open::after { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: calc(5 * var(--p)); }
+/* the button is all of it, the sheet and the holder */
+.vs-open::after { content: ''; position: absolute; inset: 0; border-radius: calc(9 * var(--p)); }
 .vs-open svg { width: calc(12 * var(--p)); height: calc(12 * var(--p)); transition: scale 0.4s var(--spring-pop); }
 .vs-open:focus-visible { outline: none; }
-.vs-open:focus-visible::after { outline: 2px solid var(--deep-tone); outline-offset: 4px; }
+.vs-open:focus-visible::after { outline: 2px solid var(--deep-tone); outline-offset: 5px; }
+html[data-theme='ink'] .vs-open:focus-visible::after { outline-color: var(--tone); }
+
+/* ---- the sheet ---- */
+.vs-sheet {
+  /* a little tooth */
+  position: relative;
+  border-radius: calc(5 * var(--p));
+  background: var(--tooth), #fffefa;
+  color: #3a3a3a;
+  font-size: calc(13.6 * var(--p));
+  line-height: 1.46;
+  letter-spacing: -0.004em;
+  text-align: left;
+}
+/* standing in it: this much of it is behind the front */
+.vs .vs-sheet {
+  padding-bottom: var(--foot);
+  box-shadow:
+    0 0 0 1px rgb(50 45 30 / 0.08),
+    0 calc(3 * var(--p)) calc(8 * var(--p)) rgb(40 40 30 / 0.06),
+    0 calc(12 * var(--p)) calc(26 * var(--p)) calc(-10 * var(--p)) rgb(40 40 30 / 0.16);
+  transition: translate 0.5s var(--spring-settle);
+}
+.vs-top { padding: calc(34 * var(--p)) calc(30 * var(--p)) calc(26 * var(--p)); }
 
 /* ---- the sentence, and the three points ---- */
 .vs-line {
   max-width: calc(560 * var(--p));
-  margin-top: calc(14 * var(--p));
   font-family: var(--book);
   font-size: calc(28 * var(--p));
   line-height: 1.16;
@@ -106,7 +153,7 @@
   text-wrap: balance;
 }
 .vs-line span { display: inline-block; }
-.vs-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(28 * var(--p)); margin-top: calc(22 * var(--p)); list-style: none; }
+.vs-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--p)); margin-top: calc(22 * var(--p)); list-style: none; }
 .vs-points svg { display: block; width: calc(72 * var(--p)); height: calc(48 * var(--p)); overflow: visible; fill: none; stroke: #2c2c2c; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .vs-points .p { fill: #fff; }
 .vs-points .t { fill: color-mix(in oklab, var(--tone) 62%, #fff); }
@@ -115,13 +162,22 @@
 .vs-points b { display: block; margin-top: calc(11 * var(--p)); font-size: calc(14.6 * var(--p)); font-weight: 600; letter-spacing: -0.01em; color: #252525; }
 .vs-points li > span { display: block; margin-top: calc(2 * var(--p)); color: #686767; text-wrap: pretty; }
 
-/* ---- under the fold: the questions behind it ---- */
+/* ---- further down, and in the holder until it is out: the questions behind
+   it ---- */
 .vs-more {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(36 * var(--p));
-  padding: calc(26 * var(--p)) calc(34 * var(--p)) calc(34 * var(--p));
+  padding: calc(26 * var(--p)) calc(30 * var(--p)) calc(34 * var(--p));
+}
+.vs-more > * { position: relative; }
+/* where it was folded to go in */
+.vs-more::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(34 * var(--p));
   background: linear-gradient(rgb(60 50 30 / 0.055), rgb(60 50 30 / 0.018) calc(10 * var(--p)), transparent calc(34 * var(--p)));
   box-shadow: inset 0 1px 0 rgb(60 50 30 / 0.09), inset 0 2px 0 #fff;
 }
@@ -131,8 +187,9 @@
 @media (scripting: none) { .vs-open { display: none; } }
 
 @media (hover: hover) {
-  .vs-sheet:has(.vs-open:hover) { translate: 0 calc(-3 * var(--p)); }
-  .vs-open:hover { background: color-mix(in oklab, var(--tone) 40%, #fff); }
+  /* it comes up a little, as it will */
+  .vs-hold:has(.vs-open:hover) .vs-sheet { translate: 0 calc(-12 * var(--p)); }
+  .vs-open:hover { background: #fff; }
   .vs-open:hover svg { scale: 1.18; }
 }
 
@@ -140,30 +197,52 @@
    In a dialog dressed as the page's other pictures are when they open (css/
    case.css, .cs-zoom), but with a ground of its own, so it can fade. */
 .vs-dialog { cursor: auto; overflow: hidden auto; overscroll-behavior: contain; }
-.vs-dialog[open] { place-items: safe center; padding: 32px 0; }
+.vs-dialog:is([open], :popover-open) { display: grid; place-items: safe center; padding: 32px 0; }
 .vs-dialog::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .vs-ground { position: fixed; inset: 0; background: color-mix(in oklab, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); cursor: zoom-out; }
 .vs-seat { position: relative; }
+/* It is moved by its transform and nothing else, so it is in parts here: the
+   upper half; the lower, which is slid out from behind it; and the shadow of
+   the two, which goes down with the lower (the script puts them round what
+   the sheet has in the page). They stand in for one sheet, so where the
+   halves meet they lie a little over one another, and neither has an edge. */
 .vs-dialog .vs-sheet {
-  overflow: hidden;
+  background: none;
   transform-origin: 0 0;
-  box-shadow: 0 0 0 1px rgb(50 45 30 / 0.08), 0 calc(4 * var(--p)) calc(12 * var(--p)) rgb(40 40 30 / 0.05), 0 calc(40 * var(--p)) calc(70 * var(--p)) calc(-30 * var(--p)) rgb(40 40 30 / 0.36);
+  will-change: transform;
+  /* (what is slid up behind it is as tall as it, and would show over the top) */
+  clip-path: inset(-1px -160px -200px);
 }
+.vs-cast, .vs-cast::after { position: absolute; inset: 0; border-radius: calc(5 * var(--p)); }
+.vs-cast { will-change: transform; box-shadow: 0 calc(3 * var(--p)) calc(8 * var(--p)) rgb(40 40 30 / 0.06), 0 calc(12 * var(--p)) calc(26 * var(--p)) calc(-10 * var(--p)) rgb(40 40 30 / 0.16); }
+.vs-cast::after { content: ''; box-shadow: 0 calc(40 * var(--p)) calc(70 * var(--p)) calc(-30 * var(--p)) rgb(40 40 30 / 0.34); }
+.vs-dialog :is(.vs-top, .vs-under) { position: relative; box-shadow: 0 0 0 1px rgb(50 45 30 / 0.08); }
+.vs-dialog :is(.vs-top, .vs-cut) { background: var(--tooth), #fffefa; }
+.vs-dialog .vs-top { z-index: 1; border-radius: calc(5 * var(--p)) calc(5 * var(--p)) 0 0; clip-path: inset(-1px -1px 0.5px); }
+.vs-under, .vs-cut { border-radius: 0 0 calc(5 * var(--p)) calc(5 * var(--p)); }
+.vs-under { margin-top: -2px; will-change: transform; }
+.vs-cut { position: relative; overflow: hidden; padding-top: 2px; }
+.vs-cut .vs-more { will-change: transform; }
 .vs-dialog .cs-zoom-close { position: fixed; }
 /* (the lines are broken where they were in the page, by hand: the system
    face is drawn a hair narrower the larger it is, and a word that changed
    lines would be seen to jump) */
 .vs-dialog .is-set { white-space: nowrap; }
 .vs.is-up .vs-sheet { visibility: hidden; }
+/* the front of the holder, for as long as the sheet is still behind it: the
+   dialog is over the page, so the front has to be in it too */
+.vs-dialog .vs-front { position: fixed; pointer-events: none; }
 
 /* ---- a narrow window: the points under one another ---- */
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
   .vs { margin-top: 56px; }
-  .vs-sheet { --p: 1px; font-size: calc(15 * var(--p)); }
-  .vs-top { padding: calc(20 * var(--p)) calc(22 * var(--p)) calc(24 * var(--p)); }
-  .vs-of, .vs-open { font-size: calc(13 * var(--p)); }
-  .vs-open { height: calc(30 * var(--p)); }
-  .vs-line { margin-top: calc(16 * var(--p)); font-size: calc(24 * var(--p)); }
+  .vs-hold { --p: 1px; --side: calc(10 * var(--p)); --deep: calc(80 * var(--p)); --foot: calc(66 * var(--p)); }
+  .vs-front { --units: 80; }
+  .vs-of { padding-left: calc(24 * var(--p)); font-size: calc(16 * var(--p)); }
+  .vs-open { height: calc(34 * var(--p)); margin-right: calc(18 * var(--p)); font-size: calc(14 * var(--p)); }
+  .vs-sheet { font-size: calc(15 * var(--p)); }
+  .vs-top { padding: calc(24 * var(--p)) calc(22 * var(--p)) calc(24 * var(--p)); }
+  .vs-line { font-size: calc(24 * var(--p)); }
   .vs-points { grid-template-columns: minmax(0, 1fr); gap: calc(18 * var(--p)); }
   .vs-points li { display: grid; grid-template-columns: calc(60 * var(--p)) minmax(0, 1fr); column-gap: calc(16 * var(--p)); align-items: start; }
   .vs-points svg { grid-row: 1 / span 2; width: calc(60 * var(--p)); height: calc(40 * var(--p)); margin-top: calc(3 * var(--p)); }
@@ -172,5 +251,5 @@
   .vs-more { grid-template-columns: minmax(0, 1fr); gap: calc(22 * var(--p)); padding: calc(24 * var(--p)) calc(22 * var(--p)) calc(30 * var(--p)); }
   .vs-more h4 { font-size: calc(20 * var(--p)); }
   .vs-more p { font-size: calc(16.5 * var(--p)); }
-  .vs-dialog[open] { padding: 76px 0 28px; }
+  .vs-dialog:is([open], :popover-open) { padding: 76px 0 28px; }
 }

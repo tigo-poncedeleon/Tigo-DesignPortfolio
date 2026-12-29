@@ -514,24 +514,28 @@
 
         <!-- THE SHEETS: wherever a wire is about to divide the page, the
              chapter before it is summed up on a sheet of paper: a sentence,
-             three points, and under the fold the questions behind them.
-             Pressed, it is lifted off the page and opens
+             three points, and further down the questions behind them. It
+             stands in a holder with the chapter's name on it. Pressed, the
+             sheet comes up out of the holder and opens
              (css/vicino-sheets.css, js/vicino-sheets.js). -->
         <aside class="vs is-problem" data-sheet data-rise aria-label="Problem recap">
-          <div class="vs-sheet">
-            <div class="vs-top">
-              <div class="vs-head"><span class="vs-of">Problem recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
-              <p class="vs-line">The tools were already good. <span>The trouble was everything in between them.</span></p>
-              <ul class="vs-points">
-                <li><svg viewBox="1 0 72 48" aria-hidden="true"><path class="p" d="M4 6h12v12H4ZM22 3h12v12H22ZM40 7h12v12H40ZM57 4h12v12H57ZM11 29h12v12H11ZM31 27h12v12H31Z" /><path class="t" d="M50 30h12v12H50Z" /></svg><b>Seven apps, one launch</b><span>Words, picture, poster, clip, voice, song and edit each live in an app of their own.</span></li>
-                <li><svg viewBox="2 0 72 48" aria-hidden="true"><path class="p" d="M5 5h13l6 6v17H5Z" /><path d="M18 5v6h6M10 18h9M10 23h6" /><path d="M29 14c8-5 15-2 17 6m-5-3 5 4 4-5" /><path class="t" d="M36 28h10l3 4h18v13H36Z" /></svg><b>Carried by hand</b><span>Every piece goes through the Downloads folder, and somebody has to remember which file was the good one.</span></li>
-                <li><svg viewBox="1 0 72 48" aria-hidden="true"><path d="M18 11c12 0 9 12 22 13M18 37c12 0 9-12 22-13" stroke-width="2.4" /><path class="p" d="M4 4h14v14H4ZM4 30h14v14H4Z" /><path class="t" d="M40 14h26v20H40Z" /><path class="k n" d="m50 19 8 5-8 5Z" /></svg><b>One board instead</b><span>The same launch, wired together, so one changed word runs through all of it.</span></li>
-              </ul>
+          <div class="vs-hold">
+            <span class="vs-back" aria-hidden="true"></span>
+            <div class="vs-sheet">
+              <div class="vs-top">
+                <p class="vs-line">The tools were already good. <span>The trouble was everything in between them.</span></p>
+                <ul class="vs-points">
+                  <li><svg viewBox="1 0 72 48" aria-hidden="true"><path class="p" d="M4 6h12v12H4ZM22 3h12v12H22ZM40 7h12v12H40ZM57 4h12v12H57ZM11 29h12v12H11ZM31 27h12v12H31Z" /><path class="t" d="M50 30h12v12H50Z" /></svg><b>Seven apps, one launch</b><span>Words, picture, poster, clip, voice, song and edit each live in an app of their own.</span></li>
+                  <li><svg viewBox="2 0 72 48" aria-hidden="true"><path class="p" d="M5 5h13l6 6v17H5Z" /><path d="M18 5v6h6M10 18h9M10 23h6" /><path d="M29 14c8-5 15-2 17 6m-5-3 5 4 4-5" /><path class="t" d="M36 28h10l3 4h18v13H36Z" /></svg><b>Carried by hand</b><span>Every piece goes through the Downloads folder, and somebody has to remember which file was the good one.</span></li>
+                  <li><svg viewBox="1 0 72 48" aria-hidden="true"><path d="M18 11c12 0 9 12 22 13M18 37c12 0 9-12 22-13" stroke-width="2.4" /><path class="p" d="M4 4h14v14H4ZM4 30h14v14H4Z" /><path class="t" d="M40 14h26v20H40Z" /><path class="k n" d="m50 19 8 5-8 5Z" /></svg><b>One board instead</b><span>The same launch, wired together, so one changed word runs through all of it.</span></li>
+                </ul>
+              </div>
+              <div class="vs-more">
+                <div><h4>So what was there to design?</h4><p>Not another image tool: each of those apps does its own job well. The gap was the hand-off, which no app owns and no screen shows. That became the thing to design, and it became the wire.</p></div>
+                <div><h4>How do you show that it works?</h4><p>With an example big enough to get lost in. Three nodes make any tool look simple, so the example carries a whole festival launch, from the key picture to the merch. Follow any wire back and you reach the paragraph it started from.</p></div>
+              </div>
             </div>
-            <div class="vs-more">
-              <div><h4>So what was there to design?</h4><p>Not another image tool: each of those apps does its own job well. The gap was the hand-off, which no app owns and no screen shows. That became the thing to design, and it became the wire.</p></div>
-              <div><h4>How do you show that it works?</h4><p>With an example big enough to get lost in. Three nodes make any tool look simple, so the example carries a whole festival launch, from the key picture to the merch. Follow any wire back and you reach the paragraph it started from.</p></div>
-            </div>
+            <div class="vs-front"><span class="vs-pocket" aria-hidden="true"></span><span class="vs-of">Problem recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
           </div>
         </aside>
       </section>
@@ -764,20 +768,23 @@
         </div>
 
         <aside class="vs is-canvas" data-sheet data-rise aria-label="Canvas recap">
-          <div class="vs-sheet">
-            <div class="vs-top">
-              <div class="vs-head"><span class="vs-of">Canvas recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
-              <p class="vs-line">You should be able to understand the whole board just by looking at it.</p>
-              <ul class="vs-points">
-                <li><svg viewBox="11 0 72 48" aria-hidden="true"><path class="p" d="M14 3h44v42H14Z" /><path d="M20 10h12M14 16h44" /><path class="t" d="M19 21h34v19H19Z" /><path d="m21 38 9-10 7 7 5-4 9 7" /><circle class="p" cx="45" cy="26" r="2.4" /></svg><b>One card, one job</b><span>The header says what a node makes, and the result lands on the card itself.</span></li>
-                <li><svg viewBox="4 0 72 48" aria-hidden="true"><path d="M12 9c20 0 28 4 48 4" stroke="#9b9cf1" stroke-width="3" /><path d="M12 24h48" stroke="#8bd6d9" stroke-width="3" /><path d="M12 39c20 0 28-4 48-4" stroke="#ffb366" stroke-width="3" /><g stroke-width="1.7"><path fill="#9b9cf1" d="M7 4h6v10H7ZM59 8h6v10h-6Z" /><path fill="#8bd6d9" d="M7 19h6v10H7ZM59 19h6v10h-6Z" /><path fill="#ffb366" d="M7 34h6v10H7ZM59 30h6v10h-6Z" /></g></svg><b>Colour says what’s inside</b><span>Ports and wires take the colour of what they carry, so you can see what fits before you connect it.</span></li>
-                <li><svg viewBox="2 0 72 48" aria-hidden="true"><path class="t" d="M27 15h20v18H27Z" /><path d="M32 22h10M32 27h6" /><path class="p" d="m5 13 14 9-7 2-3 6Z" /><path class="p" d="M54 16h14v14H54ZM61 16v-5" /><circle class="k n" cx="58.500" cy="22" r="1.200" /><circle class="k n" cx="63.500" cy="22" r="1.200" /><path d="M58.500 26q2.500 1.800 5 0" /></svg><b>Two ways to build</b><span>By hand or by asking the agent. Both leave you with the same board.</span></li>
-              </ul>
+          <div class="vs-hold">
+            <span class="vs-back" aria-hidden="true"></span>
+            <div class="vs-sheet">
+              <div class="vs-top">
+                <p class="vs-line">You should be able to understand the whole board just by looking at it.</p>
+                <ul class="vs-points">
+                  <li><svg viewBox="11 0 72 48" aria-hidden="true"><path class="p" d="M14 3h44v42H14Z" /><path d="M20 10h12M14 16h44" /><path class="t" d="M19 21h34v19H19Z" /><path d="m21 38 9-10 7 7 5-4 9 7" /><circle class="p" cx="45" cy="26" r="2.4" /></svg><b>One card, one job</b><span>The header says what a node makes, and the result lands on the card itself.</span></li>
+                  <li><svg viewBox="4 0 72 48" aria-hidden="true"><path d="M12 9c20 0 28 4 48 4" stroke="#9b9cf1" stroke-width="3" /><path d="M12 24h48" stroke="#8bd6d9" stroke-width="3" /><path d="M12 39c20 0 28-4 48-4" stroke="#ffb366" stroke-width="3" /><g stroke-width="1.7"><path fill="#9b9cf1" d="M7 4h6v10H7ZM59 8h6v10h-6Z" /><path fill="#8bd6d9" d="M7 19h6v10H7ZM59 19h6v10h-6Z" /><path fill="#ffb366" d="M7 34h6v10H7ZM59 30h6v10h-6Z" /></g></svg><b>Colour says what’s inside</b><span>Ports and wires take the colour of what they carry, so you can see what fits before you connect it.</span></li>
+                  <li><svg viewBox="2 0 72 48" aria-hidden="true"><path class="t" d="M27 15h20v18H27Z" /><path d="M32 22h10M32 27h6" /><path class="p" d="m5 13 14 9-7 2-3 6Z" /><path class="p" d="M54 16h14v14H54ZM61 16v-5" /><circle class="k n" cx="58.500" cy="22" r="1.200" /><circle class="k n" cx="63.500" cy="22" r="1.200" /><path d="M58.500 26q2.500 1.800 5 0" /></svg><b>Two ways to build</b><span>By hand or by asking the agent. Both leave you with the same board.</span></li>
+                </ul>
+              </div>
+              <div class="vs-more">
+                <div><h4>Why does the result sit on the card?</h4><p>Because the result is what gets handed on. In a preview or a popup it would leave the board, and you’d be wiring up things you couldn’t see. On the card, each step can be checked before the next one uses it.</p></div>
+                <div><h4>How much should the agent do?</h4><p>As much as you like, as long as you can follow it. Built out of sight, the board would be a stranger’s. So the agent shows its plan first, then uses the same nodes you would have, and either of you can carry on from the other.</p></div>
+              </div>
             </div>
-            <div class="vs-more">
-              <div><h4>Why does the result sit on the card?</h4><p>Because the result is what gets handed on. In a preview or a popup it would leave the board, and you’d be wiring up things you couldn’t see. On the card, each step can be checked before the next one uses it.</p></div>
-              <div><h4>How much should the agent do?</h4><p>As much as you like, as long as you can follow it. Built out of sight, the board would be a stranger’s. So the agent shows its plan first, then uses the same nodes you would have, and either of you can carry on from the other.</p></div>
-            </div>
+            <div class="vs-front"><span class="vs-pocket" aria-hidden="true"></span><span class="vs-of">Canvas recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
           </div>
         </aside>
       </section>
@@ -1028,20 +1035,23 @@
         </div>
 
         <aside class="vs is-system" data-sheet data-rise aria-label="System recap">
-          <div class="vs-sheet">
-            <div class="vs-top">
-              <div class="vs-head"><span class="vs-of">System recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
-              <p class="vs-line">A value can tell you what a colour is. Only a reason can tell you when to stop using it.</p>
-              <ul class="vs-points">
-                <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="p" d="M8 6h40v32H8Z" /><path d="M14 14h16M14 20h11" /><path class="t" d="M14 26h14v7H14Z" /><circle class="p" cx="46" cy="28" r="11" /><path d="m54 36 9 8" stroke-width="3" /></svg><b>Read off the board</b><span>Canvas had already made most of the decisions. The system wrote them down.</span></li>
-                <li><svg viewBox="3 0 72 48" aria-hidden="true"><path fill="#49e0f5" d="M6 8h22v22H6Z" /><path d="m12 19 4 4 7-8" /><path d="M36 11h30M36 19h30M36 27h18" /><path d="M6 38h46" stroke-dasharray="1 5" /></svg><b>A reason for every rule</b><span>Cyan means ready, which is why it can’t also be decoration.</span></li>
-                <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="p" d="M42 4h16l6 6v28H42Z" /><path class="p" d="M25 6h16l6 6v29H25Z" /><path class="t" d="M8 8h16l6 6v30H8Z" /><path d="M24 8v6h6M13 22h12M13 28h12M13 34h7M41 6v6h6M58 4v6h6" /></svg><b>Kept in three files</b><span>Tokens for the values, components for the parts, and a guide for AI agents.</span></li>
-              </ul>
+          <div class="vs-hold">
+            <span class="vs-back" aria-hidden="true"></span>
+            <div class="vs-sheet">
+              <div class="vs-top">
+                <p class="vs-line">A value can tell you what a colour is. Only a reason can tell you when to stop using it.</p>
+                <ul class="vs-points">
+                  <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="p" d="M8 6h40v32H8Z" /><path d="M14 14h16M14 20h11" /><path class="t" d="M14 26h14v7H14Z" /><circle class="p" cx="46" cy="28" r="11" /><path d="m54 36 9 8" stroke-width="3" /></svg><b>Read off the board</b><span>Canvas had already made most of the decisions. The system wrote them down.</span></li>
+                  <li><svg viewBox="3 0 72 48" aria-hidden="true"><path fill="#49e0f5" d="M6 8h22v22H6Z" /><path d="m12 19 4 4 7-8" /><path d="M36 11h30M36 19h30M36 27h18" /><path d="M6 38h46" stroke-dasharray="1 5" /></svg><b>A reason for every rule</b><span>Cyan means ready, which is why it can’t also be decoration.</span></li>
+                  <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="p" d="M42 4h16l6 6v28H42Z" /><path class="p" d="M25 6h16l6 6v29H25Z" /><path class="t" d="M8 8h16l6 6v30H8Z" /><path d="M24 8v6h6M13 22h12M13 28h12M13 34h7M41 6v6h6M58 4v6h6" /></svg><b>Kept in three files</b><span>Tokens for the values, components for the parts, and a guide for AI agents.</span></li>
+                </ul>
+              </div>
+              <div class="vs-more">
+                <div><h4>Why start from the product?</h4><p>Rules written before there’s a product are guesses. Canvas had already settled its greys, its corners, its one dark button and what each state looks like. Reading them off the board gave the system decisions that were already at work on a screen.</p></div>
+                <div><h4>Why write a guide for agents?</h4><p>A person who isn’t sure will look at the page next door. An agent will fill the gap with something plausible and draw it perfectly. So the guide says what each part is for, and what it’s never for.</p></div>
+              </div>
             </div>
-            <div class="vs-more">
-              <div><h4>Why start from the product?</h4><p>Rules written before there’s a product are guesses. Canvas had already settled its greys, its corners, its one dark button and what each state looks like. Reading them off the board gave the system decisions that were already at work on a screen.</p></div>
-              <div><h4>Why write a guide for agents?</h4><p>A person who isn’t sure will look at the page next door. An agent will fill the gap with something plausible and draw it perfectly. So the guide says what each part is for, and what it’s never for.</p></div>
-            </div>
+            <div class="vs-front"><span class="vs-pocket" aria-hidden="true"></span><span class="vs-of">System recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
           </div>
         </aside>
       </section>
@@ -1617,20 +1627,23 @@
         </figure>
 
         <aside class="vs is-pulse" data-sheet data-rise aria-label="Pulse recap">
-          <div class="vs-sheet">
-            <div class="vs-top">
-              <div class="vs-head"><span class="vs-of">Pulse recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
-              <p class="vs-line">Whoever opens Pulse in the morning has one question: what needs me today?</p>
-              <ul class="vs-points">
-                <li><svg viewBox="4 0 72 48" aria-hidden="true"><path class="p" d="M7 3h58v42H7Z" /><path d="M14 12h36M14 18h24" stroke-width="3.200" /><path class="t" d="M14 32h7v7h-7ZM27 28h7v11h-7ZM40 30h7v9h-7ZM53 25h6v14h-6Z" stroke-width="1.500" /></svg><b>A sentence first</b><span>Home answers in words, with the numbers right underneath.</span></li>
-                <li><svg viewBox="4 0 72 48" aria-hidden="true"><path class="p" d="M7 3h58v42H7Z" /><path d="M14 11h20M14 17h13M7 24h58" stroke="#b9b6ae" /><path class="k" d="M38 30h18a4 4 0 0 1 0 8H38a4 4 0 0 1 0-8Z" /><path d="M42 34h10" stroke="#fff" stroke-width="1.600" /><path d="M14 34h12" stroke="#b9b6ae" /></svg><b>One dark button</b><span>Each page has one clear next step, so nobody has to hunt for it.</span></li>
-                <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="t" d="M8 4h16v16H8Z" /><path class="p" d="M28 4h36v16H28Z" /><path class="p" d="M8 24h26v20H8Z" /><path class="t" d="M38 24h26v20H38Z" /><path d="M34 12h22M14 31h13M14 37h8" /><circle class="p" cx="51" cy="34" r="5" /></svg><b>Nothing added</b><span>All eight pages are made from the system’s own tokens and parts.</span></li>
-              </ul>
+          <div class="vs-hold">
+            <span class="vs-back" aria-hidden="true"></span>
+            <div class="vs-sheet">
+              <div class="vs-top">
+                <p class="vs-line">Whoever opens Pulse in the morning has one question: what needs me today?</p>
+                <ul class="vs-points">
+                  <li><svg viewBox="4 0 72 48" aria-hidden="true"><path class="p" d="M7 3h58v42H7Z" /><path d="M14 12h36M14 18h24" stroke-width="3.200" /><path class="t" d="M14 32h7v7h-7ZM27 28h7v11h-7ZM40 30h7v9h-7ZM53 25h6v14h-6Z" stroke-width="1.500" /></svg><b>A sentence first</b><span>Home answers in words, with the numbers right underneath.</span></li>
+                  <li><svg viewBox="4 0 72 48" aria-hidden="true"><path class="p" d="M7 3h58v42H7Z" /><path d="M14 11h20M14 17h13M7 24h58" stroke="#b9b6ae" /><path class="k" d="M38 30h18a4 4 0 0 1 0 8H38a4 4 0 0 1 0-8Z" /><path d="M42 34h10" stroke="#fff" stroke-width="1.600" /><path d="M14 34h12" stroke="#b9b6ae" /></svg><b>One dark button</b><span>Each page has one clear next step, so nobody has to hunt for it.</span></li>
+                  <li><svg viewBox="5 0 72 48" aria-hidden="true"><path class="t" d="M8 4h16v16H8Z" /><path class="p" d="M28 4h36v16H28Z" /><path class="p" d="M8 24h26v20H8Z" /><path class="t" d="M38 24h26v20H38Z" /><path d="M34 12h22M14 31h13M14 37h8" /><circle class="p" cx="51" cy="34" r="5" /></svg><b>Nothing added</b><span>All eight pages are made from the system’s own tokens and parts.</span></li>
+                </ul>
+              </div>
+              <div class="vs-more">
+                <div><h4>What goes first on a page?</h4><p>Whatever needs a decision. On Home, a reply that’s due comes before any chart. Colour sorts the rest: amber needs action, blue routes, and green is momentum.</p></div>
+                <div><h4>Would the system hold up?</h4><p>Pulse was the real test. Canvas is a board of cards. This is a calendar, a report, an approval queue and a page of charts, and Canvas never had to draw any of them. The same tokens and parts are why eight very different pages still read as one product.</p></div>
+              </div>
             </div>
-            <div class="vs-more">
-              <div><h4>What goes first on a page?</h4><p>Whatever needs a decision. On Home, a reply that’s due comes before any chart. Colour sorts the rest: amber needs action, blue routes, and green is momentum.</p></div>
-              <div><h4>Would the system hold up?</h4><p>Pulse was the real test. Canvas is a board of cards. This is a calendar, a report, an approval queue and a page of charts, and Canvas never had to draw any of them. The same tokens and parts are why eight very different pages still read as one product.</p></div>
-            </div>
+            <div class="vs-front"><span class="vs-pocket" aria-hidden="true"></span><span class="vs-of">Pulse recap</span><button type="button" class="vs-open" aria-haspopup="dialog">Open<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13 3 9.200 6.800M6.500 13.500h-4v-4M3 13l3.800-3.800" /></svg></button></div>
           </div>
         </aside>
       </section>
