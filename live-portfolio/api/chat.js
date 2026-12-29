@@ -136,11 +136,8 @@ const SYSTEM_PROMPT =
   "Branding: In Five and a Half Steps, then showed the ideas in batches, each " +
   "with a story; the mark that shipped is a bold blue badge that still reads at " +
   "the size of a browser tab. That case study is at tigoponcedeleon.com/nextlevel " +
-  "(Bluejay has taken its place on the Work page). UX Researcher at UChicago, " +
-  "November to December 2025 — a study of the visual and interaction patterns " +
-  "across six AI-generated recipe web apps, measuring how AI homogenizes " +
-  "interface design, written up as a paper. That study and PantryPal's " +
-  "interviews and usability tests are all the research these notes know of.\n\n" +
+  "(Bluejay has taken its place on the Work page). PantryPal's interviews and " +
+  "usability tests are all the user research these notes know of.\n\n" +
   "SKILLS: Figma, prototyping, and Adobe Creative Cloud for design; Swift and " +
   "SwiftUI, React, HTML/CSS/JS, Python, C#, Git, and Xcode for code; user " +
   "research, wireframing, interaction design, design systems, MVP scoping, and " +
