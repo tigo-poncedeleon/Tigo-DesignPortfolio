@@ -814,7 +814,8 @@
 .vx-note-art { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .vx-note-art .is-line { stroke: var(--mark); stroke-width: 1.9; }
 .vx-note-art .is-box { fill: var(--lit); stroke: currentColor; stroke-width: 1.7; }
-.vx-note-art .is-play { fill: var(--mark); }
+.vx-note-art .is-solid { fill: var(--mark); }
+.vx-note-art .is-dots { fill: currentColor; }
 .vx-note u { position: relative; text-decoration: none; white-space: nowrap; color: var(--mark); }
 .vx-note u svg { position: absolute; left: 0; bottom: calc(-5 * var(--n)); width: 100%; height: calc(6 * var(--n)); overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .vx-note u path { vector-effect: non-scaling-stroke; }
