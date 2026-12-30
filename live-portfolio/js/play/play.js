@@ -27,6 +27,10 @@
 // places: the carrying is where the old site's games got tangled up with
 // their shell.
 //
+// All of it is flat or clay, whichever the switch by the title says
+// (dimension.js), and can change between the two at any moment, a game in
+// play included: the games do not know, only what draws them does.
+//
 // The URL is #play/<game> while one is open, so Back closes it, a reload
 // reopens it, and Esc is Back (or, arriving by a deep link with nothing
 // behind it inside the site, a quiet replace to #play).
@@ -41,6 +45,7 @@ import Pong from './pong.js';
 import Snake from './snake.js';
 import Flappy from './flappy.js';
 import { Surface } from './engine.js';
+import { createDimension } from './dimension.js';
 import { SPRING, EASE, animate, settle, reduced, onReducedChange, u, clearInline } from '../motion.js';
 
 const GAMES = { pong: Pong, snake: Snake, flappy: Flappy };
@@ -127,6 +132,113 @@ export function initPlay(view, { router }) {
   let fromGrid = false;   // the open game was picked here, so Esc can be Back
   let closing = null;     // { anim, finish } while a close is running
 
+  // ---- 2D or 3D ----
+  // The switch beside the title (dimension.js) says which, and the page
+  // follows it as its cube lands: one after another the tiles tip back in
+  // the blow and settle as thick slabs, their screens sunk deeper, or are
+  // pressed flat again. The stage does the same under an open game.
+  const switchEl = document.querySelector('.dim');
+  let landing = [];
+  function solidify(on, { still = false } = {}) {
+    landing.forEach(clearTimeout);
+    landing = [];
+    [...cards, stage].forEach((el, i) => {
+      const land = () => {
+        el.toggleAttribute('data-solid', on);
+        if (i === 0) restage();
+        if (still || reduced() || el.hidden || (open && el !== stage)) return;
+        const lean = on ? 1 : -0.45;
+        const big = el === stage ? 0.35 : 1;
+        const at = (x, y) => ({ transform: `perspective(1100px) rotateX(${x * lean * big}deg) rotateY(${y * lean * big}deg)` });
+        el.animate([
+          { ...at(0, 0), easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+          { ...at(9, 15), offset: 0.22, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' },
+          { ...at(-3, -5), offset: 0.56, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' },
+          { ...at(0.8, 1.4), offset: 0.8, easing: 'ease-in-out' },
+          at(0, 0),
+        ], { duration: 820 });
+      };
+      if (still || reduced()) land();
+      else landing.push(setTimeout(land, 230 + (el === stage ? 0 : i * 75)));
+    });
+  }
+  const dimension = createDimension(switchEl, {
+    onChange: (mode) => { solidify(mode === '3d'); if (mode === '3d') clay(); },
+    onNear: () => clay(),
+  });
+
+  // ---- in 3D it is all clay ----
+  // The clay (clay.js) is fetched once Play has settled, and got ready when
+  // the switch is reached for: the furniture pressed (slab.js), the words
+  // rolled (lettering.js), and the sets built (pong-clay.js, snake-clay.js,
+  // flappy-clay.js). Until it is, or on a machine that cannot draw it, 3D is
+  // the stylesheet's own plain slabs and the games are flat.
+  let sets = null;        // { pong: Class, … } once they can be used
+  let fetching = null;
+  const built = new Map();
+  const fetchClay = () => (fetching ||= Promise.all([import('./slab.js'), import('./pong-clay.js'), import('./snake-clay.js'), import('./flappy-clay.js'), import('./lettering.js'), import('./clay-type.js'), import('./clay-kit.js')]));
+  let studio = null, tries = 0;
+  let ready = null;
+  function clay() {
+    return (ready ||= (async () => {
+      try {
+        const [slab, pong, snake, flappy, lettering, type, kit] = await fetchClay();
+        dimension.clay(type.strokes);
+        const root = document.documentElement;
+        const scale = Math.min(devicePixelRatio || 1, 2) * u();
+        // if the browser takes the drawing away the games go on flat, and are
+        // clay again when it gives it back
+        studio = kit.theStudio();
+        studio.changed = restage;
+        // the furniture, and the words on it, or neither
+        const pressed = await slab.dressPage(root, scale);
+        if (pressed && await lettering.dressWords(root, scale)) root.setAttribute('data-clay', '');
+        else if (tries++ < 3) {
+          ready = null;
+          setTimeout(() => { if (dimension.mode === '3d') clay(); }, 1500);
+        }
+        // the shapes of each set, one set to a turn, so the page never waits long
+        for (const set of [pong, snake, flappy]) { set.warm(); await new Promise((r) => setTimeout(r)); }
+        sets = { pong: pong.default, snake: snake.default, flappy: flappy.default };
+        restage();
+      } catch (e) { console.warn(e); /* flat, then */ }
+    })());
+  }
+  // Give a game its set, or take it away. A set belongs to a court, the
+  // tile's or the stage's, and is used again by the next game on it.
+  function stageGame(game, { now = false } = {}) {
+    const id = game.constructor.id;
+    if (!sets?.[id] || studio?.lost || dimension.mode !== '3d') {
+      if (now || reduced()) game.show(null); else game.view?.sink();
+      return;
+    }
+    if (game.view) { game.view.rise(); return; }
+    const key = id + (game.isDemo ? ' tile' : ' stage');
+    try {
+      if (!built.has(key)) built.set(key, new sets[id](game.f));
+      game.show(built.get(key).arrive({ now: now || reduced(), still: reduced() }));
+    } catch (e) { console.warn(e); delete sets[id]; }
+  }
+  function restage() {
+    for (const d of demos.values()) {
+      stageGame(d.game, { now: !!open || !active });
+      if (!open) d.game.render();
+    }
+    if (open) stageGame(open.game);
+    stage.toggleAttribute('data-staged', !!open?.game.view && !studio?.lost && dimension.mode === '3d');
+  }
+
+  // Solid, a tile turns to face the pointer that is over it.
+  for (const card of cards) {
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || open || closing || !card.hasAttribute('data-solid')) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 11}deg`);
+      card.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 9}deg`);
+    });
+    card.addEventListener('pointerleave', () => clearInline(card, ['--rx', '--ry']));
+  }
+
   // ---- the demos ----
   const demos = new Map();
   for (const card of cards) {
@@ -162,12 +274,13 @@ export function initPlay(view, { router }) {
     sync();
   });
   cards.forEach((c) => seen.observe(c));
+  solidify(dimension.mode === '3d', { still: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && open?.game.state === 'playing') open.game.pause();
     sync();
   });
   addEventListener('blur', () => { if (open?.game.state === 'playing') open.game.pause(); });
-  onReducedChange(sync);
+  onReducedChange(() => { for (const v of built.values()) v.still = reduced(); sync(); });
 
   // ---- what the stage says ----
   // The score in the head; in the court, the call in its middle and the
@@ -176,7 +289,12 @@ export function initPlay(view, { router }) {
   function showScore(n) {
     const text = String(n);
     if (scoreEl.textContent === text) return;
-    scoreEl.textContent = text;
+    // a figure to itself each, so each can be a clay one
+    scoreEl.replaceChildren(...[...text].map((n) => {
+      const d = Object.assign(document.createElement('span'), { className: 'digit', textContent: n });
+      d.style.setProperty('--n', n);
+      return d;
+    }));
     // a point comes up from below, as the page's lines do
     if (n > 0) {
       animate(scoreEl, [
@@ -327,6 +445,9 @@ export function initPlay(view, { router }) {
     const card = cards.find((c) => c.dataset.game === id);
     const Game = GAMES[id];
     const k = u();
+    // square to you again, before it is measured
+    card.style.transition = 'none';
+    clearInline(card, ['--rx', '--ry']);
 
     // the stage takes on the tile's colours and words, and a new game
     stage.dataset.game = id;
@@ -338,6 +459,8 @@ export function initPlay(view, { router }) {
     const surface = new Surface(canvas, Game.field);
     const game = new Game(surface, { onChange: hud });
     open = { id, game, surface, card };
+    stageGame(game, { now: true });
+    stage.toggleAttribute('data-staged', !!game.view);
     game.run();
     hud(game);
     sync();
@@ -382,6 +505,7 @@ export function initPlay(view, { router }) {
       }
       setTimeout(() => { if (open?.card === card) grid.style.visibility = 'hidden'; }, grow.duration);
     }
+    card.style.transition = '';
     stage.focus({ preventScroll: true });
   }
 
@@ -454,6 +578,9 @@ export function initPlay(view, { router }) {
   return {
     enter(route) {
       active = true;
+      dimension.enter();
+      if (dimension.mode === '3d') clay();
+      else (window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(() => fetchClay().catch(() => {}), { timeout: 4000 });
       sync();
       if (route.game) {
         fromGrid = false;
@@ -462,6 +589,7 @@ export function initPlay(view, { router }) {
     },
     leave() {
       active = false;
+      dimension.leave();
       if (open) closeGame({ instant: true });
       sync();
     },

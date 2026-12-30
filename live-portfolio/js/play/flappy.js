@@ -21,12 +21,12 @@
 
 import { Game, INK, roundRect, disc, clamp, lift, unlift } from './engine.js';
 
-const BIRD = 21;
+export const BIRD = 21;
 const GRAVITY = 1500;
 const FLAP = -430;
-const PIPE = 42;
-const GAP = 147;
-const SPEED = 150;
+export const PIPE = 42;
+export const GAP = 147;
+export const SPEED = 150;
 const EVERY = 210;
 const MARGIN = 42;
 

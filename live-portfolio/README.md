@@ -124,6 +124,30 @@ because iOS fills a clear corner with black.
   tile grows into the stage, the same tile made big, and all three games are
   played on one court there, 2:1 (840 × 420 in the games' own units), as
   big as the band allows; on a phone the stage is the whole screen.
+- `js/play/dimension.js` is the switch beside Play's title, from 2D to 3D: a
+  flat square that is a cube seen head-on, and tumbles across its tray to
+  stand on its 3D side. It can be pressed, dragged or thrown, and what it
+  was left on is kept for the visit. `js/play/play.js` hears of it through
+  `onChange` and makes the tiles slabs (`data-solid`).
+- In 3D everything on Play is clay, and `js/play/clay.js` is the clay: one
+  material, one light, one palette and the rules they are used by, shared by
+  whatever draws it. The pastels are for sets and furniture, the full
+  plasticine colours for the cast, cream for what frames, yellow for what is
+  pressed or played. `slab.js` presses the furniture once, as pictures the
+  stylesheet cuts in nine (`css/play.css`, "in clay"), and `lettering.js`
+  does the same for the words on the cards: the names, whose they were, the
+  score and Play. `clay-kit.js` is the small WebGL 2 studio the letters and
+  the games' sets are shot in, and `clay-type.js` its alphabet, which has
+  only the letters the page uses. None of it is fetched until Play has been
+  on screen.
+- `js/play/pong-clay.js` stages Pong in it, `snake-clay.js` Snake and
+  `flappy-clay.js` Flappy Bird. A set is only a view: the game underneath is
+  `pong.js`, `snake.js` or `flappy.js`, its rules unchanged, so the switch can
+  be thrown in the middle of one. What every set shares is in `clay-cast.js`:
+  the family's face, the crumbs, the stars, the words said in coil letters,
+  and `Show`, the class a set extends. A game without a set, one not named in
+  `sets` in `play.js`, plays flat on clay. Without WebGL 2 they all do, and
+  the tiles are plain slabs with the page's own type.
 
 ## The case studies
 

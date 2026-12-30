@@ -84,9 +84,11 @@ export class Surface {
     return c;
   }
 
-  // where a pointer is, in field units
+  // where a pointer is, in field units (a set seen in depth has its own
+  // answer: `lens` is the view drawing it, when one is)
   toField(clientX, clientY) {
     const r = this.canvas.getBoundingClientRect();
+    if (this.lens) return this.lens.through((clientX - r.left) / r.width, (clientY - r.top) / r.height);
     return { x: (clientX - r.left - this.ox) / this.scale, y: (clientY - r.top - this.oy) / this.scale };
   }
 
@@ -212,12 +214,23 @@ export class Game {
       this.idle(dt);
     } else if (this.state === 'playing') this.step(dt);
     else this.idle(dt);
-    this.render();
+    this.render(dt);
   }
 
-  render() {
+  // A game draws itself flat, unless it has been given a view, which stages
+  // the same game some other way (pong-clay.js). While a view is coming or
+  // going the flat drawing is still under it.
+  render(dt = 0) {
     if (!this.s.scale) return;
-    this.draw(this.s.begin());
+    if (!this.view?.covers) this.draw(this.s.begin());
+    if (this.view && this.view.draw(this, this.s, dt) === false) {
+      this.show(null);
+      this.draw(this.s.begin());
+    }
+  }
+  show(view) {
+    this.view = view;
+    this.s.lens = view;
   }
 
   emit() { this.onChange(this); }

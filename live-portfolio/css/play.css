@@ -410,9 +410,197 @@
   }
 }
 
+/* ---- in 3D ----
+   This is 3D before the clay arrives, and wherever it cannot be drawn; once
+   it is there the page is dressed in it instead ("in clay", under this).
+   Each tile, as the switch's cube lands (js/play/play.js), stands up off the
+   page as a slab with a side to it, a key's skirt on a tile's scale; its
+   screen sinks further in, and its Play pill is a button with a side of its
+   own. Pressed, a slab goes down into the page. Under an open game the stage
+   is the same slab. */
+.game-card[data-solid],
+.stage[data-solid] {
+  --thick: calc(10 * var(--u));
+  --side: color-mix(in oklab, var(--card-bg), var(--deep) 30%);
+}
+.game-card[data-solid] {
+  translate: 0 calc(-1 * var(--thick));
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    translate var(--t-settle) var(--spring-settle),
+    box-shadow var(--t-settle) var(--spring-settle),
+    scale var(--t-pop) var(--spring-pop),
+    transform 0.3s ease-out;
+}
+.game-card[data-solid],
+.stage[data-solid] .stage-surface {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--deep) 9%, transparent),
+    inset 0 calc(1.5 * var(--u)) 0 rgb(255 255 255 / 0.7),
+    0 var(--thick) 0 var(--side),
+    0 calc(var(--thick) + 22 * var(--u)) calc(34 * var(--u)) calc(-14 * var(--u)) color-mix(in oklab, var(--deep) 42%, transparent);
+}
+.game-card[data-solid] .game-screen,
+.stage[data-solid] .court-well {
+  box-shadow:
+    inset 0 calc(9 * var(--u)) calc(16 * var(--u)) color-mix(in oklab, var(--deep) 30%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--deep) 14%, transparent);
+}
+.game-screen, .court-well { transition: box-shadow 0.45s ease; }
+.game-card[data-solid] .game-play {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 calc(3 * var(--u)) 0 color-mix(in oklab, var(--side) 70%, transparent);
+}
+@media (hover: hover) {
+  .game-card[data-solid]:hover { --thick: calc(14 * var(--u)); }
+}
+.game-card[data-solid]:active { --thick: calc(3 * var(--u)); transition-duration: 90ms; }
+
+/* ---- in clay ----
+   In 3D everything on the page is plasticine, made by one thumb under one
+   light (js/play/clay.js). What the games are made of is drawn as they are
+   played; the furniture is here, out of pictures pressed once by
+   js/play/slab.js, whose sizes these slices are cut to:
+     a tile     its rim, with the side of it underneath, cut in nine, and a
+                print that repeats over the middle. The light still falls on
+                its top-left corner
+     a screen   has a coil of cream clay rolled round it
+     a pill     is a cream sausage pressed flat, and goes yellow, the colour
+                of whatever is to be pressed or played, when pointed at
+     a key      is yellow from the start
+   Nothing gets a harder shadow for being pointed at. It is picked up, and
+   pressed it squashes: shorter, and wider for it. */
+html[data-clay] {
+  .game-card[data-solid],
+  .stage[data-solid] {
+    --slab: var(--clay-slab-pong);
+    --print: var(--clay-print-pong);
+    --lit: radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / 0.42), transparent 70%);
+    --sunk: color-mix(in oklab, var(--deep) 10%, transparent);
+    --fall: var(--deep);
+    &[data-game='snake'] { --slab: var(--clay-slab-snake); --print: var(--clay-print-snake); }
+    &[data-game='flappy'] { --slab: var(--clay-slab-flappy); --print: var(--clay-print-flappy); }
+  }
+  .game-card[data-solid],
+  .stage[data-solid] .stage-surface {
+    border: 0 solid transparent;
+    background: var(--lit), var(--print) 0 0 / calc(320 * var(--u)) calc(320 * var(--u));
+    border-image: var(--slab) 12.558% 13.107% 16.744% / calc(54 * var(--u)) calc(54 * var(--u)) calc(72 * var(--u)) / calc(6 * var(--u)) calc(6 * var(--u)) calc(24 * var(--u));
+    box-shadow:
+      0 calc(18 * var(--u)) calc(14 * var(--u)) calc(-4 * var(--u)) color-mix(in oklab, var(--fall) 26%, transparent),
+      0 calc(40 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) color-mix(in oklab, var(--fall) 40%, transparent);
+  }
+  .game-card[data-solid] { transform-origin: 50% 90%; }
+  .game-card[data-solid]:active { scale: 1.018 0.955; }
+
+  .game-card[data-solid] .game-screen,
+  .stage[data-solid] .court-well {
+    border: 0 solid transparent;
+    background: linear-gradient(var(--sunk), var(--sunk)), var(--print) calc(90 * var(--u)) calc(60 * var(--u)) / calc(320 * var(--u)) calc(320 * var(--u));
+    border-image: var(--clay-coil) 19.17% / calc(46 * var(--coil, 1) * var(--u)) / calc(20 * var(--coil, 1) * var(--u));
+    box-shadow: inset 0 calc(6 * var(--u)) calc(12 * var(--u)) color-mix(in oklab, var(--deep) 34%, transparent);
+  }
+  /* the coil goes round the outside of the screen, so nothing is cut to the
+     screen but the picture on it */
+  .game-card[data-solid] .game-screen { overflow: visible; }
+  .game-card[data-solid] .game-screen canvas { border-radius: var(--screen-r); }
+
+  .game-card[data-solid] .game-play,
+  .stage[data-solid] .stage-close,
+  .stage[data-solid] .court-hint {
+    border: 0 solid transparent;
+    background: none;
+    border-image: var(--clay-pill) 42.857% 30% 57.143% fill / calc(24 * var(--u)) calc(24 * var(--u)) calc(32 * var(--u)) / calc(4 * var(--u)) calc(4 * var(--u)) calc(12 * var(--u));
+    box-shadow: 0 calc(9 * var(--u)) calc(8 * var(--u)) calc(-2 * var(--u)) color-mix(in oklab, var(--deep) 34%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--pastel-ink);
+  }
+  .game-card[data-solid]:is(:hover, :focus-visible) .game-play,
+  .stage[data-solid] .stage-close:hover { border-image-source: var(--clay-pill-lit); }
+  .stage[data-solid] .stage-close:active { scale: 1.06 0.88; }
+
+  .stage[data-solid] .court-hint kbd {
+    border: 0 solid transparent;
+    background: none;
+    border-image: var(--clay-key) 36.842% 30.435% 50% fill / calc(14 * var(--u)) calc(14 * var(--u)) calc(19 * var(--u)) / calc(3 * var(--u)) calc(3 * var(--u)) calc(8 * var(--u));
+    box-shadow: none;
+  }
+  .stage[data-solid] .court-hint[data-waiting] .keys:first-child kbd:first-child { animation-name: key-squash; }
+  .stage[data-solid] .court-hint .keys { gap: 0.36em; }
+
+  /* The words are rolled out of clay too (js/play/lettering.js), each a
+     picture over the word it stands for, which is still there to be read
+     out. A name is eight poses, one under the other: pointed at, its letters
+     hop up one after another, on twos, for as long as you stay. */
+  .game-card[data-solid],
+  .stage[data-solid] {
+    --wu: calc(var(--word, 1) * var(--u));
+    --name: var(--clay-word-pong); --name-w: 150; --meta: var(--clay-meta-pong); --figures: var(--clay-figures-pong);
+    &[data-game='snake'] { --name: var(--clay-word-snake); --meta: var(--clay-meta-snake); --figures: var(--clay-figures-snake); }
+    &[data-game='flappy'] { --name: var(--clay-word-flappy); --name-w: 250; --meta: var(--clay-meta-flappy); --figures: var(--clay-figures-flappy); }
+  }
+  .game-card[data-solid] :is(.game-title, .game-name, .game-meta, .game-play),
+  .stage[data-solid] :is(.stage-title, .stage-name, .stage-meta) { position: relative; overflow: visible; }
+  .game-card[data-solid] :is(.game-name, .game-meta, .game-play),
+  .stage[data-solid] :is(.stage-name, .stage-meta, .stage-score) { color: transparent; }
+  .game-card[data-solid] .game-play svg { visibility: hidden; }
+  .game-card[data-solid] :is(.game-name, .game-meta, .game-play)::before,
+  .stage[data-solid] :is(.stage-name, .stage-meta)::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  .game-card[data-solid] .game-name::before,
+  .stage[data-solid] .stage-name::before {
+    --name-h: calc(62 * var(--wu));
+    left: calc(-8 * var(--wu));
+    top: calc(50% - var(--name-h) / 2 - var(--name-up, 3) * var(--wu));
+    width: calc(var(--name-w) * var(--wu));
+    height: var(--name-h);
+    background: var(--name) 0 0 / 100% 800%;
+  }
+  .game-card[data-solid] .game-meta::before,
+  .stage[data-solid] .stage-meta::before {
+    left: calc(-4 * var(--wu));
+    top: calc(50% - 15 * var(--wu));
+    width: calc(190 * var(--wu));
+    height: calc(30 * var(--wu));
+    background: var(--meta) 0 0 / 100% 100%;
+  }
+  .game-card[data-solid] .game-play::before {
+    left: calc(50% - 43 * var(--u));
+    top: calc(50% - 18 * var(--u));
+    width: calc(86 * var(--u));
+    height: calc(36 * var(--u));
+    background: var(--clay-word-play) center / 100% 100%;
+  }
+  .game-card[data-solid]:is(:hover, :focus-visible) .game-name::before { animation: clay-hop 0.667s steps(8) infinite; }
+  .stage[data-solid] .stage-score { display: flex; }
+  .stage[data-solid] .digit {
+    width: calc(26 * var(--wu));
+    height: calc(50 * var(--wu));
+    margin-top: calc((var(--lh) * var(--fs) - 50 * var(--wu)) / 2);
+    background: var(--figures) calc((-3 - 32 * var(--n)) * var(--wu)) 0 / calc(320 * var(--wu)) 100% no-repeat;
+  }
+
+  /* what a game with a set has to say, it says in clay letters, in the set
+     (js/play/pong-clay.js) */
+  .stage[data-staged] .court-call { visibility: hidden; }
+}
+@keyframes clay-hop { to { background-position: 0 calc(-8 * var(--name-h)); } }
+@keyframes key-squash {
+  0%, 84%, 100% { translate: 0 0; scale: 1; }
+  90% { translate: 0 calc(2 * var(--u)); scale: 1.08 0.84; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html[data-clay] .game-card[data-solid]:active { scale: 1; }
+  html[data-clay] .game-card[data-solid] .game-name::before { animation: none; }
+  .game-card[data-solid] { transform: none; transition-property: box-shadow; }
   .game-card, .game-play, .stage-close { transition-property: opacity, box-shadow, background-color, color; }
-  .game-card:hover { translate: 0 0; }
+  .game-card:not([data-solid]):hover { translate: 0 0; }
   .game-card:active, .stage-close:active { scale: 1; }
   .court-call, .court-hint { transition-property: opacity; filter: none; }
   .court-call, .court-call[data-on] { translate: -50% -50%; }
@@ -445,6 +633,7 @@
       max(var(--edge), env(safe-area-inset-left));
   }
   .stage-surface { border-radius: 0; }
+  html[data-clay] .stage[data-solid] .stage-surface { border-image: none; }
   /* a little above the middle, with the hint under it rather than on it:
      the court is small here, and the room round it is where the thumb
      plays (the whole stage takes the pointer) */
@@ -453,4 +642,147 @@
 }
 @media (max-width: 760px) {
   .view-play { --pad: var(--hang); --out: var(--pad); --gap: 16px; --card-r: 26px; --screen-r: 16px; }
+}
+
+/* ==========================================================================
+   The switch, from 2D to 3D, beside the title.
+
+   A tray in a pastel orange of its own poured thin, as tall as the title's capsule, and
+   in it a square with the current word on it, the other word waiting at the
+   other end. The square is a cube seen head-on: pressed, it tumbles across
+   and stands there at an angle, too big for the tray (js/play/dimension.js
+   draws it, on a canvas that reaches out past the tray on every side). In 2D
+   the tray is as flat as the square; in 3D it is sunk, like the screens in
+   the tiles, so there is something for the cube to stand in.
+
+   It hangs off the title's right end without being part of its width, which
+   the title's pill is cut to (js/main.js), and comes and goes with it.
+   ========================================================================== */
+.dim {
+  --dim-h: var(--title-h);
+  --dim-in: calc(6 * var(--u));                      /* the tray round the square */
+  --dim-side: calc(var(--dim-h) - 2 * var(--dim-in));
+  --dim-r: calc(13 * var(--u));
+  --dim-out: calc(34 * var(--u));                    /* how far the canvas reaches past the tray */
+
+  /* the cube's sides: the two with words, the one you see on top, and the
+     three that only go by in the tumble */
+  --dim-2d: var(--orange);
+  --dim-3d: var(--mint);
+  --dim-top: var(--blue);
+  --dim-right: var(--yellow);
+  --dim-back: var(--pink);
+  --dim-under: var(--green);
+  --dim-shadow: rgb(164 84 22 / 0.34);
+  --dim-tint: 38%;                                   /* how much orange is in the tray */
+
+  position: absolute;
+  left: calc(100% + 16 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  /* each word stands where the square would */
+  grid-template-columns: var(--dim-side) var(--dim-side);
+  justify-content: space-between;
+  align-items: center;
+  width: calc(2.14 * var(--dim-h));
+  height: var(--dim-h);
+  padding: 0 var(--dim-in);
+  border-radius: calc(var(--dim-r) + var(--dim-in));
+  background: color-mix(in oklab, var(--dim-2d) var(--dim-tint), var(--surface));
+  box-shadow: inset 0 0 0 0 transparent;
+  font-size: var(--pill-small);
+  letter-spacing: 0;
+  color: color-mix(in oklab, var(--ink) 65%, var(--ink-3));
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.45s ease, background-color 0.45s ease;
+}
+/* in clay, the tray is a trough: a print of orange clay, with a cream coil
+   rolled round it, and the 2D left in it a clay one. It comes up as the cube
+   stands. */
+.dim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+html[data-clay] .dim::before {
+  background: var(--clay-print-tray) 0 calc(-120 * var(--u)) / calc(320 * var(--u)) calc(320 * var(--u));
+  border-image: var(--clay-tray) 44.32% 24.07% / calc(39 * var(--tray, 1) * var(--u)) / calc(16 * var(--tray, 1) * var(--u));
+  box-shadow: inset 0 calc(5 * var(--u)) calc(9 * var(--u)) rgb(164 84 22 / 0.36);
+}
+html[data-clay] .dim[aria-checked='true']::before { opacity: 1; }
+html[data-clay] .dim .dim-word { position: relative; }
+html[data-clay] .dim[aria-checked='true'] .dim-word:first-child { color: transparent; }
+html[data-clay] .dim[aria-checked='true'] .dim-word:first-child::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(60 * var(--tray, 1) * var(--u));
+  height: calc(44 * var(--tray, 1) * var(--u));
+  translate: -50% -50%;
+  background: var(--clay-word-2d) center / 100% 100%;
+}
+/* on ink a shadow in the tile's own colour would be a glow */
+html[data-clay][data-theme='ink'] :is(.game-card, .stage)[data-solid] { --fall: #000; }
+.dim[aria-checked='true'] {
+  --dim-tint: 52%;
+  box-shadow:
+    inset 0 calc(2 * var(--u)) calc(6 * var(--u)) rgb(164 84 22 / 0.2),
+    inset 0 0 0 1px rgb(164 84 22 / 0.08);
+}
+/* on ink the tray is a raised sheet with a breath of orange in it, and the
+   cube's shadow is a shadow */
+html[data-theme='ink'] .dim { --dim-tint: 10%; --dim-shadow: rgb(0 0 0 / 0.55); }
+html[data-theme='ink'] .dim[aria-checked='true'] { --dim-tint: 16%; }
+.dim-word { text-align: center; transition: opacity 0.25s ease; }
+/* the word under the square is on the square */
+.dim[aria-checked='false'] .dim-word:nth-child(1),
+.dim[aria-checked='true'] .dim-word:nth-child(2) { opacity: 0; }
+
+.dim-knob {
+  position: absolute;
+  left: var(--dim-in);
+  top: var(--dim-in);
+  width: var(--dim-side);
+  height: var(--dim-side);
+  border-radius: var(--dim-r);
+  background: var(--dim-2d);
+}
+.dim[data-lit] .dim-knob { visibility: hidden; }
+.dim-cube {
+  position: absolute;
+  left: calc(-1 * var(--dim-out));
+  top: calc(-1 * var(--dim-out));
+  width: calc(100% + 2 * var(--dim-out));
+  height: calc(100% + 2 * var(--dim-out));
+  pointer-events: none;
+}
+/* with no WebGL, the square slides under the words instead */
+.dim:not([data-lit]) .dim-cube { display: none; }
+.dim[aria-checked]:not([data-lit]) .dim-word:nth-child(n) { position: relative; z-index: 1; opacity: 1; }
+/* On a phone the tray is a fingertip tall, and centred on the title. */
+@media (max-width: 760px) {
+  .dim {
+    --dim-h: 46px;
+    --dim-in: 5px;
+    --dim-r: 11px;
+    --dim-out: 28px;
+    left: calc(100% + 11px);
+  }
+  .dim { --tray: 0.84; }
+  /* the tiles are stacked 16 apart here, and a thinner slab keeps them so */
+  .game-card[data-solid], .stage[data-solid] { --thick: 7px; --coil: 0.8; --word: 0.74; --name-up: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dim, .dim::before, .dim-word { transition-duration: 0.15s; }
 }

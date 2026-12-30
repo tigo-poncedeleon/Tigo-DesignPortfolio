@@ -103,7 +103,18 @@
           </div>
         </div>
         <p class="headline-title" data-for="work" aria-hidden="true">Work</p>
-        <p class="headline-title" data-for="play" aria-hidden="true">Play</p>
+        <!-- Play's title carries the switch from its flat games to the ones
+             in 3D: a square that turns out to be a cube
+             (js/play/dimension.js, css/play.css). -->
+        <div class="headline-title" data-for="play">
+          <span aria-hidden="true">Play</span>
+          <button type="button" class="dim" role="switch" aria-checked="false" aria-label="Play in 3D">
+            <span class="dim-word" aria-hidden="true">2D</span>
+            <span class="dim-word" aria-hidden="true">3D</span>
+            <span class="dim-knob" aria-hidden="true"></span>
+            <canvas class="dim-cube" aria-hidden="true"></canvas>
+          </button>
+        </div>
         <p class="headline-title" data-for="about" aria-hidden="true">About</p>
       </div>
 
@@ -379,7 +390,7 @@
                 <span class="stage-meta"></span>
               </span>
               <span class="stage-tools">
-                <span class="stage-score" aria-hidden="true">0</span>
+                <span class="stage-score" aria-hidden="true"></span>
                 <button type="button" class="stage-close" aria-label="Close the game">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 7 7 17M7 7l10 10" /></svg>
                 </button>
