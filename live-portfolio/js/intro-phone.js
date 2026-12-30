@@ -42,16 +42,23 @@ const box = (el, x, y, w, hh) => Object.assign(el.style, { left: px(x), top: px(
 const icon = (d, w = 2, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ARROW = '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>';
 const LINES = '<line pathLength="1" x1="1.5" x2="22.5" y1="4.5" y2="4.5"/><line pathLength="1" x1="1.5" x2="22.5" y1="12" y2="12"/><line pathLength="1" x1="1.5" x2="22.5" y1="19.5" y2="19.5"/>';
+// the edges of the page's glass (--glass-rim, css/glass.css), and how much of
+// them there is: for a key that comes out of the glass as it fills with ink
+const rim = (o) => {
+  const c = (v) => `color-mix(in srgb, var(${v}) ${(o * 100).toFixed(0)}%, transparent)`;
+  return `inset 0.67px 0 0.2px ${c('--glass-end')}, inset -0.67px 0 0.2px ${c('--glass-end')}, inset 0 1px 0.4px ${c('--glass-lip')}, inset 0 -1px 0.4px ${c('--glass-lip')}, 0 0 0 0.67px ${c('--glass-edge')}`;
+};
+
 // the keyboard's greys, warm like the paper: a letter, a key that does
 // something, and either one under a thumb; and the ink Send wears once
 // there is something to send, as the page's own button does
 const KEY = { letter: '#efeeec', tool: '#e2e1de', down: '#c9c7c3', send: '#1e1e1e' };
 // the menu's four pages, in its own icons
 const PAGE = {
-  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  work: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
-  play: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
-  about: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  work: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',
+  play: 'M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z',
+  about: 'M17 8a5 5 0 1 1-10 0a5 5 0 0 1 10 0zM20 21a8 8 0 0 0-16 0',
 };
 
 /* ======================================================================
@@ -395,7 +402,7 @@ function autocorrect(P) {
   const keys = [], byName = {};
   const add = (id, label, x, y, w, hh, r, cls = '') => {
     const soft = /^[a-z,]$/.test(id) ? KEY.letter : KEY.tool, deep = KEY.down;
-    const el = h('div', 'intro-key ' + cls, kb, { width: px(w), height: px(hh), background: soft }, label);
+    const el = h('div', 'intro-key ' + cls, kb, { width: px(w), height: px(hh), backgroundColor: soft }, label);
     const k = { id, el, x, y, w, h: hh, r, cx: x + w / 2, cy: y + hh / 2, soft, deep };
     keys.push(k); byName[id] = k;
     return k;
@@ -503,7 +510,11 @@ function autocorrect(P) {
           // button's own grey on the way and be gone
           const full = drawn(seg(t, presses[0].t, 220)), sent = drawn(seg(out, 60, 360));
           const left = exit(seg(out, 0, 190)), next = rise(seg(out, 205, 420)), away = lerp(k.h, q.h, m) / 2 + 13;
-          el.style.background = sent > 0 ? mix(KEY.send, '#f1f1f1', sent) : mix(KEY.tool, KEY.send, full);
+          el.style.backgroundColor = sent > 0 ? mix(KEY.send, '#f1f1f1', sent) : mix(KEY.tool, KEY.send, full);
+          // glass like the rest while it is only a key; the ink is solid, as
+          // the page's own button is, so it goes as that comes
+          el.style.boxShadow = full < 1 ? rim((1 - full) * 0.7) : 'none';
+          el.style.backgroundImage = full > 0 ? 'none' : '';
           el.style.color = left >= 1 ? '#b6b5b5' : mix(C.ink, '#ffffff', full);
           arrow.style.transform = `translateY(${px(left >= 1 ? away * (1 - next) : -away * left)})`;
           arrow.style.width = arrow.style.height = px(lerp(21, 32 * 0.58, clamp(m)));
@@ -518,11 +529,13 @@ function autocorrect(P) {
           y = p * (pr.y + pr.h / 2 - k.cy);
           x = p * (clamp(k.cx, 40, W - 40) - k.cx);
           sc = lerp(1, k.r === 3 ? 0.7 : 0.46, clamp(p));
-          o = p >= 1 ? 0 : 1;
+          // the bar is glass, and a key is seen going into it: it thins away
+          // in there, out of focus, rather than stopping
+          o = 1 - drawn(seg(out, wait + 235, 170));
         }
         el.style.transform = `translate(${px(k.x + x)}, ${px(k.y + y)}) scale(${(sc * (1 - 0.06 * hit)).toFixed(3)})`;
         fade(el, o);
-        el.style.background = hit > 0 ? `color-mix(in oklab, ${k.soft}, ${k.deep} ${(hit * 80).toFixed(0)}%)` : k.soft;
+        el.style.backgroundColor = hit > 0 ? `color-mix(in oklab, ${k.soft}, ${k.deep} ${(hit * 80).toFixed(0)}%)` : k.soft;
       }
       for (const c of pool) {
         const v = snap((t - c.t + 24) * 1.9), gone = seg(t, c.t + c.up, 90);
@@ -589,7 +602,7 @@ function autocorrect(P) {
       const b = pop((t - TAP - 20) * 1.2), off = seg(t, FIX + 20, 170);
       fade(revert, t < TAP + 20 ? 0 : 1 - off);
       revert.style.transform = `scale(${(lerp(0.5, 1, b) * (1 - 0.05 * press(FIX)) - off * 0.12).toFixed(3)})`;
-      revert.style.background = mix('#ffffff', '#d0e4fd', press(FIX));
+      revert.style.backgroundColor = mix('#fafafa', '#c4ddfd', press(FIX));
 
       /* and the page: the rest of the name comes out from behind the
          first, its edge soft, so no letter is ever cut in two */
@@ -617,44 +630,35 @@ function autocorrect(P) {
    ====================================================================== */
 function toss(P) {
   const { W, H, R, screen } = P;
-  const stage = h('div', 'intro-layer', screen, { zIndex: 15 });
   const rnd = seeded(21), k = clamp(W / 393, 0.82, 1.15), F = 27 * k, tall = 54 * k;
   const bodies = [];
-  const faceSvg = (d) => `<svg width="${d}" height="${d}" viewBox="-50 -50 100 100"><g fill="${C.ink}"><ellipse cx="-17" cy="-9" rx="5" ry="7"/><ellipse cx="17" cy="-9" rx="5" ry="7"/></g><path d="M-19 13Q0 32 19 13" fill="none" stroke="${C.ink}" stroke-width="5.500" stroke-linecap="round"/></svg>`;
-
-  const make = (el, w, hh, r, circles, extra) => {
+  const make = (w, hh, r, circles, extra) => {
     const m = w * hh / 1000;
-    const b = { el, w, h: hh, m, im: 1 / m, iI: 12 / (m * (w * w + hh * hh)), circles, reach: Math.max(...circles.map((c) => Math.hypot(c[0], c[1]) + c[2])), x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, ...extra };
+    const b = { w, h: hh, r, m, im: 1 / m, iI: 12 / (m * (w * w + hh * hh)), circles, reach: Math.max(...circles.map((c) => Math.hypot(c[0], c[1]) + c[2])), x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, ...extra };
     bodies.push(b);
     return b;
   };
   const pill = (word, bg) => {
     const w = P.measure(word, F) + 46 * k, r = tall / 2, half = w / 2 - r, n = Math.max(1, Math.ceil((half * 2) / (r * 0.5)));
-    const el = h('div', 'intro-thing', stage, { width: px(w), height: px(tall), marginLeft: px(-w / 2), marginTop: px(-tall / 2), borderRadius: px(r), background: bg, fontSize: px(F) }, word);
-    return make(el, w, tall, r, Array.from({ length: n + 1 }, (_, i) => [lerp(-half, half, i / n), 0, r]));
+    return make(w, tall, r, Array.from({ length: n + 1 }, (_, i) => [lerp(-half, half, i / n), 0, r]), { bg, word });
   };
-  const square = (d, r, bg, html, extra) => {
-    const el = h('div', 'intro-thing', stage, { width: px(d), height: px(d), marginLeft: px(-d / 2), marginTop: px(-d / 2), borderRadius: px(r), background: bg }, html);
+  const square = (d, r, bg, icon, extra) => {
     const e = d / 2 - r, cs = [[0, 0, d / 2]];
     for (const x of [-e, -e / 3, e / 3, e]) for (const y of [-e, -e / 3, e / 3, e]) if (Math.abs(x) === e || Math.abs(y) === e) cs.push([x, y, r]);
-    return make(el, d, d, r, cs, extra);
+    return make(d, d, r, cs, { bg, icon: new Path2D(icon), pen: 1.75, size: 34 * k, ...extra });
   };
-  const ball = (d, bg, face, extra) => {
-    const el = h('div', 'intro-thing', stage, { width: px(d), height: px(d), marginLeft: px(-d / 2), marginTop: px(-d / 2), borderRadius: '50%', background: bg }, face ? faceSvg(d) : '');
-    return make(el, d, d, d / 2, [[0, 0, d / 2]], extra);
-  };
-  const glyph = (d) => `<svg width="${34 * k}" height="${34 * k}" viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ball = (d, bg, face, extra) => make(d, d, d / 2, [[0, 0, d / 2]], { bg, face, ...extra });
 
   // in the order they come in: the big ones first, for a floor to stand
   // on, and the two that stay near the top of the pile
-  pill('Hello', '#ffd9b8'); ball(62 * k, C.sky, true); pill('Bonjour', C.lavender); square(66 * k, 18 * k, C.pink, glyph(PAGE.work));
+  pill('Hello', '#ffd9b8'); ball(62 * k, C.sky, true); pill('Bonjour', C.lavender); square(66 * k, 18 * k, C.pink, PAGE.work);
   pill('Hola', '#ffe9a8'); pill('안녕하세요', '#fbdfed'); ball(48 * k, C.rose); pill('Ciao', C.pink);
-  square(66 * k, 18 * k, C.blue, glyph(PAGE.home)); pill('Привет', '#d9d6fd'); pill('Olá', C.blue); ball(70 * k, C.sage, true);
-  pill('こんにちは', C.green); square(66 * k, 18 * k, C.lavender, glyph(PAGE.play)); pill('Hallo', '#c9ffe2'); ball(44 * k, C.lilac);
-  pill('你好', '#d0edfb'); pill('Γεια σου', '#f9e4cf'); square(66 * k, 18 * k, C.green, glyph(PAGE.about)); ball(56 * k, C.rose, true);
+  square(66 * k, 18 * k, C.blue, PAGE.home); pill('Привет', '#d9d6fd'); pill('Olá', C.blue); ball(70 * k, C.sage, true);
+  pill('こんにちは', C.green); square(66 * k, 18 * k, C.lavender, PAGE.play); pill('Hallo', '#c9ffe2'); ball(44 * k, C.lilac);
+  pill('你好', '#d0edfb'); pill('Γεια σου', '#f9e4cf'); square(66 * k, 18 * k, C.green, PAGE.about); ball(56 * k, C.rose, true);
   const dot = ball(50 * k, C.apricot, false, { stays: 'dot' });
   pill('Hej', '#ffe9a8'); pill('नमस्ते', '#fbdfed'); ball(42 * k, C.sky);
-  const menu = square(R.menu.w, R.menu.r, C.yellow, icon(LINES, 2, '-2 -2 28 28').replace('<svg', '<svg width="34" height="34"'), { stays: 'menu' });
+  const menu = square(R.menu.w, R.menu.r, C.yellow, 'M1.5 4.5h21M1.5 12h21M1.5 19.5h21', { stays: 'menu', pen: 2, size: 34 });
   pill('Merhaba', '#ffd1e0'); ball(52 * k, C.sage); pill('สวัสดี', C.blue); pill('Salut', '#d9d6fd');
 
   /* ---- the solver: positions first, in small steps, with friction at
@@ -781,15 +785,72 @@ function toss(P) {
   };
 
   // the prompt, drawn as one thick line so that it can bend; the words
-  // and the send button ride on it
-  const plank = h('div', '', screen, { position: 'absolute', inset: 0, zIndex: 9 }, `<svg width="${W}" height="${H}" fill="none" stroke-linecap="round"><path stroke="#e4e4e4" stroke-width="53.4"/><path stroke="#fcfcfc" stroke-width="52"/></svg>`).firstChild;
+  // and the send button ride on it. It is the page's glass in three strokes,
+  // one inside another: the hairline, darker at the two ends; the white lip;
+  // and the glass, brighter toward its foot
+  const stop = (at, color) => `<stop offset="${at.toFixed(4)}" stop-color="${color}"/>`, end = 26 / (W - 12);
+  const plank = h('div', '', screen, { position: 'absolute', inset: 0, zIndex: 9 }, `<svg width="${W}" height="${H}" fill="none" stroke-linecap="round"><defs>
+    <linearGradient id="plank-edge" gradientUnits="userSpaceOnUse" x1="6" x2="${W - 6}" y1="0" y2="0">${stop(0, '#a4a4a4')}${stop(end * 0.4, '#cfcfcf')}${stop(end, '#e4e4e4')}${stop(1 - end, '#e4e4e4')}${stop(1 - end * 0.4, '#cfcfcf')}${stop(1, '#a4a4a4')}</linearGradient>
+    <linearGradient id="plank-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${H - 74}" y2="${H - 22}">${stop(0, '#fafafa')}${stop(0.32, '#fafafa')}${stop(0.82, '#fdfdfd')}</linearGradient></defs>
+    <path stroke="url(#plank-edge)" stroke-width="53.4"/><path stroke="#fff" stroke-width="52"/><path stroke="url(#plank-fill)" stroke-width="50"/></svg>`).firstChild;
+  const strokes = plank.querySelectorAll('path');
   // the prompt's own glass (css/intro.css) stays off while the line stands in
   // for it, and comes on once the line is flat again, for the page to take over
-  const glass = (on) => Object.assign(P.prompt.style, on ? { background: '', boxShadow: '' } : { background: 'none', boxShadow: 'none' });
+  const glass = (on) => P.prompt.classList.toggle('is-bare', !on);
   P.prompt.style.overflow = 'visible';
-  // and the square wears the menu's glass all the way home
-  const worn = getComputedStyle(P.menu);
-  Object.assign(menu.el.style, { background: worn.background, boxShadow: worn.boxShadow });
+  /* ---- the glass they are made of ----
+     Everything that falls is the page's glass (css/glass.css), each piece in
+     its own colour, and the light on it comes from above whichever way up it
+     is: the shine, the white lip along its top and its foot, and the dark at
+     its two ends are set by the way it is lying, so a piece turns and its
+     light does not. The whole pour is drawn on one canvas, a piece at a time
+     with its word or its picture on it. (Each was an element first, with the
+     light as its shadows, painted again as it turned, and Safari dropped a
+     fifth of the frames over it.) */
+  const cv = h('canvas', '', screen, { zIndex: 14 }), g = cv.getContext('2d'), dpr = Math.min(3, Math.max(2, devicePixelRatio || 1));
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const type = getComputedStyle(P.hint);
+  g.font = `400 ${F}px ${type.fontFamily}`; g.textAlign = 'center'; g.lineCap = g.lineJoin = 'round';
+  if ('letterSpacing' in g) g.letterSpacing = px(parseFloat(type.letterSpacing) / parseFloat(type.fontSize) * F || 0);
+  const m = g.measureText('x'), base = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+  const eyes = new Path2D(), smile = new Path2D('M-19 13Q0 32 19 13');
+  for (const x of [-17, 17]) { eyes.moveTo(x + 5, -9); eyes.ellipse(x, -9, 5, 7, 0, 0, Math.PI * 2); }
+  const write = (b) => {
+    g.fillStyle = g.strokeStyle = C.ink;
+    if (b.word) g.fillText(b.word, 0, base);
+    else if (b.icon) { g.scale(b.size / 28, b.size / 28); g.translate(-12, -12); g.lineWidth = b.pen; g.stroke(b.icon); }
+    else if (b.face) { g.scale(b.w / 100, b.w / 100); g.fill(eyes); g.lineWidth = 5.5; g.stroke(smile); }
+  };
+  const pane = (w, hh, r) => {
+    const p = new Path2D(), x = w / 2, y = hh / 2;
+    p.moveTo(-x + r, -y); p.arcTo(x, -y, x, y, r); p.arcTo(x, y, -x, y, r); p.arcTo(-x, y, -x, -y, r); p.arcTo(-x, -y, x, -y, r); p.closePath();
+    return p;
+  };
+  // the two that stay are drawn over the rest, as they pass them
+  const order = [...bodies].sort((a, b) => !!a.stays - !!b.stays);
+  for (const b of bodies) { b.shape = pane(b.w, b.h, b.r); b.lip = pane(b.w - 2, b.h - 2, b.r - 1); }
+  const white = (o) => `rgb(255 255 255 / ${o.toFixed(3)})`, shade = (o) => `rgb(30 30 30 / ${o.toFixed(3)})`;
+  const draw = (b, x, y, a, sx, sy, o) => {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.translate(x, y); g.rotate(a); g.scale(sx, sy);
+    // down, and across, as they lie from where the piece is; how far it
+    // reaches each way; and a ramp from one side of it to the other
+    const dn = [Math.sin(a), Math.cos(a)], ac = [Math.cos(a), -Math.sin(a)];
+    const far = ([u, v]) => Math.abs(u) * (b.w / 2 - b.r) + Math.abs(v) * (b.h / 2 - b.r) + b.r;
+    const ramp = ([u, v], n, stops) => { const gr = g.createLinearGradient(-u * n, -v * n, u * n, v * n); for (const [at, c] of stops) gr.addColorStop(at, c); return gr; };
+    const nd = far(dn), na = far(ac), cd = Math.min(0.49, b.r / nd / 2), ca = Math.min(0.49, b.r / na / 2);
+    // the little shade under it
+    g.translate(dn[0] * 2.5, dn[1] * 2.5); g.fillStyle = shade(0.022 * o); g.fill(b.shape); g.translate(-dn[0] * 2.5, -dn[1] * 2.5);
+    g.fillStyle = mix('#fafafa', b.bg, lerp(1, 0.84, o)); g.fill(b.shape);
+    if (o > 0.01) {
+      g.fillStyle = ramp(dn, nd, [[0, white(0.3 * o)], [0.6, white(0)]]); g.fill(b.shape);
+      // round a corner, the lip thins as the edge turns from the light, and the
+      // hairline darkens as it turns to the side
+      g.lineWidth = 1.2; g.strokeStyle = ramp(dn, nd, [[0, white(o)], [cd, white(0)], [1 - cd, white(0)], [1, white(o)]]); g.stroke(b.lip);
+      g.lineWidth = 0.8; g.strokeStyle = ramp(ac, na, [[0, shade(0.38 * o)], [ca, shade(0.1 * o)], [1 - ca, shade(0.1 * o)], [1, shade(0.38 * o)]]); g.stroke(b.shape);
+    }
+    write(b);
+  };
   const riders = [[P.hint, 80], [P.chip, W - 95], [P.send, W - 32]];
 
   const HOME = THROW + 90, homeX = bezier(0.35, 0, 0.15, 1);
@@ -837,21 +898,22 @@ function toss(P) {
       ahead(t);
       if (!home && t >= THROW) home = plot();
       const REST = home ? home.REST : Infinity;
-      for (const b of bodies) {
-        let [x, y, a] = sample(b.track, 3, t), sc = 1, o = t >= b.t0 ? 1 : 0;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      for (const b of order) {
+        let [x, y, a] = sample(b.track, 3, t), sx = 1, sy = 1, o = t >= b.t0 ? 1 : 0, clear = 1;
         if (b === menu && t >= THROW) {
           const m = home.burger(t);
-          x = m.x; y = m.y; a = m.a; sc = `${m.sx.toFixed(4)}, ${m.sy.toFixed(4)}`;
+          x = m.x; y = m.y; a = m.a; sx = m.sx; sy = m.sy;
           if (t > REST + 300) o = 0;
         } else if (b === dot && t > HOME) {
           // caught on the way past: carried by the throw, and drawn in
           const p = homeX(seg(t, HOME, 520)), q = settle(t - HOME - 40);
-          x = lerp(x, R.dot.x, p); y = lerp(Math.max(y, -40), R.dot.y, q); sc = lerp(1, R.dot.d / b.w, p).toFixed(4);
+          x = lerp(x, R.dot.x, p); y = lerp(Math.max(y, -40), R.dot.y, q); sx = sy = lerp(1, R.dot.d / b.w, p);
+          // the dot beside the name is a flat one: it leaves the glass behind
+          clear = 1 - p;
           if (t > HOME + 900) o = 0;
         } else if (y < -b.reach - 4 && t > THROW) o = 0;
-        b.el.style.opacity = o;
-        b.el.style.transform = `translate(${px(x)}, ${px(y)}) rotate(${a.toFixed(4)}rad)${sc !== 1 ? ` scale(${sc})` : ''}`;
-        b.el.style.zIndex = b.stays && t > THROW ? 5 : '';
+        if (o) draw(b, x, y, a, sx, sy, clear);
       }
       // the prompt: up from below, and then it moves with what is on it
       const up = settle((t - 30) * 0.95), dy = sample(floor.track, 1, t)[0] + (home ? home.dent(t) : 0);
@@ -861,7 +923,7 @@ function toss(P) {
       glass(flat);
       plank.style.opacity = flat ? 0 : 1;
       const bent = `M32 ${H - 48 + dy * bow(32)}Q${W / 2} ${H - 48 + dy * (2 - bow(32))} ${W - 32} ${H - 48 + dy * bow(W - 32)}`;
-      for (const l of plank.children) l.setAttribute('d', bent);
+      for (const l of strokes) l.setAttribute('d', bent);
       for (const [el, x] of riders) el.style.transform = `translateY(${px(dy * bow(x))})`;
       P.menu.style.opacity = t > REST + 300 ? 1 : 0; P.dot.style.opacity = t > HOME + 900 ? 1 : 0;
       P.rise(P.name, t, THROW + 330); P.rise(P.sub, t, THROW + 400);

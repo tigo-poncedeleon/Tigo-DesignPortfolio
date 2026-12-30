@@ -116,7 +116,10 @@ because iOS fills a clear corner with black.
   inside a parent that is masked, faded or blurred, so keep those off
   whatever a glass piece stands in. The phone's landing intros end on a
   likeness of the page, so a change to the glass is a change to
-  `.intro-menu` and `.intro-prompt` in `css/intro.css` too.
+  `.intro-menu` and `.intro-prompt` in `css/intro.css` too. Autocorrect's
+  keys (in that file) and Toss's falling hellos are the same glass; the
+  hellos are drawn on a canvas in `js/intro-phone.js`, as Safari drops
+  frames when shadows are painted again on every one. Unfold is paper.
 - `js/theme.js` turns the page's colours: paper, then apricot, rose,
   lilac, sky and sage (an orange, and the menu's pink, lavender, blue and
   green poured thin), then ink, the dark, and back to paper. They are
