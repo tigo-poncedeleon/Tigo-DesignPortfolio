@@ -107,6 +107,16 @@ because iOS fills a clear corner with black.
   square's line, and the name, or a screen's title, is wiped away to make
   room for it and drawn back in when it shuts. The page's gutters are 44
   frame pixels, not the frame's 74 and 102, to make room for the row.
+- `css/glass.css` puts the phone's controls in glass: the composer and its
+  mood card, a screen's title pill, the menu square and its pages, the
+  clear square, a case study's back button, and the pills on the tiles.
+  It is measured off iOS's own, and its notes say how and what each layer
+  is for. It is last of the stylesheets and only for windows up to 760
+  wide; above that everything is flat. Glass shows nothing through it from
+  inside a parent that is masked, faded or blurred, so keep those off
+  whatever a glass piece stands in. The phone's landing intros end on a
+  likeness of the page, so a change to the glass is a change to
+  `.intro-menu` and `.intro-prompt` in `css/intro.css` too.
 - `js/theme.js` turns the page's colours: paper, then apricot, rose,
   lilac, sky and sage (an orange, and the menu's pink, lavender, blue and
   green poured thin), then ink, the dark, and back to paper. They are

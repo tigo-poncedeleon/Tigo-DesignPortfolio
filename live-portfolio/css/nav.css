@@ -414,8 +414,13 @@
      The mask stays on at rest, fully solid, so nothing changes hands
      mid-wipe; --wipe is registered (the top of this file) so it can be
      eased at all. A browser without that registration steps from one end
-     to the other, which is still a clean cut. */
-  .masthead > :not(.menu) {
+     to the other, which is still a clean cut.
+
+     The mask is on the words alone. The title's pill and the back button
+     are glass here (css/glass.css), and glass under a mask has nothing
+     behind it to blur, so those two fade as the edge reaches them
+     instead (below). */
+  .masthead > :not(.menu, .headline-pill, .cs-head) {
     --edge: 44px;
     --wipe-to: calc(var(--wipe) * (100% + var(--edge)));
     -webkit-mask-image: linear-gradient(255deg, transparent calc(var(--wipe-to) - var(--edge)), #000 var(--wipe-to));
@@ -432,7 +437,7 @@
      settles. An eased curve either lagged it early or left the words gone
      long before the pills came. So the wipe's curve is that edge itself,
      read off the row at 375 wide and set some 30px ahead of it. */
-  .masthead:has(.menu[data-open]) > :not(.menu) {
+  .masthead:has(.menu[data-open]) > :not(.menu, .headline-pill, .cs-head) {
     --wipe: 1;
     translate: -10px 0;
     transition:
@@ -444,14 +449,33 @@
   .masthead:has(.menu[data-open]) > :not(.menu),
   .masthead:has(.menu[data-open]) > :not(.menu) * { pointer-events: none; }
 
+  /* The glass goes as the row's leading edge comes up to it, drifting the
+     same way the words do, and is back as soon as the row has cleared it. */
+  .masthead .cs-back {
+    transition:
+      background-color 0.2s ease,
+      scale var(--t-pop) var(--spring-pop),
+      opacity 0.3s ease 0.16s,
+      translate var(--t-settle) var(--spring-settle) 0.1s;
+  }
+  .frame:not([data-section='home']) .masthead:has(.menu[data-open]) > .headline-pill,
+  .masthead:has(.menu[data-open]) .cs-back {
+    opacity: 0;
+    translate: -10px 0;
+    transition:
+      width var(--t-pop) var(--spring-pop),
+      opacity 0.2s ease 0.16s,
+      translate var(--t-out) var(--spring-out) 60ms;
+  }
+
   /* A mask cuts off whatever is painted outside the box it is on, and the
-     index's headline has two things that reach out of its box: a screen's
-     title pill, which hangs out past the axis (css/base.css), and its words
-     as they change, which rise into place from below through a blur
-     (js/main.js, js/entrance.js). So its box is let out 28 all round and
+     index's headline has things that reach out of its box: a screen's
+     title, which hangs out past the axis (css/base.css), the switch beside
+     Play's (css/play.css), and its words as they change, which rise into
+     place from below through a blur (js/main.js, js/entrance.js). So its box
+     is let out 28 all round and
      taken back in by as much again, which holds all of that without moving
-     anything. The room it adds lets the pointer through. (A case study's
-     back button and title sit inside their own box, and need none.) */
+     anything. The room it adds lets the pointer through. */
   .headline {
     margin: -28px;
     padding: 28px;
@@ -463,12 +487,18 @@
 /* under reduced motion the pills only fade (above), and so do the words
    they make room for: out as the pills come in, back as they go */
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  .masthead > :not(.menu),
-  .masthead:has(.menu[data-open]) > :not(.menu) {
+  .masthead > :not(.menu, .headline-pill, .cs-head),
+  .masthead:has(.menu[data-open]) > :not(.menu, .headline-pill, .cs-head) {
     -webkit-mask-image: none;
     mask-image: none;
     translate: none;
     transition: opacity 0.15s ease;
   }
-  .masthead:has(.menu[data-open]) > :not(.menu) { opacity: 0; }
+  .masthead:has(.menu[data-open]) > :not(.menu, .headline-pill, .cs-head) { opacity: 0; }
+  .frame:not([data-section='home']) .masthead:has(.menu[data-open]) > .headline-pill,
+  .masthead .cs-back,
+  .masthead:has(.menu[data-open]) .cs-back {
+    translate: none;
+    transition: opacity 0.15s ease;
+  }
 }

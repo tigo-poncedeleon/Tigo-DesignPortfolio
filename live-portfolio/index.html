@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="css/play.css" />
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/intro.css" />
+  <link rel="stylesheet" href="css/glass.css" />
   <script type="module" src="js/main.js"></script>
   <!-- Vercel Web Analytics: first-party and cookieless, the script served
        from this same origin at deploy time, so there is no third party in the
@@ -80,9 +81,12 @@
     <header class="masthead">
       <!-- The headline: the name on Home, and the name of the section you are
            on everywhere else, swapped as the page scrolls past each one
-           (js/main.js). It is fixed at the top with the menu. -->
+           (js/main.js). It is fixed at the top with the menu. The pill a
+           section's name stands in comes first, on its own: on a phone it
+           is glass, and glass inside anything masked, as the headline is
+           there, has nothing behind it to blur (css/glass.css). -->
+      <span class="headline-pill" aria-hidden="true"></span>
       <div class="headline">
-        <span class="headline-pill" aria-hidden="true"></span>
         <div class="name-row" data-for="home">
           <a class="name" href="#" data-enter="name">
             <span class="name-line">Tigo Ponce de León</span>

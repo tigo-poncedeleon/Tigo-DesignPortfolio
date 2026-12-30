@@ -1,0 +1,187 @@
+/* ==========================================================================
+   glass.css — the phone's controls, in glass.
+
+   What floats over the page on a phone is a piece of clear glass, as the
+   controls of the phone it is on are: the composer and its mood card, a
+   screen's title pill, the menu square and the pages it deals out, the
+   clear square, a case study's back button, the close button on an opened
+   picture, and the small pills on the Work and Play tiles. What the page is
+   made of (the tiles, the bubbles, the words) stays flat: glass is for what
+   lies over it.
+
+   It is measured off iOS's own, ChatGPT's composer on an iPhone, a pixel at
+   a time, and it is five things:
+     - what is behind it, out of focus and a little richer in colour;
+     - a fill of white that is next to nothing at the top and gathers
+       toward the foot, so the piece looks lit from inside;
+     - a hairline in shadow all round, faint along the top and the foot and
+       three times as dark at the two ends, where the glass curves away.
+       The ends are two inset shadows pushed sideways: each leaves a sliver
+       at its own end that thins to nothing by the time the curve is level,
+       which is how the real one goes;
+     - a lip of pure white just inside the hairline, along the top and the
+       foot only, the top one trailing off down the glass;
+     - hardly any shadow under it.
+   (The bending of what is behind, at the real one's very edge, is the one
+   thing left out: Safari has no way to do it.)
+
+   Whatever has a colour keeps it. The menu's yellow, its pages' pastels and
+   the clear square's red are the same glass with the colour in it.
+
+   Glass cannot blur what is behind it from inside anything masked, faded or
+   blurred itself: the browser gives it only what is in that same group.
+   That is why the title's pill stands outside the headline (index.html),
+   why the menu's wipe leaves the glass alone (css/nav.css), and why the
+   composer's is a layer of its own under the words, or its mood card, which
+   is glass too, would have the composer behind it and nothing else.
+
+   A wider window keeps the flat look it has always had. This is last of
+   the stylesheets, over all of them.
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  /* (Said again on the Work and Play tiles, which stay pastel in every
+     theme, so their pills keep the light glass on ink.) */
+  :root, .case, .game-card, .stage {
+    --glass-edge: rgb(30 30 30 / 0.1);    /* the hairline */
+    --glass-end: rgb(30 30 30 / 0.36);    /* and what the two ends add to it */
+    --glass-lip: #fff;
+    --glass-glow: rgb(255 255 255 / 0.7); /* the top lip, trailing off */
+    --glass-cast: rgb(30 30 30 / 0.03);
+    /* over the bare page (the composer on Home) it is as clear as the real
+       one; where things go by under it, it holds more white, so a word on
+       it is never lost against what is behind */
+    --glass-clear: linear-gradient(to bottom, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.1) 32%, rgb(255 255 255 / 0.5) 82%);
+    --glass-fill: linear-gradient(to bottom, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.42) 32%, rgb(255 255 255 / 0.72) 82%);
+    --glass-tint: 84%;                    /* how much of its colour a coloured piece holds: with
+                                             less, the yellow greys over Play's lavender */
+    --glass-shine: linear-gradient(to bottom, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 60%);
+
+    --glass-rim:
+      inset 0.67px 0 0.2px var(--glass-end),
+      inset -0.67px 0 0.2px var(--glass-end),
+      inset 0 1px 0.4px var(--glass-lip),
+      inset 0 -1px 0.4px var(--glass-lip),
+      inset 0 3px 3px -1.5px var(--glass-glow),
+      0 0 0 0.67px var(--glass-edge),
+      0 4px 8px -1px var(--glass-cast);
+  }
+  /* On ink the light is on the edges instead: the hairline is pale, palest
+     at the ends, and the fill a breath of white over the charcoal. The
+     pastels hold more of themselves, or the dark behind muddies them. */
+  html[data-theme='ink'] {
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-end: rgb(255 255 255 / 0.26);
+    --glass-lip: rgb(255 255 255 / 0.2);
+    --glass-glow: rgb(255 255 255 / 0.06);
+    --glass-cast: rgb(0 0 0 / 0.3);
+    --glass-clear: linear-gradient(to bottom, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.05) 32%, rgb(255 255 255 / 0.1) 82%);
+    --glass-fill: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.07) 32%, rgb(255 255 255 / 0.13) 82%), linear-gradient(rgb(28 28 30 / 0.4), rgb(28 28 30 / 0.4));
+    --glass-tint: 97%;
+  }
+
+  /* ---- the glass ----
+     (The blur is written out rather than kept in a property: Safari before
+     18 reads only -webkit-backdrop-filter, and not with a var() in it.) */
+  .headline-pill,
+  .mood-menu,
+  .menu-button,
+  .menu-clear,
+  .menu-item,
+  .cs-back,
+  .cs-zoom-close,
+  .case-link,
+  :where(.game-card, .stage):not([data-solid]) :where(.game-play, .stage-close),
+  .composer:is(.has-text, .has-image, .is-dropping, .is-touch, :hover,
+               :has(:focus-visible:not(.prompt-input)), :has(.composer-mood.is-open))::before,
+  .frame[data-chat] .composer::before {
+    background: var(--glass-fill);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: blur(10px) saturate(1.7);
+    backdrop-filter: blur(10px) saturate(1.7);
+  }
+
+  /* and with a colour in it */
+  .menu-button { --in: var(--yellow); }
+  .menu-clear { --in: var(--clear); }
+  .menu-item { --in: var(--item-bg); }
+  .menu-button, .menu-clear, .menu-item {
+    background: var(--glass-shine), color-mix(in srgb, var(--in) var(--glass-tint), transparent);
+  }
+  /* The pills are cut to their own edge as they are dealt (css/nav.css);
+     out in the row, the cut stands off far enough to let the hairline and
+     the shadow through. */
+  .menu[data-open] .menu-item { clip-path: inset(-14px round calc(var(--item-r) + 14px)); }
+
+  /* Play's switch hangs off the headline, under its mask, so it has nothing
+     behind it to blur; but it stands beside the title's pill, and has the
+     same edges while it is flat. (In 3D it is a trough of clay.) */
+  .dim[aria-checked='false'] { box-shadow: var(--glass-rim); }
+  /* So does what a game has to say, which was made nearly solid on purpose:
+     frost only smears the game under it (css/play.css). */
+  .stage:not([data-solid]) .court-hint { box-shadow: var(--glass-rim); }
+
+  /* ---- the composer ----
+     The pill itself is only the layout now; its glass is the layer under
+     the words. The field over it is clear, so the caret has nothing solid
+     to be the difference of (css/home.css): it is drawn in the ink itself,
+     and thinned to a tint where it stands on a letter (js/prompt.js), which
+     it can no longer turn light. */
+  .composer { isolation: isolate; }
+  .composer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .frame:not([data-chat]) .composer:is(.has-text, .has-image, .is-dropping, .is-touch, :hover,
+    :has(:focus-visible:not(.prompt-input)), :has(.composer-mood.is-open))::before { background: var(--glass-clear); }
+  .composer:is(.has-text, .has-image, .is-dropping, .is-touch, :hover,
+               :has(:focus-visible:not(.prompt-input)), :has(.composer-mood.is-open)),
+  .frame[data-chat] .composer {
+    background: none;
+    box-shadow: none;
+
+    & .prompt-field { background: none; }
+    & .prompt-caret { background: var(--ink); mix-blend-mode: normal; }
+    & .prompt-caret.is-over { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+  }
+  /* the card is read, not glanced at, so its glass is thicker */
+  .mood-menu {
+    background: var(--glass-fill), color-mix(in srgb, var(--surface) 60%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  /* ---- the conversation, under it ----
+     The thread runs on under the composer to the foot of the window, so
+     there is something for the glass to be over: what you scroll back
+     through slides under it, thinning as it goes, and is gone by the pill's
+     foot, so no half a line ever shows below it. A thread at rest still
+     ends where it did, clear of the pill. (The strip of blur that stood
+     over the thread's foot goes: the glass does that now.) */
+  .thread {
+    --under: calc(var(--pill-h) + var(--bottom));
+    margin-bottom: calc(-1 * var(--under));
+    padding-bottom: calc(var(--edge-b) + var(--under));
+    --edges: linear-gradient(to bottom,
+      transparent,
+      rgb(0 0 0 / 0.45) calc(var(--edge-t) * 0.35),
+      rgb(0 0 0 / 0.85) calc(var(--edge-t) * 0.7),
+      #000 var(--edge-t),
+      #000 calc(100% - var(--under)),
+      transparent calc(100% - var(--bottom) + 6px));
+  }
+  .view-home::after { content: none; }
+
+  /* ---- where it can't be glass ----
+     No blur, or less see-through asked for: the same pieces, solid. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root { --glass-clear: linear-gradient(var(--surface), var(--surface)); --glass-fill: var(--glass-clear); --glass-tint: 100%; }
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme='ink'] { --glass-clear: linear-gradient(var(--surface), var(--surface)); --glass-fill: var(--glass-clear); --glass-tint: 100%; }
+}

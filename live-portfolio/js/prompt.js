@@ -79,6 +79,9 @@ export function createPrompt(form, { onSubmit, onChange } = {}) {
     caret.style.setProperty('--caret-x', x + 'px');
     caret.style.setProperty('--caret-y', y + 'px');
     line = row;
+    // standing on a letter rather than after one: on a phone's glass the
+    // block is drawn thinner there, so the letter reads (css/glass.css)
+    caret.classList.toggle('is-over', /\S/.test(value[at] || ''));
 
     // grow with the question, upward (the status row is bottom-aligned)
     const h = Math.max(lh, Math.round(mirror.getBoundingClientRect().height));

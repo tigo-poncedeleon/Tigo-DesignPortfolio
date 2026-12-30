@@ -115,7 +115,7 @@ img, svg, canvas { display: block; }
   min-width: 0;
 }
 .headline > * { grid-area: 1 / 1; white-space: nowrap; }
-/* the words lie over the title's pill, which comes first in the cell */
+/* the words lie over the title's pill, which comes before them */
 .headline > [data-for] { position: relative; }
 /* A screen's title stands in a white capsule drawn in close around its one
    word, round at both ends, and level with the menu square's middle as
@@ -143,7 +143,8 @@ img, svg, canvas { display: block; }
    menu's square and pills tinted glass with it, then a quieter frost, none
    of which spoke the page's own flat language; then each screen's own
    pastel from the menu; then the answers' grey, before Tigo went back to
-   the white.) */
+   the white. On a phone, beside the system's own glass, it is glass again:
+   css/glass.css.) */
 .headline-title {
   align-self: start;
   justify-self: start;
@@ -154,9 +155,12 @@ img, svg, canvas { display: block; }
   padding: 0 var(--title-pad);
   color: var(--ink);
 }
-.headline > .headline-pill {
-  align-self: start;
-  justify-self: start;
+.headline-pill {
+  /* on the title's own place, out of the headline's cell: see the note in
+     index.html */
+  position: absolute;
+  top: var(--top);
+  left: var(--gutter-l);
   width: var(--pill-w, 0px);
   height: var(--title-h);
   margin-top: calc(3 * var(--u) + (var(--menu-size) - var(--title-h)) / 2);
@@ -168,11 +172,12 @@ img, svg, canvas { display: block; }
     width var(--t-pop) var(--spring-pop),
     background-color 0.35s ease,
     opacity 0.3s ease,
+    translate var(--t-settle) var(--spring-settle),
     scale var(--t-settle) var(--spring-settle),
     visibility 0s;
 }
 /* on Home the name stands bare, and the pill steps back out of sight */
-.frame[data-section='home'] .headline > .headline-pill {
+.frame[data-section='home'] .headline-pill {
   visibility: hidden;
   opacity: 0;
   scale: 0.94;
@@ -184,8 +189,8 @@ img, svg, canvas { display: block; }
     visibility 0s linear 0.3s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .headline > .headline-pill,
-  .frame[data-section='home'] .headline > .headline-pill {
+  .headline-pill,
+  .frame[data-section='home'] .headline-pill {
     scale: 1;
     transition: background-color 0.2s ease, opacity 0.2s ease, visibility 0s linear 0.2s;
   }
@@ -255,7 +260,7 @@ img, svg, canvas { display: block; }
      chat's amount, so the pill does too, and its word is on the axis, over
      theirs. */
   .headline-title,
-  .headline > .headline-pill {
+  .headline-pill {
     margin: calc((var(--menu-size) - var(--title-h)) / 2) 0 0 calc(-1 * var(--hang));
   }
   .headline-title { padding: 0 var(--hang); }

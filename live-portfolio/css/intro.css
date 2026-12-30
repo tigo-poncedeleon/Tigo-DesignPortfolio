@@ -74,6 +74,14 @@
 .intro-send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(30 30 30 / 0.06); color: var(--ink-4); }
 .intro-send svg { width: 58%; height: 58%; }
 
+/* the menu square and the prompt are glass on a phone (css/glass.css); on
+   the sheet's bare paper there is nothing for it to blur, so here it is the
+   same fill and the same edges, laid on the paper itself */
+@media (max-width: 760px) {
+  .intro-menu { background: var(--glass-shine), color-mix(in srgb, #fffec9 var(--glass-tint), var(--bg)); box-shadow: var(--glass-rim); }
+  .intro-prompt { background: var(--glass-clear), var(--bg); box-shadow: var(--glass-rim); }
+}
+
 /* Autocorrect: the keyboard, the line, and the finger that puts it right */
 .intro-key, .intro-callout, .intro-guess, .intro-typed, .intro-revert, .intro-thing { letter-spacing: var(--track); }
 .intro-key {

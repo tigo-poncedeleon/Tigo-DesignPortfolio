@@ -782,8 +782,14 @@ function toss(P) {
 
   // the prompt, drawn as one thick line so that it can bend; the words
   // and the send button ride on it
-  const plank = h('div', '', screen, { position: 'absolute', inset: 0, zIndex: 9 }, `<svg width="${W}" height="${H}" fill="none" stroke-linecap="round"><path stroke="#e8e8e8" stroke-width="54"/><path stroke="#fff" stroke-width="52"/></svg>`).firstChild;
-  Object.assign(P.prompt.style, { background: 'none', boxShadow: 'none', overflow: 'visible' });
+  const plank = h('div', '', screen, { position: 'absolute', inset: 0, zIndex: 9 }, `<svg width="${W}" height="${H}" fill="none" stroke-linecap="round"><path stroke="#e4e4e4" stroke-width="53.4"/><path stroke="#fcfcfc" stroke-width="52"/></svg>`).firstChild;
+  // the prompt's own glass (css/intro.css) stays off while the line stands in
+  // for it, and comes on once the line is flat again, for the page to take over
+  const glass = (on) => Object.assign(P.prompt.style, on ? { background: '', boxShadow: '' } : { background: 'none', boxShadow: 'none' });
+  P.prompt.style.overflow = 'visible';
+  // and the square wears the menu's glass all the way home
+  const worn = getComputedStyle(P.menu);
+  Object.assign(menu.el.style, { background: worn.background, boxShadow: worn.boxShadow });
   const riders = [[P.hint, 80], [P.chip, W - 95], [P.send, W - 32]];
 
   const HOME = THROW + 90, homeX = bezier(0.35, 0, 0.15, 1);
@@ -851,6 +857,9 @@ function toss(P) {
       const up = settle((t - 30) * 0.95), dy = sample(floor.track, 1, t)[0] + (home ? home.dent(t) : 0);
       P.prompt.style.transform = `translateY(${px((1 - up) * 130)})`;
       plank.style.transform = P.prompt.style.transform;
+      const flat = t > REST + 300;
+      glass(flat);
+      plank.style.opacity = flat ? 0 : 1;
       const bent = `M32 ${H - 48 + dy * bow(32)}Q${W / 2} ${H - 48 + dy * (2 - bow(32))} ${W - 32} ${H - 48 + dy * bow(W - 32)}`;
       for (const l of plank.children) l.setAttribute('d', bent);
       for (const [el, x] of riders) el.style.transform = `translateY(${px(dy * bow(x))})`;
