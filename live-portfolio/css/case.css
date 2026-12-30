@@ -8014,14 +8014,14 @@ html.rises .cs-nodemap:not(.is-risen) .cs-nodemap-nodes li { opacity: 0; scale: 
 .cs-tile.cs-way > .cs-tile-name { margin-bottom: calc(16 * var(--u)); }
 
 /* ---- Vicino: what shipped ----
-   The results, drawn as the story's own run: the three chapters as three
+   The results, drawn as the story's own run: the three things made as three
    nodes on Canvas's ground, wired in the order they were made, the thing
    into its language into the product. Each is drawn as Canvas draws a
    node, in the board's own face and values: a type tile and its name in
    the head and the run's chip on its right (no model's chip: these are
    made, not generated), a handle for every wire and a free one under its last
-   output (vicino-canvas.js, "ports are slots"; the System bench draws its
-   files the same way). Its well holds what it came to, and that is the
+   output (vicino-canvas.js, "ports are slots"; the Design System board draws its
+   nodes the same way). Its well holds what it came to, and that is the
    work here: the number large, in the page's own face and weight as the
    page's numbers are, and in its chapter's deep colour, what it counts
    under it, then the things themselves in small, a chip to each (the

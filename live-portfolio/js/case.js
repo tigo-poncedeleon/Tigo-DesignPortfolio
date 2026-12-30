@@ -51,7 +51,7 @@
 //                 pointed at showing what feeds it and what it feeds
 //   the orbit     [data-orbit]: Canvas's head, four models beside its name,
 //                 each wired into the name's port for what it carries
-//   what shipped  [data-shipped]: Vicino's results, its three chapters as nodes,
+//   what shipped  [data-shipped]: Vicino's results, its three parts as nodes,
 //                 each wired into the next as Canvas wires them
 //   the colour    the one chosen on Home (js/theme.js), worn here too
 //   the way back  to Home: a step back where Home is behind you, as you left
@@ -1354,7 +1354,7 @@ for (const map of document.querySelectorAll('[data-nodemap]')) {
 }
 
 // ---- what shipped ----
-// Vicino's results: the three chapters as three nodes, each wired from its
+// Vicino's results: the three things made as three nodes, each wired from its
 // output handle into the next one's input. Side by side the wire is the
 // board's own curve; stacked, on a phone or a narrow window, it leaves the
 // right edge, runs down the margin, crosses the gap and comes into the

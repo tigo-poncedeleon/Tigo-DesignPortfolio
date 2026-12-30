@@ -4,7 +4,7 @@
    further down the thinking behind it (js/vicino-sheets.js).
 
    There is one wherever a wire is about to divide the page, and nowhere
-   else: before Canvas, before System, before Pulse and before the results.
+   else: before Canvas, before the Design System and before the results.
    A chapter in several parts has one, after its last.
 
    In the page the sheet stands in a holder of its chapter's colour, with
@@ -41,8 +41,7 @@
   --stock: color-mix(in oklab, var(--tone) 44%, #fff);
 }
 :is(.vs, .vs-dialog).is-problem { --tone: #f0a59a; --deep-tone: #a23f2f; }
-:is(.vs, .vs-dialog).is-system { --tone: #9b9cf1; --deep-tone: #4a4bab; }
-:is(.vs, .vs-dialog).is-pulse { --tone: #ffb366; --deep-tone: #8a4d0b; }
+:is(.vs, .vs-dialog).is-system { --tone: #9b9cf1; --deep-tone: #4a4bab; --points: 4; }
 
 /* ---- the holder ----
    A grid, and not things laid over one another by position, so that the
@@ -153,7 +152,7 @@ html[data-theme='ink'] .vs-open:focus-visible::after { outline-color: var(--tone
   text-wrap: balance;
 }
 .vs-line span { display: inline-block; }
-.vs-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--p)); margin-top: calc(22 * var(--p)); list-style: none; }
+.vs-points { display: grid; grid-template-columns: repeat(var(--points, 3), minmax(0, 1fr)); gap: calc(20 * var(--p)); margin-top: calc(22 * var(--p)); list-style: none; }
 .vs-points svg { display: block; width: calc(72 * var(--p)); height: calc(48 * var(--p)); overflow: visible; fill: none; stroke: #2c2c2c; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .vs-points .p { fill: #fff; }
 .vs-points .t { fill: color-mix(in oklab, var(--tone) 62%, #fff); }

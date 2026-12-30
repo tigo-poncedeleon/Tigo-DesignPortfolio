@@ -371,42 +371,73 @@ them saying where they go.
     of the chapter's colour; pressed, the sheet comes up out of the holder
     and opens on the thinking behind them, and it is put back the same way
     (`css/vicino-sheets.css`, `js/vicino-sheets.js`, the same way). The two
-    ways to build play out as they come into view. The System chapter reads
-    Canvas for its rules, and numbers none of them: a rule is pointed at
-    where it stands and named. The
-    board is drawn again, large, with a handle for every wire as Canvas
-    draws them, and a cursor reads it a rule at a time, selecting each part
-    as a design tool does, with its token on the selection's corner. 2.1
-    is a selection of the rules, each its value as Canvas holds it beside
-    the token it became in code, each side labelled, and what it means; a
-    sticky camera holds a copy of the board and flies to each rule's part
-    as its row is read (it zooms by the board's own unit, so it draws sharp
-    at every size), a wire running across into the rule drawn as itself
-    beside it, and for the last row, "Even more", pulls back over the
-    whole board with every part of it marked. 2.2 wires the rules into
-    the three files the system is (tokens, components, the AI guide), a
-    handle for every wire on both ends, and the files' lines print in as
-    the wires land. Pointing at a rule, a
-    file, a line or a part of the board lights the rest of its chain in
-    all three (`css/vicino-system.css`, `js/vicino-system.js`, linked
-    from `vicino.html` alone). The Pulse chapter is the product built
-    from that system, running PRISMA's launch in a pane of glass tinted
-    with its spectrum: every page and tab of it works (Home, Strategy,
-    Calendar, Signal, Analytics, Campaigns, Vault and the approve queue),
-    a post can be scheduled, an asset used and a reply approved, and the
-    counts follow through every page. Beneath it, nine of the system's
-    rules can be picked to find every place each stands on the open page,
-    with its token on the selection; where a page holds none, the caption
-    names the page that does (`css/vicino-pulse.css`, `js/vicino-pulse.js`,
-    pictures in `assets/case/vicino/pulse/`). Pulse was drawn for the case
-    study from the real app, not copied from its code. The results are the
-    story's own run: the three chapters as three nodes on Canvas's ground,
+    ways to build play out as they come into view. The Design
+    System chapter shows how Canvas's look became Pulse's, in four
+    plates one under another, each a card with its words cut into tinted
+    paper, in Marcellus, and its own tool under them. Beside the chapter's name a node of
+    Canvas is taken apart into the six things decided about it, and closes
+    under a pointer. The first plate has the board of `canvas.html`, its
+    nodes and its stylesheet
+    (`assets/case/vicino/canvas/vicino-canvas.css`), open in Figma as a
+    file that works: three pages, layers, an inspector that reads the
+    browser's own computed values, tools to draw, write and comment with,
+    snapping, undo, dev mode and present. Its icons are Figma's own, from
+    `@create-figma-plugin/ui` (its licence is
+    `assets/case/vicino/system/figma-icons-license.txt`), but for five
+    it has older or not at all, traced from the app. The six values fall down the page
+    along wires as the reader scrolls, into the second plate, which sets
+    out everything that came of the file in a column to each kind: the
+    tokens, which can be changed there; the components, a node of Canvas
+    and four of the library's own in their own CSS, which work; and four of
+    the rules, each of which can be broken to see what it is for. Every
+    tile opens the file it became, at its line. The three kinds go on down
+    into the third plate, an editor set
+    out as VS Code is, where the values are written into `tokens.css` as
+    they land, with tabs, a search through every file, source
+    control for the values that have been changed, an outline and a way to a
+    file by its name. Down its side are three folders and nothing else: the
+    components, each its own file as it stands; the tokens, `tokens.css`
+    cut into a file for each kind; and the guide for AI agents, cut from
+    `vicino-ds/guide.html` into a file for each thing an agent goes to it
+    for. The green light, or
+    Theater, carries Figma or the editor into a dialog the size of the
+    window and back. What the files
+    make is a preview, shut until it is asked for: each component in its
+    own CSS in a shadow root, and pressing a value lights everything that
+    uses it, counted from the files. In the fourth, three agents build Pulse
+    from those folders, page by page as each is first opened, and the
+    design system can be switched off, whole or a folder at a time, to see
+    what an agent makes without it: the look people call AI slop, copied
+    from the lists they keep of it (the end of
+    `css/vicino-pulse.css`). That
+    Pulse is a working copy of the product, running PRISMA's launch: every
+    page and tab of it works (Home, Strategy, Calendar, Signal, Analytics,
+    Campaigns, Vault and the approve queue), a post can be scheduled, an
+    asset used and a reply approved, and the counts follow through every
+    page (`css/vicino-pulse.css`, `js/vicino-pulse.js`, pictures in
+    `assets/case/vicino/pulse/`). It was drawn for the case study from the
+    real app, not copied from its code, and is written in the design
+    system's token names, so it takes the same values as everything else;
+    it had a chapter to itself until December 2026, and `#pulse` leads to
+    the plate now. One set of choices (`CHOICES`, at the top of the script)
+    dresses all four plates, so a value changed in any changes in the
+    rest. The components' markup comes from
+    `assets/case/vicino/system/library.json`, which
+    `tools/vicino-library.mjs` takes out of their own pages in
+    `vicino-ds/`; run it again when a component's markup changes. The same
+    folder has the board's far pictures in small. The library is fetched as
+    the chapter comes near and not before. In a narrow lane the plates are
+    laid out again: Figma's inspector is a sheet at the bottom, and the
+    editor has the project over the file and opens one folder at a time
+    (`css/vicino-system.css`, `js/vicino-system.js`, linked from
+    `vicino.html` alone). The results are the
+    story's own run: the three things made as three nodes on Canvas's ground,
     wired one into the next, each holding what it came to (one number
     large, the things it counts drawn small, two more numbers at its
     foot). As the board comes into view it runs left to right, each node
     filling, rolling its number and earning its check before its wire
     carries the run on; stacked on a phone, the wires loop down the margin.
-    Each node is a way back up to its chapter (`[data-shipped]` in
+    Each node is a way back up to where it was made (`[data-shipped]` in
     `js/case.js`).
   - Next Level's interview answers as the chat does, after a beat. The
     nine versions of the mark are kept as a design tool keeps them, with
@@ -462,9 +493,9 @@ them saying where they go.
 - `vicino-ds/` is the Pulse design system's own documents (the brand book,
   the accent study, the home experiment, the component browser and
   library, the charts, the AI guide), copied unchanged from
-  `archive/v2-live-portfolio/vicino-ds/`. The System chapter's three
-  files open the brand book, the component browser and the guide, each in
-  a new tab, and the Pulse chapter's lip opens the brand book. A few
+  `archive/v2-live-portfolio/vicino-ds/`. The editor in the Design System
+  chapter links to the brand book, the component browser and the guide, each
+  in a new tab. A few
   pictures inside them point outside the folder and are missing, as they
   were on the old site.
 - `assets/case/` holds each case's pictures, copied from the old site's
@@ -482,4 +513,5 @@ them saying where they go.
 About's photo is `assets/me.jpg`, square, 1000px. It is drawn twice: as the
 small picture after "Tigo" in About's sentence, cropped in close on the face,
 and as the portrait that opens out of it when it is pointed at or focused.
-Save a new picture over it to change both.
+It is also who has the file open in Figma, on Vicino's page. Save a new
+picture over it to change them all.
