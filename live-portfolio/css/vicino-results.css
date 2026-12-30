@@ -1,0 +1,308 @@
+/* ==========================================================================
+   vicino-results.css — Vicino's results: one polished card of words, with a
+   small glass in its upper right corner that lights it.
+
+   The card is a plate like the Design System's (css/vicino-system.css), and
+   is measured the same way, in --d, but there is no tool in it, only text:
+   four tabs, and under each a large line, three paragraphs with their names
+   to the left, and at the foot a tray of three numbers, each over the
+   things it counts. The glass is about as tall as the tabs are, and stands
+   in line with them. Everything the light does in the card's polish is one
+   clear canvas between the card and its words (js/vicino-light.js);
+   js/vicino-results.js turns the glass, and the words change along the line
+   its beam points down. The beams themselves are short: they are gone before
+   they get to any words, on every tab and all the way round a turn.
+
+   --rise is measured: how far above the card the light starts, which is
+   nothing but in a narrow lane, where the glass stands over the card's edge.
+   ========================================================================== */
+.vr {
+  --r: calc(28 * var(--d));
+  --in: calc(48 * var(--d));
+  --rise: 0px;
+  position: relative;
+  isolation: isolate;
+  color: #1d1d1f;
+}
+.vr-plate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: calc(32 * var(--d));
+  overflow: hidden;
+  background: #fcfdfe linear-gradient(#fdfefe, #f7f9fb);
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.07), 0 calc(2 * var(--d)) calc(6 * var(--d)) rgb(15 23 42 / 0.05), 0 calc(40 * var(--d)) calc(80 * var(--d)) calc(-38 * var(--d)) rgb(15 23 42 / 0.3);
+}
+/* a tall window, somewhere behind the reader, in the card's polish. It leans
+   as the beam does, and slides a little as the card goes up the page */
+.vr-plate::before, .vr-plate::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  height: 140%;
+  width: calc(210 * var(--d));
+  left: calc(196 * var(--d));
+  background: linear-gradient(#fff, rgb(255 255 255 / 0.72) 60%, rgb(255 255 255 / 0.2));
+  transform: translateX(calc(var(--slide, 0) * 1px)) skewX(-30deg);
+}
+.vr-plate::after { left: calc(424 * var(--d)); width: calc(64 * var(--d)); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vr-plate::before, .vr-plate::after { animation: vr-window linear both; animation-timeline: view(); }
+    @keyframes vr-window { from { transform: translateX(calc(-150 * var(--d))) skewX(-30deg); } to { transform: translateX(calc(190 * var(--d))) skewX(-30deg); } }
+  }
+}
+.vr-light {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(-1 * var(--rise));
+  width: 100%;
+  height: calc(100% + var(--rise));
+  max-width: none;
+  border-radius: 0 0 calc(32 * var(--d)) calc(32 * var(--d));
+  pointer-events: none;
+}
+.vr-light[hidden] { display: none; }
+/* (where a browser cannot draw it, a photograph of it) */
+.vr.is-still::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(-1 * var(--rise));
+  width: 100%;
+  aspect-ratio: 1710 / 960;
+  background: url(../assets/case/vicino/results/light.webp) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.vr.is-still .vr-glass { display: none; }
+/* where the glass's middle meets the card, how big it is, and (read from
+   here, for the light) the page's own colour */
+.vr-spot { position: absolute; left: calc(100% - var(--in) - var(--r)); top: calc(56 * var(--d)); width: var(--r); height: 0; background: var(--bg); visibility: hidden; }
+/* the part of it a hand can take */
+.vr-glass {
+  position: absolute;
+  z-index: 3;
+  left: calc(100% - var(--in) - var(--r));
+  top: calc(56 * var(--d));
+  width: calc(2 * var(--r));
+  height: calc(2.1 * var(--r));
+  translate: -50% -60%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.vr-glass.is-held { cursor: grabbing; }
+#results .cs-chapter-rule { background: linear-gradient(90deg, #8bd6d9, #9b9cf1 52%, #ffb366); }
+
+/* ---- the words ---- */
+.vr-text { position: relative; z-index: 2; padding: calc(28 * var(--d)) 0 calc(12 * var(--d)); }
+.vr-tabs {
+  position: relative;
+  display: flex;
+  width: max-content;
+  margin-left: calc(var(--in) - 18 * var(--d));
+  padding: calc(4 * var(--d));
+  border-radius: calc(15 * var(--d));
+  background: rgb(15 23 42 / 0.045);
+  box-shadow: inset 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(15 23 42 / 0.08), 0 calc(1 * var(--d)) 0 #fff;
+}
+.vr-tabs::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(4 * var(--d));
+  bottom: calc(4 * var(--d));
+  width: var(--w, 0);
+  border-radius: calc(11.5 * var(--d));
+  background: linear-gradient(#fff, #fbfcfd);
+  box-shadow: 0 0 0 0.5px rgb(15 23 42 / 0.10), 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(15 23 42 / 0.10), 0 calc(6 * var(--d)) calc(12 * var(--d)) calc(-4 * var(--d)) rgb(15 23 42 / 0.18);
+  translate: var(--l, 0) 0;
+}
+.vr.is-set .vr-tabs::before { transition: translate 0.45s var(--spring-snap), width 0.45s var(--spring-snap); }
+.ds .vr-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--d));
+  height: calc(36 * var(--d));
+  padding: 0 calc(15 * var(--d)) 0 calc(13 * var(--d));
+  border-radius: calc(11.5 * var(--d));
+  font: 550 max(13px, calc(14.5 * var(--d))) / 1 var(--font);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  color: #636a76;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds .vr-tabs button:hover, .ds .vr-tabs button[aria-selected='true'] { color: #1d1d1f; }
+/* each has its port, in the colour the glass gives it */
+.vr-tabs i { flex: none; width: calc(7 * var(--d)); height: calc(16 * var(--d)); border-radius: 99px; background: var(--p); opacity: 0.6; transition: opacity 0.2s ease; }
+.vr-tabs [aria-selected='true'] i { opacity: 1; }
+.vr-tabs [data-of='canvas'] { --p: #62d3d9; }
+.vr-tabs [data-of='system'] { --p: #9a92ff; }
+.vr-tabs [data-of='pulse'] { --p: #ffaa58; }
+.vr-tabs [data-of='all'] { --p: linear-gradient(#62d3d9, #9a92ff 50%, #ffaa58); }
+
+.vr-pages { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: calc(34 * var(--d)); }
+.vr-page { grid-area: 1 / 1; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-width: 0; padding: 0 var(--in); visibility: hidden; }
+.vr-page.is-on { visibility: visible; }
+/* on one side of the beam's line it is one tab's words, and on the other the
+   next's */
+.vr-page.is-old { -webkit-mask-image: conic-gradient(at var(--gx) var(--gy), #000 calc(var(--cut) - 2.4deg), transparent calc(var(--cut) + 2.4deg)); mask-image: conic-gradient(at var(--gx) var(--gy), #000 calc(var(--cut) - 2.4deg), transparent calc(var(--cut) + 2.4deg)); }
+.vr-page.is-new { -webkit-mask-image: conic-gradient(at var(--gx) var(--gy), transparent calc(var(--cut) - 2.4deg), #000 calc(var(--cut) + 2.4deg)); mask-image: conic-gradient(at var(--gx) var(--gy), transparent calc(var(--cut) - 2.4deg), #000 calc(var(--cut) + 2.4deg)); }
+.vr-page.is-canvas { --g: #0c7f88; --p: #17b3bd; }
+.vr-page.is-system { --g: #5046d8; --p: #7468ff; }
+.vr-page.is-pulse { --g: #b2560b; --p: #f0862a; }
+.vr-page.is-all { --g: #5046d8; }
+
+.vr-say {
+  max-width: calc(590 * var(--d));
+  font: 500 calc(31 * var(--d)) / 1.2 var(--font);
+  letter-spacing: -0.03em;
+  color: #1d1d1f;
+  text-wrap: balance;
+}
+.vr-rows { display: grid; align-content: start; gap: calc(24 * var(--d)); margin-top: calc(34 * var(--d)); }
+.vr-rows > section { display: grid; grid-template-columns: calc(168 * var(--d)) minmax(0, 1fr); column-gap: calc(24 * var(--d)); align-items: baseline; }
+.vr-rows h3 { font: 600 max(14px, calc(15 * var(--d))) / 1.5 var(--font); letter-spacing: -0.012em; color: #1d1d1f; }
+.vr-rows p { font: 400 max(15px, calc(16.4 * var(--d))) / 1.58 var(--font); letter-spacing: -0.009em; color: #43464c; text-wrap: pretty; }
+.vr-nb { white-space: nowrap; }
+
+/* ---- the numbers: a tray cut into the foot of the card, as the tabs' track
+   is cut into its head, as round as the card less the margin it stands in.
+   Under each number is what it counts, all of it: the fourteen icons, the
+   five colours, every token there is. A little of the tab's own light has
+   got into it ---- */
+.vr-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(48 * var(--d));
+  margin: calc(34 * var(--d)) calc(12 * var(--d) - var(--in)) 0;
+  padding: calc(20 * var(--d)) calc(var(--in) - 12 * var(--d)) calc(22 * var(--d));
+  border-radius: calc(20 * var(--d));
+  background:
+    radial-gradient(70% 150% at 100% 0, color-mix(in srgb, var(--p) 11%, transparent), transparent 74%),
+    linear-gradient(rgb(15 23 42 / 0.042), rgb(15 23 42 / 0.026));
+  box-shadow: inset 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(15 23 42 / 0.08), inset 0 0 0 0.5px rgb(15 23 42 / 0.03), 0 calc(1 * var(--d)) 0 #fff;
+}
+.vr-tray > div { position: relative; display: grid; grid-template: auto calc(20 * var(--d)) / auto minmax(0, 1fr); column-gap: calc(11 * var(--d)); row-gap: calc(13 * var(--d)); align-items: center; min-width: 0; }
+.vr-tray > div + div::before { content: ''; position: absolute; left: calc(-24 * var(--d)); top: calc(2 * var(--d)); bottom: 0; width: 1px; background: linear-gradient(transparent, rgb(15 23 42 / 0.13) 22% 78%, transparent); }
+.vr-tray dd { display: contents; }
+.vr-tray b {
+  grid-area: 1 / 1;
+  font: 350 calc(46 * var(--d)) / 1 var(--font);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0.04em;
+  color: var(--g);
+}
+.vr-tray b small { font-size: 0.58em; font-weight: 400; letter-spacing: 0; margin-left: 0.1em; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .vr-tray b { background: linear-gradient(118deg, var(--g) 26%, color-mix(in srgb, var(--p) 78%, var(--g)) 52%, var(--g) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+.vr-tray dt { grid-area: 1 / 2; font: 450 max(12.5px, calc(13.4 * var(--d))) / 1.32 var(--font); letter-spacing: -0.008em; color: #575c66; text-wrap: balance; }
+.vr-marks { grid-area: 2 / 1 / auto / span 2; display: flex; align-items: center; justify-content: space-between; min-width: 0; height: 100%; color: var(--g); }
+.vr-marks svg { display: block; }
+.is-icons svg { width: calc(13 * var(--d)); height: calc(13 * var(--d)); stroke-width: 1.9; opacity: 0.8; }
+.is-media { gap: calc(5 * var(--d)); }
+.is-media i { flex: 1; height: calc(9 * var(--d)); border-radius: 99px; background: var(--c); box-shadow: 0 0 0 calc(1.4 * var(--d)) #fff, 0 0 0 calc(1.4 * var(--d) + 0.6px) rgb(15 23 42 / 0.09); }
+/* (a pile of other people's apps, any number of them, and the one they go into) */
+.is-apps > span { display: flex; }
+.is-apps img { flex: none; width: calc(20 * var(--d)); height: calc(20 * var(--d)); filter: drop-shadow(0 calc(1 * var(--d)) calc(1.4 * var(--d)) rgb(15 23 42 / 0.2)); }
+.is-apps > span img + img { margin-left: calc(-3.2 * var(--d)); }
+.is-apps > i { position: relative; flex: 1; height: calc(2 * var(--d)); margin: 0 calc(7 * var(--d)); border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--p) 12%, transparent), var(--p)); }
+.is-apps > i::after { content: ''; position: absolute; right: calc(-2.5 * var(--d)); top: 50%; width: calc(5 * var(--d)); height: calc(11 * var(--d)); border-radius: 99px; background: var(--p); box-shadow: 0 0 0 calc(1.2 * var(--d)) #fff; translate: 0 -50%; }
+.is-apps > img { width: calc(25 * var(--d)); height: calc(25 * var(--d)); }
+.is-tokens img { display: block; box-sizing: border-box; width: calc(100% + 5 * var(--d)); max-width: none; height: auto; margin: 0 calc(-2.5 * var(--d)); padding: calc(2.5 * var(--d)); border-radius: calc(4.5 * var(--d)); background: #fff; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.10); }
+.is-boxes svg, .is-screens svg { width: 100%; height: auto; stroke: none; }
+.is-boxes rect { fill: var(--p); fill-opacity: 0.5; }
+.is-screens rect { fill: #fff; stroke: var(--p); stroke-width: 0.9; stroke-opacity: 0.8; }
+.is-file i { display: inline-flex; align-items: center; gap: calc(6 * var(--d)); height: calc(22 * var(--d)); padding: 0 calc(9 * var(--d)) 0 calc(6 * var(--d)); border-radius: calc(7 * var(--d)); background: #fff; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.12), 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(15 23 42 / 0.07); font: 500 max(11px, calc(11.6 * var(--d))) / 1 var(--font); letter-spacing: -0.005em; white-space: nowrap; color: #4b5059; }
+.is-file svg { width: calc(12 * var(--d)); height: calc(12 * var(--d)); stroke-width: 1.4; color: var(--g); }
+.is-pages { gap: calc(4 * var(--d)); }
+.is-pages i { flex: 1; height: calc(18 * var(--d)); border-radius: calc(3.4 * var(--d)); background: #fff url(../assets/case/vicino/results/pages.webp) calc(mod(var(--n), 4) * 100% / 3) calc(round(down, var(--n) / 4, 1) * 100%) / 400% 200%; box-shadow: 0 0 0 0.6px rgb(15 23 42 / 0.16), 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(15 23 42 / 0.1); }
+.is-whole i, .is-look i { flex: 1; height: calc(9 * var(--d)); border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--p) 62%, #fff), var(--p)); box-shadow: 0 0 0 calc(1.4 * var(--d)) #fff, 0 0 0 calc(1.4 * var(--d) + 0.6px) rgb(15 23 42 / 0.09); }
+.is-look i { background: linear-gradient(90deg, #8bd6d9, #9b9cf1 50%, #ffb366); }
+.is-kinds, .is-months { gap: calc(5 * var(--d)); }
+.is-kinds i, .is-months i { flex: 1; display: grid; place-items: center; height: calc(21 * var(--d)); border-radius: calc(7 * var(--d)); background: color-mix(in srgb, var(--p) 20%, #fff); color: var(--g); box-shadow: 0 0 0 0.6px color-mix(in srgb, var(--g) 22%, transparent); }
+.is-kinds .is-canvas { --g: #0c7f88; --p: #17b3bd; }
+.is-kinds .is-system { --g: #5046d8; --p: #7468ff; }
+.is-kinds .is-pulse { --g: #b2560b; --p: #f0862a; }
+.is-kinds svg { width: calc(13 * var(--d)); height: calc(13 * var(--d)); stroke-width: 1.7; }
+.is-months i { font: 550 max(11px, calc(11.4 * var(--d))) / 1 var(--font); }
+.vr-page.is-all { --p: #7468ff; }
+.vr-page.is-all .vr-tray > :nth-child(1) { --g: #0c7f88; --p: #17b3bd; }
+.vr-page.is-all .vr-tray > :nth-child(3) { --g: #b2560b; --p: #f0862a; }
+
+/* ---- a narrow lane: the glass is smaller and stands higher, so the tabs
+   can have the card's whole width under it, and a paragraph's name goes
+   over it ---- */
+@container lane (max-width: 659px) {
+  .vr { --r: calc(24 * var(--d)); --in: calc(24 * var(--d)); }
+  .vr-light { border-radius: 0 0 calc(28 * var(--d)) calc(28 * var(--d)); }
+  .vr-plate { border-radius: calc(28 * var(--d)); }
+  .vr.is-still::before { aspect-ratio: 1050 / 640; background-image: url(../assets/case/vicino/results/light-tall.webp); }
+  .vr-spot, .vr-glass { top: calc(3 * var(--d)); }
+  .vr-text { padding: calc(34 * var(--d)) 0 calc(10 * var(--d)); }
+  .vr-tabs { width: auto; justify-content: space-between; margin: 0 calc(12 * var(--d)); border-radius: calc(16 * var(--d)); }
+  .ds .vr-tabs button { flex: 1 1 auto; justify-content: center; height: calc(40 * var(--d)); padding: 0 calc(7 * var(--d)); font-size: max(12.5px, calc(13.6 * var(--d))); letter-spacing: -0.02em; }
+  .vr-tabs i { display: none; }
+  .vr-pages { margin-top: calc(26 * var(--d)); }
+  .vr-say { font-size: calc(25.5 * var(--d)); line-height: 1.2; }
+  .vr-rows { gap: calc(22 * var(--d)); margin-top: calc(26 * var(--d)); }
+  .vr-rows > section { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--d)); }
+  .vr-rows h3 { font-size: max(14px, calc(15 * var(--d))); }
+  .vr-rows p { font-size: clamp(15px, calc(16 * var(--d)), 17px); line-height: 1.52; text-wrap: wrap; }
+  /* (the numbers one under another, each with its own line of what it counts) */
+  .vr-tray { grid-template-columns: minmax(0, 1fr); row-gap: calc(29 * var(--d)); margin: calc(28 * var(--d)) calc(10 * var(--d) - var(--in)) 0; padding: calc(18 * var(--d)) calc(14 * var(--d)) calc(18 * var(--d)); border-radius: calc(18 * var(--d)); }
+  .vr-tray > div { grid-template: auto calc(20 * var(--d)) / calc(88 * var(--d)) minmax(0, 1fr); column-gap: calc(12 * var(--d)); row-gap: calc(6 * var(--d)); }
+  .vr-tray > div + div::before { left: 0; right: 0; top: calc(-15 * var(--d)); bottom: auto; width: auto; height: 1px; --way: 90deg; background: linear-gradient(90deg, transparent, rgb(15 23 42 / 0.12) 14% 86%, transparent); }
+  .vr-tray b { grid-area: 1 / 1 / span 2; justify-self: start; font-size: calc(36 * var(--d)); }
+  .vr-tray dt { font-size: max(13px, calc(14 * var(--d))); }
+  .vr-tray dt br { display: none; }
+  .vr-marks { grid-area: 2 / 2; }
+  .is-icons svg { width: calc(14 * var(--d)); height: calc(14 * var(--d)); }
+  .vr-plate::before { left: calc(60 * var(--d)); width: calc(120 * var(--d)); }
+  .vr-plate::after { left: calc(200 * var(--d)); width: calc(38 * var(--d)); }
+}
+@container lane (min-width: 520px) and (max-width: 659px) {
+  .vr-tabs { width: max-content; }
+  .ds .vr-tabs button { padding: 0 calc(14 * var(--d)); }
+  .vr-tabs i { display: block; }
+}
+
+/* ---- the page in the dark: the card is a dark polish, and the light on it
+   is all there is ---- */
+html[data-theme='ink'] {
+  & .vr { color: #f1f1f3; }
+  & .vr-plate { background: #1f2023 linear-gradient(#232427, #1c1d20); box-shadow: inset 0 calc(1 * var(--d)) 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(255 255 255 / 0.09), 0 calc(34 * var(--d)) calc(70 * var(--d)) calc(-34 * var(--d)) rgb(0 0 0 / 0.7); }
+  & .vr-plate::before, & .vr-plate::after { background: linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012)); }
+  & .vr-tabs { background: rgb(0 0 0 / 0.28); box-shadow: inset 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(0 0 0 / 0.4), 0 calc(1 * var(--d)) 0 rgb(255 255 255 / 0.05); }
+  & .vr-tabs::before { background: linear-gradient(#3d3e43, #35363a); box-shadow: inset 0 calc(1 * var(--d)) 0 rgb(255 255 255 / 0.1), 0 calc(4 * var(--d)) calc(10 * var(--d)) calc(-3 * var(--d)) rgb(0 0 0 / 0.6); }
+  & .ds.vr .vr-tabs button { color: #a4a7ae; }
+  & .ds.vr .vr-tabs button:hover, & .ds.vr .vr-tabs button[aria-selected='true'] { color: #fff; }
+  & .vr-page.is-canvas { --g: #7fe0e5; --p: #6fe9ef; }
+  & .vr-page.is-system { --g: #b4adff; --p: #aca4ff; }
+  & .vr-page.is-pulse { --g: #ffbd80; --p: #ffb46b; }
+  & .vr-page.is-all { --g: #b4adff; }
+  & .vr-page.is-all .vr-tray > :nth-child(1), & .is-kinds .is-canvas { --g: #7fe0e5; --p: #6fe9ef; }
+  & .is-kinds .is-system { --g: #b4adff; --p: #aca4ff; }
+  & .vr-page.is-all .vr-tray > :nth-child(3), & .is-kinds .is-pulse { --g: #ffbd80; --p: #ffb46b; }
+  & .vr-say { color: #f4f4f6; }
+  & .vr-rows h3 { color: #f1f1f3; }
+  & .vr-rows p { color: #bfc2c8; }
+  & .vr-tray { background: radial-gradient(70% 150% at 100% 0, color-mix(in srgb, var(--p) 10%, transparent), transparent 74%), linear-gradient(rgb(0 0 0 / 0.30), rgb(0 0 0 / 0.22)); box-shadow: inset 0 calc(1 * var(--d)) calc(2 * var(--d)) rgb(0 0 0 / 0.45), 0 calc(1 * var(--d)) 0 rgb(255 255 255 / 0.05); }
+  & .vr-tray > div + div::before { background: linear-gradient(var(--way, 180deg), transparent, rgb(255 255 255 / 0.14) 22% 78%, transparent); }
+  & .vr-tray b { background-image: linear-gradient(118deg, var(--g) 26%, color-mix(in srgb, var(--g) 45%, #fff) 52%, var(--g) 80%); }
+  & .vr-tray dt { color: #a4a7ae; }
+  & .is-media i, & .is-whole i, & .is-look i { box-shadow: 0 0 0 calc(1.4 * var(--d)) #17181a, 0 0 0 calc(1.4 * var(--d) + 0.6px) rgb(255 255 255 / 0.16); }
+  & .is-screens rect { fill: #17181a; }
+  & .is-apps > img { filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.7)); }
+  & .is-apps > i::after { box-shadow: 0 0 0 calc(1.2 * var(--d)) #17181a; }
+  & .is-tokens img { background: #2b2c30; box-shadow: 0 0 0 0.6px rgb(255 255 255 / 0.14); }
+  & .is-file i { background: #303136; color: #d6d8dd; box-shadow: 0 0 0 0.6px rgb(255 255 255 / 0.14); }
+  & .is-kinds i, & .is-months i { background: color-mix(in srgb, var(--p) 17%, #1c1d20); }
+}

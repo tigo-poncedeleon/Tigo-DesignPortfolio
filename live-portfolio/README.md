@@ -467,15 +467,29 @@ them saying where they go.
     laid out again: Figma's inspector is a sheet at the bottom, and the
     editor has the project over the file and opens one folder at a time
     (`css/vicino-system.css`, `js/vicino-system.js`, linked from
-    `vicino.html` alone). The results are the
-    story's own run: the three things made as three nodes on Canvas's ground,
-    wired one into the next, each holding what it came to (one number
-    large, the things it counts drawn small, two more numbers at its
-    foot). As the board comes into view it runs left to right, each node
-    filling, rolling its number and earning its check before its wire
-    carries the run on; stacked on a phone, the wires loop down the margin.
-    Each node is a way back up to where it was made (`[data-shipped]` in
-    `js/case.js`).
+    `vicino.html` alone). The results are one
+    polished card of words. The example's own prism splits one white beam, so
+    a small six-sided glass stands in the card's upper right corner, in line
+    with the tabs. Four tabs hold the writing: one for each thing that shipped
+    (what it was, the decision that made it, what it taught) and one that
+    looks back on all of them. At the foot of each is a tray of three numbers,
+    each over the things it counts: `tokens.svg` is all 356 tokens in their
+    own colours, and `pages.webp` is Pulse's eight pages. (Canvas's
+    app icons are examples going into one, and not a count.) A tab
+    turns the glass by a sixth; its beam swings round and the words
+    change along the line it points down, by a conic mask at the beam's angle.
+    The light itself stops short of the nearest words, which are measured. The
+    glass can also be turned by hand, and the words go with it. The light is
+    one fragment shader on a clear canvas between the card and its words
+    (`js/vicino-light.js`): the beams, a ray followed through the glass and
+    its three coated planes, and the glass again, upside down in the card's
+    polish. It is turned down while the card is read and up while the glass
+    turns. It is drawn only while something moves, and a browser with no
+    WebGL 2 gets a picture of it at rest (`light.webp`, `light-tall.webp`,
+    which must be taken again if the glass changes). All four pictures are in
+    `assets/case/vicino/results/`. The numbers are counted from the source:
+    `vicino-ds/components` for the 356 and the 62
+    (`css/vicino-results.css`, `js/vicino-results.js`).
   - Next Level's interview answers as the chat does, after a beat. The
     nine versions of the mark are kept as a design tool keeps them, with
     Sebastien's two notes where he left them; the badge that shipped is

@@ -117,8 +117,12 @@ const SYSTEM_PROMPT =
   "of its team (not alone) he helped build Canvas, its node editor, from the " +
   "ground up: an infinite canvas " +
   "that turns a marketing brief into a workflow you can see, where every AI tool " +
-  "(text, image, video, 3D, audio) is a node you wire to the next, built by hand " +
-  "or planned and built for you by Vicino's AI Copilot. He worked in Figma and in " +
+  "(text, image, video, 3D, audio) is a node you wire to the next. It puts the " +
+  "whole creative workflow in one app, instead of a different product for every " +
+  "step. User testing showed that at scale, adding dozens of nodes by hand was " +
+  "too slow and laborious, so the team added an autonomous AI agent, Vicino's AI " +
+  "Copilot: you describe what you want, it places the nodes and wires them " +
+  "together, and you check the board and run it. He worked in Figma and in " +
   "React 19 with xyflow, building front-end components that bridged the designs " +
   "and production code. With his colleagues he then built the design system " +
   "behind Pulse, Vicino's live brand brief, reading its rules off Canvas into " +
@@ -137,7 +141,8 @@ const SYSTEM_PROMPT =
   "with a story; the mark that shipped is a bold blue badge that still reads at " +
   "the size of a browser tab. That case study is at tigoponcedeleon.com/nextlevel " +
   "(Bluejay has taken its place on the Work page). PantryPal's interviews and " +
-  "usability tests are all the user research these notes know of.\n\n" +
+  "usability tests, and the user testing of Vicino's Canvas, are all the user " +
+  "research these notes know of; they have no numbers for Vicino's.\n\n" +
   "SKILLS: Figma, prototyping, and Adobe Creative Cloud for design; Swift and " +
   "SwiftUI, React, HTML/CSS/JS, Python, C#, Git, and Xcode for code; user " +
   "research, wireframing, interaction design, design systems, MVP scoping, and " +
