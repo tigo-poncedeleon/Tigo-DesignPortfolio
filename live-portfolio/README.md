@@ -411,7 +411,7 @@ them saying where they go.
     ways to build play out as they come into view. The Design
     System chapter shows how Canvas's look became Pulse's, in four
     plates one under another, each a card with its words cut into tinted
-    paper, in Marcellus, and its own tool under them. Beside the chapter's name a node of
+    paper, in the site's own face, and its own tool under them. Beside the chapter's name a node of
     Canvas is taken apart into the six things decided about it, and closes
     under a pointer. The first plate has the board of `canvas.html`, its
     nodes and its stylesheet
