@@ -1,13 +1,17 @@
-// intro.js — a way into Home, before the entrance: one of a few, picked at
-// random for each visit, so coming back is not the same film twice. A laptop
-// has five of its own, which are here:
+// intro.js — a way into Home, before the entrance. A laptop has one:
+//
+//   Chorus   carets peel off the composer's and open into hello in eight
+//            languages, each in lettering of its own, which lock into one
+//            block; then they stream back into it (js/intro-chorus.js)
+//
+// Four more took turns with it, one at random to a visit, until Chorus was
+// chosen to stand alone. They are resting here, not gone: a visitor never
+// gets one, ?intro= still does, and a name added to LIVE, further down, is
+// all it takes to bring one back.
 //
 //   Typed    a line typed in the middle of the page, a slip on "design"
 //            caught and fixed, then a pointer in from the right edge that
 //            selects it all and deletes it; the caret curves down home
-//   Chorus   carets peel off the composer's and open into hello in eight
-//            languages, each in lettering of its own, which lock into one
-//            block; then they stream back into it (js/intro-chorus.js)
 //   Blocks   carets peel off the same way, and open blocks of nine pastels,
 //            most with a drawing instead of a word; each block folds back
 //            into its caret
@@ -22,8 +26,9 @@
 // explorations/landing-intros.html, and the numbers here are those.
 //
 // A phone has three, Unfold, Autocorrect and Toss, made for its own shape
-// and for thumbs. They are in js/intro-phone.js, and are chosen and played
-// from here.
+// and for thumbs, and picked at random for each visit, so coming back is not
+// the same film twice. They are in js/intro-phone.js, and are chosen and
+// played from here.
 //
 // Only where they were made for: Home, opened fresh at the top (not a
 // reload's restored conversation, nor a way back from a case study), on a
@@ -957,6 +962,9 @@ const IDEAS = [
 /* ---- which, and whether ---- */
 const names = (ideas) => ideas.map((idea) => idea.title.toLowerCase());
 const NAMES = names(IDEAS), PHONES = names(PHONE);
+// The laptop's that a visitor may get. The rest of IDEAS only play when asked
+// for by name; put a name here and it takes its turn again.
+const LIVE = ['chorus'];
 // as narrow as a phone, which is all one asked for by name needs; and a
 // phone itself, held upright, with the room for a keyboard on its glass
 const NARROW = '(max-width: 600px)';
@@ -988,10 +996,12 @@ function choose() {
   const nav = performance.getEntriesByType('navigation')[0];
   if (nav && nav.type === 'back_forward') return no('back or forward');
   try { if (nav?.type !== 'reload' && document.referrer && new URL(document.referrer).origin === location.origin) return no('came from another page of the site'); } catch { /* no referrer */ }
-  // any of them, but not the one this browser saw last time
+  // any of them, but not the one this browser saw last time, unless it is the
+  // only one there is
   let last = null;
   try { last = localStorage.getItem('intro.last'); } catch { /* private mode */ }
-  const pool = (phone ? PHONES : NAMES).filter((n) => n !== last);
+  const all = phone ? PHONES : LIVE;
+  const pool = all.length > 1 ? all.filter((n) => n !== last) : all;
   const pick = pool[Math.floor(Math.random() * pool.length)];
   try { localStorage.setItem('intro.last', pick); } catch { /* private mode */ }
   return pick;
