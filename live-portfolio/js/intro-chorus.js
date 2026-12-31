@@ -23,9 +23,17 @@ import { C, bezier, clamp, seeded, lerp, seg, inOut, soft, settle, popped, rgb, 
 export function chorus(stage, el) {
   const { ctx: page, W, Ht } = sheet(stage), caret = seat(el), S = Math.min(W / 1440, Ht / 900), mid = { x: W / 2, y: Ht * 0.49 };
   let ctx = page; // what is being drawn on
-  const GO = 320, FLY = 560, OPEN = 960, LOCK = 1880, SHUT = 2360, CLOSE = 310;
+  const GO = 320, FLY = 560, OPEN = 960, LOCK = 2000, SHUT = 2360, CLOSE = 310;
   const INK = rgb(C.ink), paint = (a, b, p) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(' ')})`;
-  const nums = (s) => s.split(' ').map(Number), heft = bezier(0.5, 0, 0.3, 1);
+  const nums = (s) => s.split(' ').map(Number);
+  // A word slides out of its stroke and swells to its full weight as one move.
+  // The swelling begins while the letters are still on their way, is spread
+  // over all the time there is, and dies away into the block. It came late once
+  // and most of it at once, after the letters had all but stopped, and that
+  // was a second push. The slide eases away from the stroke, slows all
+  // the way in, and has no bounce in it, for the same reason: a letter going
+  // back a little as it swells is a stumble.
+  const heft = bezier(0.33, 0, 0.45, 1), pull = (a) => 1 - (1 + a + a * a / 2) * Math.exp(-a), glide = (t) => pull(clamp(t / 640) * 13) / pull(13);
 
   // an outline part of the way from its lightest to its heaviest
   const trace = (go, a, b, w, only) => {
@@ -53,8 +61,8 @@ export function chorus(stage, el) {
       ctx.save(); ctx.beginPath();
       const m = cx - side * q.hair; ctx.moveTo(m + lean * 2000, -2000); ctx.lineTo(m - lean * 1000, 1000); ctx.lineTo(cx + side * 9000, 1000); ctx.lineTo(cx + side * 9000, -2000); ctx.clip();
       for (let i = side < 0 ? 0 : q.at; side < 0 ? i <= q.at : i < L; i++) {
-        const p = settle(t - (side < 0 ? i : L - 1 - i) * q.lag, 640);
-        ctx.save(); ctx.translate(-side * (far + 20) * (1 - (i === q.at || !q.lag ? Math.min(1, p) : p)), 0); ctx.fill(paths[i]); ctx.restore();
+        const p = glide(t - (side < 0 ? i : L - 1 - i) * q.lag);
+        ctx.save(); ctx.translate(-side * (far + 20) * (1 - p), 0); ctx.fill(paths[i]); ctx.restore();
       }
       ctx.restore();
     }
@@ -169,12 +177,12 @@ export function chorus(stage, el) {
         ctx.fillStyle = paint(INK, q.rgb, soft(seg(f.p, 0.12, 0.45)));
         slab(f.x, f.y, f.w, f.h, f.lean);
       } else if (t < q.back) {
-        const whole = LOCK - q.on, o = t < q.shut ? t - q.on : (whole + 120) * (1 - Math.pow(seg(t, q.shut, CLOSE), 1.6)), w = heft(seg(o, 140, whole - 140));
+        const whole = LOCK - q.on, o = t < q.shut ? t - q.on : whole * (1 - Math.pow(seg(t, q.shut, CLOSE), 1.6)), w = heft(seg(o, 60, whole - 60));
         ctx.save();
         // some open a moment before their stroke has quite landed, and the word
         // goes the rest of the way with it, so that nothing jumps
         if (t < q.go0 + 110 + FLY) { const f = flight(q, t); ctx.translate(f.x, f.y); ctx.transform(1, 0, b.lean - f.lean, f.h / b.h, 0, 0); ctx.translate(-b.x, -b.y); }
-        q.set(w); ctx.fillStyle = q.ink; q.by(q, t < q.shut ? o : Math.min(o, whole + 120), w); ctx.restore();
+        q.set(w); ctx.fillStyle = q.ink; q.by(q, o, w); ctx.restore();
       } else {
         const p = (t - q.back) / (q.home - q.back), g = settle(t - q.back, 420);
         ctx.fillStyle = paint(q.rgb, INK, soft(seg(p, 0.4, 0.4)));
