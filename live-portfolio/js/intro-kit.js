@@ -68,7 +68,7 @@ export const seg = (t, a, d) => clamp((t - a) / d);
 export const inOut = bezier(0.65, 0, 0.35, 1), soft = bezier(0.4, 0, 0.2, 1);
 // the site's springs by the millisecond
 const timed = (s) => { const f = curve(s); return (ms, d = s.duration) => f(ms / d); };
-export const settle = timed(SITE.settle), popped = timed(SITE.pop);
+export const popped = timed(SITE.pop);
 export const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 
 // where a thing sits on the screen's own pixels, which is where the browser
