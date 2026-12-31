@@ -21,8 +21,9 @@ import { C, bezier, clamp, seeded, lerp, seg, inOut, soft, settle, popped, rgb, 
 // Lays Chorus out on the stage, to land on the page's own caret. Returns what
 // draws it at a time, and when the first and the last of the eight are home.
 export function chorus(stage, el) {
-  const { ctx, W, Ht } = sheet(stage), caret = seat(el), S = Math.min(W / 1440, Ht / 900), mid = { x: W / 2, y: Ht * 0.49 };
-  const GO = 320, FLY = 560, OPEN = 960, LOCK = 1880, SHUT = 2360, CLOSE = 340;
+  const { ctx: page, W, Ht } = sheet(stage), caret = seat(el), S = Math.min(W / 1440, Ht / 900), mid = { x: W / 2, y: Ht * 0.49 };
+  let ctx = page; // what is being drawn on
+  const GO = 320, FLY = 560, OPEN = 960, LOCK = 1880, SHUT = 2360, CLOSE = 310;
   const INK = rgb(C.ink), paint = (a, b, p) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(' ')})`;
   const nums = (s) => s.split(' ').map(Number), heft = bezier(0.5, 0, 0.3, 1);
 
@@ -82,7 +83,7 @@ export function chorus(stage, el) {
     pad.lineCap = pad.lineJoin = 'round'; pad.strokeStyle = '#000';
     for (const s of TRACKS) {
       let left = s.long * inOut(seg(t, s.at, s.takes)); if (left <= 0) continue;
-      pad.lineWidth = s.r * 2; pad.beginPath(); pad.moveTo(...s.pts[0]);
+      pad.lineWidth = s.r * 2 * soft(seg(t, s.at, 60)); pad.beginPath(); pad.moveTo(...s.pts[0]);
       for (let i = 1; i < s.pts.length && left > 0; i++) { const [x0, y0] = s.pts[i - 1], [x1, y1] = s.pts[i], d = Math.hypot(x1 - x0, y1 - y0), p = Math.min(1, left / d); pad.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); left -= d; }
       pad.stroke();
     }
@@ -108,7 +109,7 @@ export function chorus(stage, el) {
   const swell = (q, t) => {
     const p = settle(t, 520), n = settle(t - 60, 480), [a, b] = q.go;
     ctx.save(); ctx.beginPath(); ctx.rect(618, -900, 600, 1000); ctx.clip(); ctx.translate(-280 * (1 - n), 0); ctx.fill(trace(a.go, a.a, null, 1, [0])); ctx.restore();
-    const s = q.thin.map((v, i) => lerp(v, q.full[i], p)); bar(s, Math.min((s[1] - s[0]) / 2, 98.5));
+    const s = q.thin.map((v, i) => lerp(v, q.full[i], p)); bar(s, Math.min((s[1] - s[0]) / 2, 98.5) * soft(seg(t, 0, 80)));
     for (const [g, part, x, y, at] of PIECES) {
       const f = (popped(t - at, 640) + settle(t - at, 640)) / 2; if (f <= 0) continue;
       ctx.save(); ctx.translate(x, y); ctx.scale(f, f); ctx.translate(-x, -y); ctx.fill(trace(q.go[g].go, q.go[g].a, null, 1, part)); ctx.restore();
@@ -141,7 +142,7 @@ export function chorus(stage, el) {
     return q;
   });
   const near = [...cast].sort((a, b) => a.far - b.far), big = cast[0].bar;
-  near.forEach((q, i) => { q.go0 = GO + i * 28; q.shut = SHUT + i * 20; q.back = q.shut + CLOSE - 30; q.home = q.back + 520; });
+  near.forEach((q, i) => { q.go0 = GO + i * 28; q.shut = SHUT + i * 20; q.back = q.shut + CLOSE; q.home = q.back + 520; });
   [...cast].sort((a, b) => Math.abs(a.bar.x - big.x) - Math.abs(b.bar.x - big.x)).forEach((q, i) => { q.on = OPEN + i * 24; });
   const last = near[7].home, first = near[0].home, gone = near[7].go0;
 
@@ -149,21 +150,31 @@ export function chorus(stage, el) {
   const upX = bezier(0.5, 0, 0.18, 1), upY = bezier(0.28, 0.1, 0.12, 1), inX = bezier(0.55, 0, 0.16, 1), inY = bezier(0.4, 0, 0.1, 1);
   const slab = (x, y, w, hh, lean) => { ctx.beginPath(); ctx.moveTo(x - w / 2 - lean * hh / 2, y + hh / 2); ctx.lineTo(x + w / 2 - lean * hh / 2, y + hh / 2); ctx.lineTo(x + w / 2 + lean * hh / 2, y - hh / 2); ctx.lineTo(x - w / 2 + lean * hh / 2, y - hh / 2); ctx.fill(); };
 
-  const show = (t) => {
-    ctx.clearRect(0, 0, W, Ht);
-    if (t > last) return;
+  // out, up first and then across, and drawn out as it goes
+  const flight = (q, t) => {
+    const b = q.bar, p = (t - q.go0) / FLY, v = (upX(p + 0.02) - upX(p - 0.02)) * (b.x - cx) / 1000;
+    return {
+      p, x: lerp(cx, b.x, upX(p)), y: lerp(cy, b.y, upY(p)), w: lerp(caret.width, b.w, settle(t - q.go0 - 60, FLY)), h: lerp(caret.height, b.h, popped(t - q.go0 - 110, FLY)),
+      lean: lerp(0, b.lean, soft(p)) - Math.max(-0.5, Math.min(0.5, v)),
+    };
+  };
+
+  const film = (t) => {
     if ((t > 120 && t < gone) || t >= first) { ctx.globalAlpha = seg(t, 120, 60); ctx.fillStyle = C.ink; ctx.fillRect(caret.left, caret.top, caret.width, caret.height); ctx.globalAlpha = 1; }
     for (const q of cast) {
       const b = q.bar;
       if (t < q.go0 || t >= q.home) continue;
       if (t < q.on) {
-        // out, up first and then across, and drawn out as it goes
-        const p = (t - q.go0) / FLY, g = popped(t - q.go0 - 110, FLY), v = (upX(p + 0.02) - upX(p - 0.02)) * (b.x - cx) / 1000;
-        ctx.fillStyle = paint(INK, q.rgb, soft(seg(p, 0.12, 0.45)));
-        slab(lerp(cx, b.x, upX(p)), lerp(cy, b.y, upY(p)), lerp(caret.width, b.w, settle(t - q.go0 - 60, FLY)), lerp(caret.height, b.h, g), lerp(0, b.lean, soft(p)) - Math.max(-0.5, Math.min(0.5, v)));
+        const f = flight(q, t);
+        ctx.fillStyle = paint(INK, q.rgb, soft(seg(f.p, 0.12, 0.45)));
+        slab(f.x, f.y, f.w, f.h, f.lean);
       } else if (t < q.back) {
         const whole = LOCK - q.on, o = t < q.shut ? t - q.on : (whole + 120) * (1 - Math.pow(seg(t, q.shut, CLOSE), 1.6)), w = heft(seg(o, 140, whole - 140));
-        ctx.save(); q.set(w); ctx.fillStyle = q.ink; q.by(q, t < q.shut ? o : Math.min(o, whole + 120), w); ctx.restore();
+        ctx.save();
+        // some open a moment before their stroke has quite landed, and the word
+        // goes the rest of the way with it, so that nothing jumps
+        if (t < q.go0 + 110 + FLY) { const f = flight(q, t); ctx.translate(f.x, f.y); ctx.transform(1, 0, b.lean - f.lean, f.h / b.h, 0, 0); ctx.translate(-b.x, -b.y); }
+        q.set(w); ctx.fillStyle = q.ink; q.by(q, t < q.shut ? o : Math.min(o, whole + 120), w); ctx.restore();
       } else {
         const p = (t - q.back) / (q.home - q.back), g = settle(t - q.back, 420);
         ctx.fillStyle = paint(q.rgb, INK, soft(seg(p, 0.4, 0.4)));
@@ -171,8 +182,20 @@ export function chorus(stage, el) {
       }
     }
   };
-  // everything is drawn once before it starts, so nothing has to be made ready on the way
-  show(1300); show(0);
+  const show = (t) => { ctx.clearRect(0, 0, W, Ht); if (t <= last) film(t); };
+  // The graphics card makes itself ready for a kind of drawing the first time
+  // it is asked for one, which takes it most of a frame or more, and was a
+  // hitch just as the words opened. So a moment from each part of this is drawn
+  // before it starts, one over another, on a sheet that nobody sees. (They
+  // were drawn on the page's own and wiped off again, but what is wiped before
+  // it is shown, Chrome never draws.) Copying a corner of the sheet, a blank
+  // one, is what has it really drawn.
+  const spare = document.createElement('canvas');
+  spare.width = page.canvas.width; spare.height = page.canvas.height;
+  ctx = spare.getContext('2d'); ctx.setTransform(page.getTransform());
+  for (const t of [420, 980, 1010, 1060, 1110, 1170, 1230, 1300, 1420, 1600, 1950, 2600, 2720, 2900]) film(t);
+  page.drawImage(spare, 0, 0, 1, 1, 0, 0, 1, 1);
+  ctx = page; spare.width = spare.height = 0;
   return { show, first, last };
 }
 
