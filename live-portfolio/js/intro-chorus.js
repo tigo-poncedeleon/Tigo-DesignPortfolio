@@ -1,18 +1,17 @@
 // intro-chorus.js — Chorus, one of the laptop's landing intros (js/intro.js).
 //
 // The composer's caret splits into eight, and each flies up to be an
-// upright stroke in a hello. Before a stroke has quite landed it is already
-// opening: it divides into thin, narrow letters, which draw apart and swell
-// together until the eight are one block. The block crests, and goes back
-// the way it came, the letters into their strokes and the strokes home.
+// upright stroke in a hello. They stand there a moment, eight thin lines
+// and nothing else; then every one opens into its word, in lettering of its
+// own, the way that lettering is made: slid out from behind the stroke,
+// brushed, blown up, rippled, filled in a pixel at a time. They start as
+// hairlines and swell together until the eight are one block, hold, and
+// draw back into their strokes, and the strokes come home.
 //
-// It is all meant to move like water, so nothing in it waits for anything
-// else. A word is one number, how open it is, and every point of every
-// letter is placed from that number, in proportion to how far it is from the
-// stroke. It was made of parts before: letters that came out one behind the
-// other, and a way of opening for each lettering (brushed, blown up, rippled,
-// filled in by the pixel), each with turns of its own. However smooth the
-// parts were, they were seen to go in batches.
+// Each has its own way of opening and all of them have one pace: slow to
+// begin, slow to finish, and no stops between. Nothing in a word waits for
+// the thing before it to be done, and the closing is the opening run
+// backwards, not a snap.
 //
 // It was twelve words once, set about the page in the site's own type and
 // all typed. Scattered, they read as a word cloud; one block is a single
@@ -22,146 +21,194 @@
 // load and they are the same on every machine. Everything is drawn on one
 // canvas from the time alone.
 
-import { C, bezier, clamp, lerp, seg, soft, rgb, seat, sheet } from './intro-kit.js';
+import { C, bezier, clamp, seeded, lerp, seg, inOut, soft, settle, popped, rgb, seat, sheet } from './intro-kit.js';
 
 // Lays Chorus out on the stage, to land on the page's own caret. Returns what
 // draws it at a time, and when the first and the last of the eight are home.
 export function chorus(stage, el) {
   const { ctx: page, W, Ht } = sheet(stage), caret = seat(el), S = Math.min(W / 1440, Ht / 900), mid = { x: W / 2, y: Ht * 0.49 };
   let ctx = page; // what is being drawn on
-  // The first stroke leaves at GO and each of the others NEXT after it. It
-  // flies for FLY, and starts to open half way there, OPENS after it left. It
-  // is open after OPEN, starts to close at SHUT, before the last of the
-  // opening has died away, and sets off home LEAVE into that.
-  const GO = 300, NEXT = 24, FLY = 660, OPENS = 330, OPEN = 1320, SHUT = 1990, CLOSE = 880, LEAVE = 520, HOME = 640;
+  const GO = 320, FLY = 560, OPEN = 960, LOCK = 2020, SHUT = 2170, CLOSE = 560, OVER = 120;
   const INK = rgb(C.ink), paint = (a, b, p) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(' ')})`;
   const nums = (s) => s.split(' ').map(Number);
+  // A word slides out of its stroke and swells to its full weight as one move.
+  // The swelling begins while the letters are still on their way, is spread
+  // over all the time there is, and dies away into the block. It came late once
+  // and most of it at once, after the letters had all but stopped, and that
+  // was a second push. The slide eases away from the stroke, slows all
+  // the way in, and has no bounce in it, for the same reason: a letter going
+  // back a little as it swells is a stumble. The letters follow each other so
+  // closely that they leave together; further apart, they came in batches.
+  const heft = bezier(0.33, 0, 0.45, 1), pull = (a) => 1 - (1 + a + a * a / 2) * Math.exp(-a), glide = (t) => pull(clamp(t / 860) * 13) / pull(13);
+  // For what is made of many small parts, the brush's strokes and the pixels:
+  // paced is when each one's turn comes, given how much is done before it, so
+  // that the whole gathers speed once and loses it once. And ebb is how a word
+  // runs back through its opening as it closes.
+  const even = bezier(0.4, 0, 0.6, 1), paced = bezier(0, 0.28, 1, 0.72), ebb = bezier(0.28, 0.24, 0.72, 0.8);
 
-  // From rest to rest with no start or stop to be felt: its speed comes from
-  // nothing and goes to nothing, and so does its push. In is quicker to
-  // arrive than to settle; out is the same curve, near enough even.
-  const rest = (p) => p * p * p * (10 - 15 * p + 6 * p * p);
-  const open = (p) => rest(1 - Math.pow(1 - clamp(p), 1.35)), shut = (p) => rest(Math.pow(clamp(p), 1.1));
-  // a stretch of a word's opening, from a to z of it
-  const part = (u, a, z) => { const p = clamp((u - a) / (z - a)); return p * p * (3 - 2 * p); };
-
-  // One letter, part of the way out of its word's stroke. Its weight comes
-  // first, across and up and down separately; then each point is put where
-  // it has got to. What is inside the stroke goes with the stroke, and what
-  // is outside is as far from the stroke's edge as the word is spread.
-  const letter = ({ go, a, b }, { wx, wy, c, lean, h0, h, s, y0, y1 }) => {
-    const p = new Path2D(); let i = 0, x = 0, y = 0;
-    const next = () => {
-      x = a[i]; y = a[i + 1];
-      if (b) { x = b[i] + (x - b[i]) * wx; y = b[i + 1] + (y - b[i + 1]) * wy; }
-      i += 2;
-      const d = x - c + lean * y, out = Math.abs(d) - h0;
-      if (y < y0) y = y0 + (y - y0) * s; else if (y > y1) y = y1 + (y - y1) * s;
-      x = (out <= 0 ? d * h / h0 : Math.sign(d) * (h + out * s)) - lean * y;
-    };
-    for (const k of go) {
-      if (k === 'Z') { p.closePath(); continue; }
-      next();
-      if (k === 'M') p.moveTo(x, y); else if (k === 'L') p.lineTo(x, y);
-      else { const x1 = x, y1 = y; next(); p.quadraticCurveTo(x1, y1, x, y); }
+  // an outline part of the way from its lightest to its heaviest
+  const trace = (go, a, b, w, only) => {
+    const p = new Path2D(); let i = 0, n = -1;
+    const at = () => { const v = b ? b[i] + (a[i] - b[i]) * w : a[i]; i++; return v; };
+    for (const c of go) {
+      if (c === 'M') n++;
+      if (only && !only.includes(n)) { i += { M: 2, L: 2, Q: 4, C: 6, Z: 0 }[c]; continue; }
+      if (c === 'M') p.moveTo(at(), at()); else if (c === 'L') p.lineTo(at(), at()); else if (c === 'Q') p.quadraticCurveTo(at(), at(), at(), at());
+      else if (c === 'C') p.bezierCurveTo(at(), at(), at(), at(), at(), at()); else p.closePath();
     }
     return p;
   };
-  const bar = (x0, x1, y0, y1, r = 0) => { ctx.beginPath(); if (r > 0) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r); else ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill(); };
+  const span = (go, a) => { let x0 = 1e9, x1 = -1e9, i = 0; for (const c of go) { const k = { M: 1, L: 1, Q: 2, C: 3, Z: 0 }[c]; for (let j = 0; j < k; j++, i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); } } return [x0, x1]; };
+  const bar = ([x0, x1, y0, y1], r = 0) => { ctx.beginPath(); if (r) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r); else ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill(); };
 
-  // A word that is u open, its stroke `half` as wide to either side as it
-  // was before it began. It spreads ahead of its weight, so it is thin while
-  // it is narrow and at its heaviest only when it is all the way out.
-  const pour = (q, u, half) => {
-    const { lean = 0, thin, full, go } = q, s = 1 - Math.pow(1 - u, 1.5), w = Math.pow(u, 1.5), t0 = (thin[1] - thin[0]) / 2, f0 = (full[1] - full[0]) / 2;
-    // The stroke thins as the letters are drawn off it, and then they all
-    // gain weight as one. A letter squeezed this narrow can only be so heavy,
-    // and the stroke is no heavier than that, with no corner where the one
-    // rule takes over from the other; and the letters are given the weight
-    // that makes their stems the stroke's. Left at its own width it stood
-    // among them like a post.
-    const most = lerp(half, f0, w), can = f0 * s * (q.plump || 1), h = lerp(half, (can + most - Math.hypot(can - most, 0.25 * f0 * (1 - u))) / 2, part(u, 0, 0.09));
-    const wx = go[0].b ? clamp((h / Math.max(s, 0.001) - t0) / (f0 - t0)) : 1;
-    const at = { wx, wy: w, lean, h, s, h0: lerp(t0, f0, wx), c: lerp((thin[0] + thin[1]) / 2, (full[0] + full[1]) / 2, wx), y0: lerp(thin[2], full[2], w), y1: lerp(thin[3], full[3], w) };
-    for (const g of go) ctx.fill(letter(g, at));
-    const { y0, y1 } = at;
-    if (q.lines) {
-      // the L is four lines that were one, and its foot comes out of them
-      const k = part(u, 0, 0.09), z = h / at.h0;
-      q.lines.forEach((x, i) => bar(lerp(-half + half * i / 2, x * z, k), lerp(-half + half * (i + 1) / 2 + (i < 3 ? 1 : 0), (x + 35) * z, k), y0, y1));
-      for (const y of [-176, -105, -35]) bar(h, h + 281 * s, y, y + 35);
-      return;
+  // Slid out from behind its stroke, to both sides, the outermost letter
+  // first, and getting heavier all the while.
+  const slide = (q, t, w) => {
+    const { go, lean = 0 } = q, L = go.length, [a0, a1, a2, a3] = q.thin, [b0, b1, b2, b3] = q.full;
+    const s = [lerp(a0, b0, w), lerp(a1, b1, w), lerp(a2, b2, w), lerp(a3, b3, w)], cx = (s[0] + s[1]) / 2;
+    const paths = go.map((g) => trace(g.go, g.a, g.b, w));
+    for (const side of [-1, 1]) {
+      const far = side < 0 ? cx - lerp(go[0].thin[0], go[0].full[0], w) : lerp(go[L - 1].thin[1], go[L - 1].full[1], w) - cx;
+      ctx.save(); ctx.beginPath();
+      const m = cx - side * q.hair; ctx.moveTo(m + lean * 2000, -2000); ctx.lineTo(m - lean * 1000, 1000); ctx.lineTo(cx + side * 9000, 1000); ctx.lineTo(cx + side * 9000, -2000); ctx.clip();
+      for (let i = side < 0 ? 0 : q.at; side < 0 ? i <= q.at : i < L; i++) {
+        const p = glide(t - (side < 0 ? i : L - 1 - i) * q.lag);
+        ctx.save(); ctx.translate(-side * (far + 20) * (1 - p), 0); ctx.fill(paths[i]); ctx.restore();
+      }
+      ctx.restore();
     }
-    if (q.round) return bar(-h, h, y0, y1, Math.min(h, 98.5) * part(u, 0, 0.25));
-    // the brush has a stroke of its own there, so the plain one goes into it
-    const k = q.brushed ? h * (1 - part(u, 0.1, 0.6)) : h;
-    if (k <= 0) return;
-    ctx.beginPath(); ctx.moveTo(-lean * y1 - k, y1); ctx.lineTo(k - lean * y1, y1); ctx.lineTo(k - lean * y0, y0); ctx.lineTo(-lean * y0 - k, y0); ctx.fill();
+    if (lean) { ctx.beginPath(); ctx.moveTo(s[0] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[2], s[2]); ctx.lineTo(s[0] - lean * s[2], s[2]); ctx.fill(); } else bar(s);
   };
 
-  // The one made of pixels comes out as pixels, each to its place in the
-  // grid, and up and down as well as across, since it is set in a column.
-  const CELLS = []; { const c = nums(VOICES.konni.cells); for (let i = 0; i < c.length; i += 2) CELLS.push([c[i] - 125, c[i + 1] + 36.5 - 1713]); }
-  const stream = (q, u, half) => {
-    const s = 1 - Math.pow(1 - u, 1.5), z = lerp(0.5, 1, s), k = half * (1 - part(u, 0.1, 0.6)), tall = 279;
-    ctx.beginPath();
-    for (const [x, y] of CELLS) ctx.rect(x * s - 36 * z, 1713 + (Math.abs(y) <= tall ? y : Math.sign(y) * (tall + (Math.abs(y) - tall) * s)) - 36.5 * z, 72 * z, 73 * z);
-    ctx.fill();
-    if (k > 0) bar(-k, k, q.thin[2], q.thin[3]);
+  // Written, in the order the strokes are written in. Each is the letter
+  // seen through the brush's track so far.
+  const TRACKS = [
+    [0, 50, [285, -200, 285, -440], 0], [0, 50, [285, -200, 285, 15], 0], [0, 85, [390, -690, 330, -560, 230, -400, 120, -280, 50, -205], 60],
+    [0, 80, [590, -780, 560, -640, 470, -500, 370, -392], 130], [0, 68, [530, -520, 640, -555, 790, -560, 800, -500, 740, -450, 676, -400], 190], [0, 74, [615, -420, 625, -250, 620, -80, 580, 40, 530, -10, 470, -45], 270],
+    [0, 60, [455, -340, 430, -200, 400, -85], 350], [0, 78, [750, -245, 850, -180, 895, -95], 400],
+    [1, 48, [1322, -715, 1290, -600, 1240, -450, 1215, -350, 1240, -300, 1330, -200, 1400, -120, 1420, -45], 330], [1, 46, [1398, -520, 1350, -400, 1308, -290, 1238, -200, 1095, -105], 420], [1, 50, [1040, -400, 1180, -440, 1300, -460, 1425, -510], 480],
+    [1, 58, [1505, -635, 1640, -670, 1770, -650, 1710, -590, 1635, -530], 500], [1, 66, [1640, -540, 1690, -440, 1710, -250, 1700, -100, 1620, -10, 1560, -60, 1500, -108], 560], [1, 60, [1405, -365, 1550, -400, 1700, -415, 1850, -415, 1965, -410], 640],
+  ].map(([n, r, p, at]) => {
+    const pts = []; for (let i = 0; i < p.length; i += 2) pts.push([p[i], p[i + 1]]);
+    const long = pts.slice(1).reduce((s, b, i) => s + Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]), 0);
+    return { n, r, pts, at, long };
+  });
+  {
+    const all = TRACKS.reduce((sum, s) => sum + s.long * s.r, 0), order = [...TRACKS].sort((a, b) => a.at - b.at), done = (at) => order.filter((s) => s.at < at).reduce((sum, s) => sum + s.long * s.r, 0) / all;
+    for (const [s, from, to] of order.map((s) => [s, done(s.at), done(s.at) + s.long * s.r / all])) { s.at = 640 * paced(from); s.takes = 640 * paced(to) - s.at + 230; }
+  }
+  let pad = null;
+  const brush = (q, t) => {
+    if (t > 990) return q.go.forEach((g) => ctx.fill(trace(g.go, g.a)));
+    const m = ctx.getTransform(), k = m.a, w = Math.ceil(2000 * k) + 1, hh = Math.ceil(940 * k) + 1, x = Math.floor(m.e), y = Math.floor(m.f - 830 * k);
+    if (!pad) { pad = document.createElement('canvas').getContext('2d'); pad.canvas.width = w; pad.canvas.height = hh; }
+    pad.setTransform(1, 0, 0, 1, 0, 0); pad.globalCompositeOperation = 'source-over'; pad.clearRect(0, 0, w, hh); pad.setTransform(k, 0, 0, k, m.e - x, m.f - y);
+    pad.lineCap = pad.lineJoin = 'round'; pad.strokeStyle = '#000';
+    for (const s of TRACKS) {
+      let left = s.long * even(seg(t, s.at, s.takes)); if (left <= 0) continue;
+      pad.lineWidth = s.r * 2 * soft(seg(t, s.at, 130)); pad.beginPath(); pad.moveTo(...s.pts[0]);
+      for (let i = 1; i < s.pts.length && left > 0; i++) { const [x0, y0] = s.pts[i - 1], [x1, y1] = s.pts[i], d = Math.hypot(x1 - x0, y1 - y0), p = Math.min(1, left / d); pad.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); left -= d; }
+      pad.stroke();
+    }
+    pad.globalCompositeOperation = 'source-in'; pad.fillStyle = ctx.fillStyle; const both = new Path2D(); q.go.forEach((g) => both.addPath(trace(g.go, g.a))); pad.fill(both);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pad.canvas, x, y); ctx.restore();
+    if (t < 420) bar(q.thin, 12);
   };
 
-  // each: its lettering, its colour, and its stroke when it lands and when it is full
+  // Four lines that were one, and the rings go out from the middle of the O.
+  const ripple = (q, t) => {
+    const [O, , A_] = q.go, p = settle(t, 620), [x0, x1] = q.thin;
+    // (all four in one go: filled one by one, they show hairline gaps while they are still a single stroke)
+    ctx.beginPath(); [979, 1049, 1120, 1190].forEach((x, i) => { const a = lerp(x0 + (x1 - x0) * i / 4, x, p); ctx.rect(a, -809, lerp(x0 + (x1 - x0) * (i + 1) / 4, x + 35, p) - a, 809); }); ctx.fill();
+    [-176, -105, -35].forEach((y, i) => { const f = inOut(seg(t, 130 + i * 40, 460)); if (f) bar([1207, 1225 + 281 * f, y, y + 35]); });
+    [[6, 7], [4, 5], [2, 3], [0, 1]].forEach((pair, i) => { const f = settle(t - 70 - i * 60, 760); if (f <= 0) return; ctx.save(); ctx.translate(467, -404); ctx.scale(f, f); ctx.translate(-467, 404); ctx.fill(trace(O.go, O.a, null, 1, pair)); ctx.restore(); });
+    const wipe = (n, x, y, w, hh) => { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, hh); ctx.clip(); ctx.fill(trace(A_.go, A_.a, null, 1, [n])); ctx.restore(); };
+    [[5, 0], [6, 50], [7, 100], [8, 150], [11, 70], [10, 120], [9, 170]].forEach(([n, at]) => { const f = inOut(seg(t, 100 + at * 0.8, 520)); if (f) wipe(n, 1500, -830 * f, 1000, 840); });
+    [2, 3, 4].forEach((n, i) => { const f = inOut(seg(t, 330 + i * 40, 420)); if (f) wipe(n, 1840, -300, 330 * f, 320); });
+    [1, 0].forEach((n, i) => { const f = inOut(seg(t, 420 + i * 60, 420)); if (f) wipe(n, 1900, -1150, 460 * f, 300); });
+  };
+
+  // Blown up out of its stroke, piece by piece.
+  const PIECES = [[0, [1, 2], 500, -530, 0], [0, [3], 560, -150, 80], [1, [1], 880, -480, 130], [1, [0], 1300, -540, 210], [1, [2, 3], 1240, -280, 270]];
+  const swell = (q, t) => {
+    const p = settle(t, 700), n = settle(t - 40, 700), [a, b] = q.go;
+    ctx.save(); ctx.beginPath(); ctx.rect(618, -900, 600, 1000); ctx.clip(); ctx.translate(-280 * (1 - n), 0); ctx.fill(trace(a.go, a.a, null, 1, [0])); ctx.restore();
+    const s = q.thin.map((v, i) => lerp(v, q.full[i], p)); bar(s, Math.min((s[1] - s[0]) / 2, 98.5) * soft(seg(t, 0, 80)));
+    for (const [g, part, x, y, at] of PIECES) {
+      const f = settle(t - at * 0.75, 760); if (f <= 0) continue;
+      ctx.save(); ctx.translate(x, y); ctx.scale(f, f); ctx.translate(-x, -y); ctx.fill(trace(q.go[g].go, q.go[g].a, null, 1, part)); ctx.restore();
+    }
+  };
+
+  // Filled in a pixel at a time, spreading from its stroke. Each grows into its
+  // place: when they were simply there or not, they came as a flicker.
+  const rnd = seeded(9), CELLS = []; { const c = nums(VOICES.konni.cells); for (let i = 0; i < c.length; i += 2) { const row = (c[i + 1] - 1700) / 61.85, col = (c[i] - 125) / 61.85; CELLS.push([c[i], c[i + 1], (Math.max(0, Math.abs(row) - 5) + Math.abs(col) * 0.8) * 13 + rnd() * 70]); } }
+  CELLS.sort((a, b) => a[2] - b[2]).forEach((c, i) => { c[2] = 640 * paced(i / CELLS.length); });
+  const pixels = (q, t) => { ctx.beginPath(); for (const [x, y, at] of CELLS) { const f = soft(seg(t, at, 190)); if (f) ctx.rect(x + 36 * (1 - f), y + 36.5 * (1 - f), 72 * f, 73 * f); } ctx.fill(); if (t < 700) bar(q.thin); };
+
+  // each: its lettering, its colour, its stroke when it lands and when it is full, and how it opens
   const cast = [
-    { v: 'hello', ink: C.apricot, thin: [1345, 1393, -723, 0], full: [1880, 2104, -725, 0] },
-    { v: 'hola', ink: C.rose, thin: [1228, 1255, -661, -52], full: [1394, 1584, -575, -133] },
-    { v: 'bonjour', ink: C.ink, lean: 0.2327, thin: [45.4, 113, -742, -7], full: [43.4, 169, -742, -7] },
-    { v: 'marhaba', ink: C.sage, thin: [25, 125, -777, -24], full: [25, 165, -768, -24] },
-    { v: 'nihao', ink: C.ink, brushed: true, thin: [268, 306, -395, -20], full: [237, 333, -430, 5] },
-    { v: 'ola', ink: C.ink, lines: [979, 1049, 1120, 1190], thin: [1047, 1157, -809, 0], full: [979, 1225, -809, 0] },
-    { v: 'annyeong', ink: C.sky, round: true, plump: 1.8, thin: [589, 648, -792, -198], full: [520, 717, -793, -198] },
-    { v: 'konni', ink: C.lilac, by: stream, thin: [125, 197, 1398, 2028], full: [125, 197, 1398, 2028] },
+    { v: 'hello', ink: C.apricot, by: slide, at: 2, lag: 11, thin: [1345, 1393, -723, 0], full: [1880, 2104, -725, 0] },
+    { v: 'hola', ink: C.rose, by: slide, at: 2, lag: 11, thin: [1228, 1255, -661, -52], full: [1394, 1584, -575, -133] },
+    { v: 'bonjour', ink: C.ink, by: slide, at: 0, lag: 8, lean: 0.2327, thin: [45.4, 113, -742, -7], full: [43.4, 169, -742, -7] },
+    { v: 'marhaba', ink: C.sage, by: slide, at: 0, lag: 0, thin: [25, 125, -777, -24], full: [25, 165, -768, -24] },
+    { v: 'nihao', ink: C.ink, by: brush, thin: [268, 306, -395, -20] },
+    { v: 'ola', ink: C.ink, by: ripple, thin: [1047, 1157, -809, 0] },
+    { v: 'annyeong', ink: C.sky, by: swell, thin: [589, 648, -792, -198], full: [520, 717, -793, -198] },
+    { v: 'konni', ink: C.lilac, by: pixels, thin: [125, 197, 1398, 2028] },
   ].map((q) => {
-    const V = VOICES[q.v], s = V.s * S, lean = q.lean || 0, [a, z, top, foot] = q.thin, c = (q.full[0] + q.full[1]) / 2;
-    // (the L's own outline is left out, as its lines are drawn one by one)
-    q.go = (V.letters || []).filter((_, i) => !q.lines || i !== 1).map(([go, a, b]) => ({ go, a: nums(a), b: b && nums(b) }));
-    q.lines = q.lines && q.lines.map((x) => x - c);
+    const V = VOICES[q.v], s = V.s * S, X = mid.x + V.x * S, Y = mid.y + V.y * S, f = q.full || q.thin;
+    q.go = (V.letters || []).map(([go, a, b]) => { a = nums(a); b = b && nums(b); return { go, a, b, full: span(go, a), thin: b && span(go, b) }; });
     // it is held by its stroke, and the word grows out around it
-    q.s = s; q.x = mid.x + V.x * S + c * s; q.y = mid.y + V.y * S;
-    q.bar = { x: q.x - lean * (top + foot) / 2 * s, y: q.y + (top + foot) / 2 * s, w: (z - a) * s, h: (foot - top) * s, lean };
-    q.far = Math.hypot(q.bar.x - caret.left, q.bar.y - caret.top); q.rgb = rgb(q.ink);
+    const hold = X + (f[0] + f[1]) / 2 * s;
+    q.set = (w) => { const m = (lerp(q.thin[0], f[0], w) + lerp(q.thin[1], f[1], w)) / 2; ctx.translate(hold - m * s, Y); ctx.scale(s, s); };
+    const lean = q.lean || 0;
+    q.bar = { x: hold - lean * (q.thin[2] + q.thin[3]) / 2 * s, y: Y + (q.thin[2] + q.thin[3]) / 2 * s, w: (q.thin[1] - q.thin[0]) * s, h: (q.thin[3] - q.thin[2]) * s, lean };
+    q.hair = 1 / s; q.far = Math.hypot(q.bar.x - caret.left, q.bar.y - caret.top); q.rgb = rgb(q.ink);
     return q;
   });
-  const near = [...cast].sort((a, b) => a.far - b.far);
-  near.forEach((q, i) => { q.go0 = GO + i * NEXT; q.on = q.go0 + OPENS; q.shut = SHUT + i * NEXT * 0.7; q.back = q.shut + LEAVE; q.home = q.back + HOME; });
+  const near = [...cast].sort((a, b) => a.far - b.far), big = cast[0].bar;
+  near.forEach((q, i) => { q.go0 = GO + i * 28; q.shut = SHUT + i * 20; q.back = q.shut + CLOSE - OVER; q.home = q.back + 580; });
+  [...cast].sort((a, b) => Math.abs(a.bar.x - big.x) - Math.abs(b.bar.x - big.x)).forEach((q, i) => { q.on = OPEN + i * 14; });
   const last = near[7].home, first = near[0].home, gone = near[7].go0;
 
-  // Where a word's stroke is at a time, its size and its lean, and how much
-  // of its own colour it has: out of the caret, up first and then across, and
-  // home the same way.
   const cx = caret.left + caret.width / 2, cy = caret.top + caret.height / 2;
-  const upX = bezier(0.5, 0, 0.18, 1), upY = bezier(0.3, 0, 0.12, 1), inX = bezier(0.6, 0, 0.16, 1), inY = bezier(0.45, 0, 0.1, 1);
+  const upX = bezier(0.5, 0, 0.18, 1), upY = bezier(0.28, 0.1, 0.12, 1), inX = bezier(0.55, 0, 0.16, 1), inY = bezier(0.4, 0, 0.1, 1);
+  const slab = (x, y, w, hh, lean) => { ctx.beginPath(); ctx.moveTo(x - w / 2 - lean * hh / 2, y + hh / 2); ctx.lineTo(x + w / 2 - lean * hh / 2, y + hh / 2); ctx.lineTo(x + w / 2 + lean * hh / 2, y - hh / 2); ctx.lineTo(x - w / 2 + lean * hh / 2, y - hh / 2); ctx.fill(); };
+
+  // out, up first and then across, and drawn out as it goes
   const flight = (q, t) => {
-    const b = q.bar, up = t < q.back, p = up ? (t - q.go0) / FLY : (t - q.back) / HOME, X = up ? upX : inX, Y = up ? upY : inY;
-    const f = (n) => (up ? n : 1 - n), v = f(X(p + 0.02)) - f(X(p - 0.02)), g = f(soft(clamp(p * 1.05)));
+    const b = q.bar, p = (t - q.go0) / FLY, v = (upX(p + 0.02) - upX(p - 0.02)) * (b.x - cx) / 1000;
     return {
-      x: lerp(cx, b.x, f(X(p))), y: lerp(cy, b.y, f(Y(p))), w: lerp(caret.width, b.w, g), h: lerp(caret.height, b.h, g),
-      lean: b.lean * g - Math.max(-0.5, Math.min(0.5, v * (b.x - cx) / 1000)), dye: up ? soft(seg(p, 0.08, 0.5)) : 1 - soft(seg(p, 0.35, 0.5)),
+      p, x: lerp(cx, b.x, upX(p)), y: lerp(cy, b.y, upY(p)), w: lerp(caret.width, b.w, settle(t - q.go0 - 60, FLY)), h: lerp(caret.height, b.h, popped(t - q.go0 - 110, FLY)),
+      lean: lerp(0, b.lean, soft(p)) - Math.max(-0.5, Math.min(0.5, v)),
     };
+  };
+
+  // and home again, setting off while its word is still drawing in
+  const homeward = (q, t) => {
+    const b = q.bar, p = (t - q.back) / (q.home - q.back), g = settle(t - q.back - 60, 460);
+    return { p, x: lerp(b.x, cx, inX(p)), y: lerp(b.y, cy, inY(p)), w: lerp(b.w, caret.width, g), h: lerp(b.h, caret.height, g), lean: b.lean * (1 - soft(clamp(p * 2))) };
   };
 
   const film = (t) => {
     if ((t > 120 && t < gone) || t >= first) { ctx.globalAlpha = seg(t, 120, 60); ctx.fillStyle = C.ink; ctx.fillRect(caret.left, caret.top, caret.width, caret.height); ctx.globalAlpha = 1; }
     for (const q of cast) {
+      const b = q.bar;
       if (t < q.go0 || t >= q.home) continue;
-      const f = flight(q, t), b = q.bar, u = Math.min(1, open((t - q.on) / OPEN) - shut((t - q.shut) / CLOSE));
-      ctx.fillStyle = paint(INK, q.rgb, f.dye);
-      ctx.save(); ctx.translate(f.x, f.y);
-      if (u > 0) {
-        // the word goes wherever its stroke is going, and leans and stretches with it
-        ctx.transform(1, 0, b.lean - f.lean, f.h / b.h, 0, 0); ctx.translate(q.x - b.x, q.y - b.y); ctx.scale(q.s, q.s);
-        (q.by || pour)(q, u, f.w / 2 / q.s);
-      } else { ctx.transform(1, 0, -f.lean, 1, 0, 0); bar(-f.w / 2, f.w / 2, -f.h / 2, f.h / 2); }
-      ctx.restore();
+      const f = t < q.back ? flight(q, t) : homeward(q, t), shut = t >= q.back + OVER;
+      if (t < q.on || shut) {
+        ctx.fillStyle = shut ? paint(q.rgb, INK, soft(seg(f.p, 0.4, 0.4))) : paint(INK, q.rgb, soft(seg(f.p, 0.12, 0.45)));
+        slab(f.x, f.y, f.w, f.h, f.lean);
+      } else {
+        const whole = LOCK - q.on, o = t < q.shut ? t - q.on : whole * (1 - ebb(seg(t, q.shut, CLOSE))), w = heft(seg(o, 60, whole - 60));
+        ctx.save();
+        // some open a moment before their stroke has quite landed, and all are
+        // still closing as it leaves, so the word goes that way with it and
+        // nothing jumps
+        if (t < q.go0 + 110 + FLY || t > q.back) { ctx.translate(f.x, f.y); ctx.transform(1, 0, b.lean - f.lean, f.h / b.h, 0, 0); ctx.translate(-b.x, -b.y); }
+        q.set(w); ctx.fillStyle = q.ink; q.by(q, o, w); ctx.restore();
+      }
     }
   };
   const show = (t) => { ctx.clearRect(0, 0, W, Ht); if (t <= last) film(t); };
@@ -175,7 +222,7 @@ export function chorus(stage, el) {
   const spare = document.createElement('canvas');
   spare.width = page.canvas.width; spare.height = page.canvas.height;
   ctx = spare.getContext('2d'); ctx.setTransform(page.getTransform());
-  for (const t of [420, 660, 740, 820, 900, 980, 1080, 1200, 1350, 1550, 1900, 2450, 2650, 2780, 2900]) film(t);
+  for (const t of [420, 980, 1010, 1060, 1110, 1170, 1230, 1300, 1420, 1600, 1950, 2600, 2720, 2900]) film(t);
   page.drawImage(spare, 0, 0, 1, 1, 0, 0, 1, 1);
   ctx = page; spare.width = spare.height = 0;
   return { show, first, last };
