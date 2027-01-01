@@ -61,6 +61,16 @@ export function chorus(stage, el) {
   const span = (go, a) => { let x0 = 1e9, x1 = -1e9, i = 0; for (const c of go) { const k = { M: 1, L: 1, Q: 2, C: 3, Z: 0 }[c]; for (let j = 0; j < k; j++, i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); } } return [x0, x1]; };
   const bar = ([x0, x1, y0, y1], r = 0) => { ctx.beginPath(); if (r) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r); else ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill(); };
 
+  // The l of Hola is its stroke, as tall as the letter from the start, and its
+  // head and foot open out sideways from the stem, each at its own height. It is
+  // all one outline. (They slid out from behind in two halves once, and stood in
+  // steps until the halves met; and the stroke was short, so that for a while
+  // the l was smaller than the word it was in.)
+  const rooted = (g, w, [x0, x1, y0, y1], t) => {
+    const ends = soft(seg(t, 240, 520)), edge = soft(seg(t, 40, 260));
+    return trace(g.go, g.a.map((v, i) => { const p = lerp(g.b[i], v, w); return i % 2 ? lerp(p < (y0 + y1) / 2 ? y0 : y1, p, edge) : lerp(Math.max(x0, Math.min(x1, p)), p, ends); }));
+  };
+
   // Slid out from behind its stroke, to both sides, the outermost letter
   // first, and getting heavier all the while.
   const slide = (q, t, w) => {
@@ -72,12 +82,14 @@ export function chorus(stage, el) {
       ctx.save(); ctx.beginPath();
       const m = cx - side * q.hair; ctx.moveTo(m + lean * 2000, -2000); ctx.lineTo(m - lean * 1000, 1000); ctx.lineTo(cx + side * 9000, 1000); ctx.lineTo(cx + side * 9000, -2000); ctx.clip();
       for (let i = side < 0 ? 0 : q.at; side < 0 ? i <= q.at : i < L; i++) {
+        if (q.root && i === q.at) continue;
         const p = glide(t - (side < 0 ? i : L - 1 - i) * q.lag);
         ctx.save(); ctx.translate(-side * (far + 20) * (1 - p), 0); ctx.fill(paths[i]); ctx.restore();
       }
       ctx.restore();
     }
-    if (lean) { ctx.beginPath(); ctx.moveTo(s[0] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[2], s[2]); ctx.lineTo(s[0] - lean * s[2], s[2]); ctx.fill(); } else bar(s);
+    if (q.root) ctx.fill(rooted(go[q.at], w, s, t));
+    else if (lean) { ctx.beginPath(); ctx.moveTo(s[0] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[3], s[3]); ctx.lineTo(s[1] - lean * s[2], s[2]); ctx.lineTo(s[0] - lean * s[2], s[2]); ctx.fill(); } else bar(s);
   };
 
   // Written, in the order the strokes are written in. Each is the letter
@@ -149,7 +161,7 @@ export function chorus(stage, el) {
   // each: its lettering, its colour, its stroke when it lands and when it is full, and how it opens
   const cast = [
     { v: 'hello', ink: C.apricot, by: slide, at: 2, lag: 11, thin: [1345, 1393, -723, 0], full: [1880, 2104, -725, 0] },
-    { v: 'hola', ink: C.rose, by: slide, at: 2, lag: 11, thin: [1228, 1255, -661, -52], full: [1394, 1584, -575, -133] },
+    { v: 'hola', ink: C.rose, by: slide, at: 2, root: true, lag: 11, thin: [1228, 1255, -723, 0], full: [1394, 1584, -755, 0] },
     { v: 'bonjour', ink: C.ink, by: slide, at: 0, lag: 8, lean: 0.2327, thin: [45.4, 113, -742, -7], full: [43.4, 169, -742, -7] },
     { v: 'marhaba', ink: C.sage, by: slide, at: 0, lag: 0, thin: [25, 125, -777, -24], full: [25, 165, -768, -24] },
     { v: 'nihao', ink: C.ink, by: brush, thin: [268, 306, -395, -20] },
